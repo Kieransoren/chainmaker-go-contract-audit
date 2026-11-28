@@ -3,9 +3,43 @@ package web
 import (
 	"net/http"
 
+	"byns/audit/audit"
 	"byns/audit/registry"
 	"byns/delivery/disclosure"
 )
+
+func (s *Server) disclosureCandidate(w http.ResponseWriter, r *http.Request, report audit.Report) {
+	id := r.URL.Query().Get("finding_id")
+	var selected *audit.Finding
+	for i := range report.Findings {
+		if id != "" && report.Findings[i].ID == id {
+			if selected != nil {
+				failure(w, http.StatusConflict, "FINDING_BINDING_INVALID")
+				return
+			}
+			selected = &report.Findings[i]
+		}
+	}
+	if selected == nil {
+		failure(w, http.StatusNotFound, "FINDING_NOT_FOUND")
+		return
+	}
+	source, err := s.Store.Source(report.ID)
+	if err != nil || source.Digest != report.SourceDigest || audit.ValidateEvidence(source, selected.Evidence) != nil {
+		failure(w, http.StatusConflict, "FINDING_BINDING_INVALID")
+		return
+	}
+	// Commit to this candidate's verified evidence and category, independent
+	// of mutable prose or the reviewer's wording.
+	digest := audit.Hash(audit.JSON(struct {
+		ID, Category string
+		Evidence     audit.Evidence
+	}{selected.ID, selected.Category, selected.Evidence}))
+	send(w, http.StatusOK, map[string]string{
+		"finding_id": selected.ID, "finding_digest": digest,
+		"disclosure_id": registry.DisclosureID(report.ID, digest),
+	})
+}
 
 func (s *Server) disclosurePlan(w http.ResponseWriter, r *http.Request, reportID string) {
 	var input struct {

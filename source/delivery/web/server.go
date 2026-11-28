@@ -38,6 +38,7 @@ type Server struct {
 	RealLedger         audit.Ledger
 	ChainID            string
 	ChainContract      string
+	projectPicker      *projectFilePicker
 	Disclosures        disclosure.Reader
 	DisclosureChainID  string
 	DisclosureContract string
@@ -131,7 +132,7 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'nonce-"+s.Token+"'; style-src 'nonce-"+s.Token+"'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		t := template.Must(template.New("page").Parse(page))
-		t.Execute(w, map[string]interface{}{"Token": s.Token, "LocalEnabled": s.LocalModel.AllowLive, "LocalModel": s.LocalModel.Model, "DeepSeekEnabled": s.DeepSeekModel.AllowLive, "ChainEnabled": s.RealLedger != nil, "ChainContract": s.ChainContract, "ReadinessNotice": readinessNotice, "RuntimeVariant": presentation.RuntimeVariant, "ExamplesEnabled": s.ExamplesDir != "", "DisclosureEnabled": s.Disclosures != nil, "DemoDisclosureID": s.DemoDisclosureID, "MaxFiles": audit.MaxFiles, "MaxSourceKiB": audit.MaxBytes / 1024, "MaxChecksumKiB": audit.MaxChecksumBytes / 1024, "MaxGoLines": audit.MaxGoLines})
+		t.Execute(w, map[string]interface{}{"Token": s.Token, "LocalEnabled": s.LocalModel.AllowLive, "LocalModel": s.LocalModel.Model, "DeepSeekEnabled": s.DeepSeekModel.AllowLive, "ChainEnabled": s.RealLedger != nil, "ChainContract": s.ChainContract, "ReadinessNotice": readinessNotice, "RuntimeVariant": presentation.RuntimeVariant, "ExamplesEnabled": s.ExamplesDir != "", "NativeProjectPicker": s.projectPicker != nil, "DisclosureEnabled": s.Disclosures != nil, "DemoDisclosureID": s.DemoDisclosureID, "MaxFiles": audit.MaxFiles, "MaxSourceKiB": audit.MaxBytes / 1024, "MaxChecksumKiB": audit.MaxChecksumBytes / 1024, "MaxGoLines": audit.MaxGoLines})
 		return
 	}
 	if r.URL.Path == "/health" && r.Method == http.MethodGet {
@@ -171,6 +172,14 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.URL.Path == "/api/local-model" && (r.Method == http.MethodGet || r.Method == http.MethodPost) {
 		s.localModelSelection(w, r)
+		return
+	}
+	if r.URL.Path == "/api/local-file-picker" && (r.Method == http.MethodGet || r.Method == http.MethodPost) {
+		s.localFilePicker(w, r)
+		return
+	}
+	if r.URL.Path == "/api/report-history" && r.Method == http.MethodGet {
+		s.reportHistory(w)
 		return
 	}
 	if r.URL.Path == "/api/local-inputs" && r.Method == http.MethodGet {
@@ -223,6 +232,10 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			send(w, 200, data)
+			return
+		}
+		if len(p) == 4 && p[3] == "disclosure-candidate" && r.Method == http.MethodGet && s.Disclosures != nil {
+			s.disclosureCandidate(w, r, report)
 			return
 		}
 		if len(p) == 4 && p[3] == "disclosure-plan" && r.Method == http.MethodPost && s.Disclosures != nil {

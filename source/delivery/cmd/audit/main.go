@@ -353,6 +353,7 @@ func run() int {
 		}
 		s := web.New(store, filepath.Join(project, "work", "uploads"))
 		s.ExamplesDir = *examplesDir
+		s.EnableProjectFilePicker()
 		if *ggufDir != "" {
 			s.EnableManagedModels(*ggufRuntime, *ggufDir)
 		}

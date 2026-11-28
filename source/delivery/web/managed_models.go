@@ -64,15 +64,7 @@ func (s *Server) EnableManagedModels(path, modelDir string) {
 	if path == "" {
 		m.state.State = "RUNTIME_UNAVAILABLE"
 	}
-	if os.Getenv("WSL_DISTRO_NAME") != "" {
-		if _, err := exec.LookPath("powershell.exe"); err == nil {
-			m.picker = "windows"
-		}
-	} else if os.Getenv("DISPLAY") != "" || os.Getenv("WAYLAND_DISPLAY") != "" {
-		if _, err := exec.LookPath("zenity"); err == nil {
-			m.picker = "zenity"
-		}
-	}
+	m.picker = nativePickerBackend()
 	s.managedModels = m
 }
 
