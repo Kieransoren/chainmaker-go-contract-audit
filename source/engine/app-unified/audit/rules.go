@@ -12,7 +12,12 @@ import (
 	"strings"
 )
 
-const RuleVersion = "0.5.0-detection-r79"
+const RuleVersion = "0.5.0-detection-r80"
+const legacyDetectionRulesR79 = "0.5.0-detection-r79"
+
+func usesRulesR79(version string) bool {
+	return version == RuleVersion || version == legacyDetectionRulesR79
+}
 const legacyDetectionRulesR77 = "0.5.0-detection-r77"
 const legacyDetectionRulesR76 = "0.5.0-detection-r76"
 const legacyDetectionRulesR75 = "0.5.0-detection-r75"
@@ -70,6 +75,9 @@ var ruleSource []byte
 //go:embed rules_helpers.go
 var ruleHelpers []byte
 
+//go:embed policy_bindings.go
+var policyBindingRules []byte
+
 //go:embed detection_paths.go
 var securityPathRules []byte
 
@@ -119,7 +127,7 @@ var storeRolePathRules []byte
 var reentryStateRules []byte
 
 func RuleDigest() string {
-	return Hash([]byte(ruleSpec + "\n" + string(ruleSource) + "\x00" + string(ruleHelpers) + "\x00" + string(securityPathRules) +
+	return Hash([]byte(ruleSpec + "\n" + string(ruleSource) + "\x00" + (string(ruleHelpers) + "\x00" + string(policyBindingRules)) + "\x00" + string(securityPathRules) +
 		"\x00" + string(securityAuthorityRules) + "\x00" + string(packageAuditRules) + "\x00" + string(packageConstantRules) +
 		"\x00" + Hash(sdkReferenceSource) + "\x00" + Hash(sdkReferenceSource235) + "\x00" + Hash(sdkReferenceSource232) +
 		"\x00" + Hash(storeMapSDK232) + "\x00" + Hash(storeRolePolicyRules) + "\x00" + Hash(storeRoleFlowRules) + "\x00" + Hash(storeRolePathRules) + "\x00" + Hash(storeRoleObjectRules) + "\x00" + Hash(objectRolePublicationRules) + "\x00" + Hash(objectRoleEchoRules) +
@@ -223,6 +231,15 @@ func scan(s Snapshot, ruleset string) ScanResult {
 		if len(directories) > 1 && dir != "." {
 			policy = Policy{}
 		}
+		if ruleset == RuleVersion && len(policy.Protected) != 0 {
+			var diagnostics []Diagnostic
+			policy, diagnostics = bindProtectedMethods(files, policy, entryBindings)
+			if len(diagnostics) != 0 {
+				r.Coverage[5].Status = "POLICY_BINDING_UNRESOLVED"
+				r.Coverage[5].Note = "部分保护策略无法绑定到源码，详见输入诊断。"
+				r.Diagnostics = append(r.Diagnostics, diagnostics...)
+			}
+		}
 		for _, p := range files {
 			for _, d := range p.tree.Decls {
 				if fn, ok := d.(*ast.FuncDecl); ok && fn.Body != nil {
@@ -233,7 +250,7 @@ func scan(s Snapshot, ruleset string) ScanResult {
 		// Nested module replacements and selected versions are independent.
 		if dir == "." || ref.Status != "SDK_MULTIPLE_MODULES_NOT_VERIFIED" {
 			senderAttributes := (usesStoreRoleConditions(ruleset) || ruleset == legacyDetectionRulesR19 || ruleset == legacyDetectionRulesR18) && ref.InterfaceSHA == sdkInterface240SHA
-			detectionEntryRoutes(files, policy, ref, profile, entryBindings, senderAttributes, usesRulesR62(ruleset), &r)
+			detectionEntryRoutes(files, policy, ref, profile, entryBindings, senderAttributes, usesRulesR62(ruleset), ruleset == RuleVersion, &r)
 			scanStoreMapRoles(s, files, policy, ref, entryBindings, usesStoreRoleConditions(ruleset), usesRulesR64(ruleset), &r)
 			if usesRulesR26(ruleset) || ruleset == legacyDetectionRulesR25 || ruleset == legacyDetectionRulesR24 || ruleset == legacyDetectionRulesR23 || ruleset == legacyDetectionRulesR22 {
 				markDelegatedAuthorityCoverage(s, files, policy, ref, ruleset, &r)

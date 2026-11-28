@@ -305,7 +305,11 @@ func markdownWithOriginEscaper238(r Report, showOrigins bool, escape func(string
 		if r.Quality.EffectScopePolicy != "" {
 			b.WriteString("证据范围：源码条件分析；SDK 实际执行未观测，真实账本提交未观测。结构化范围绑定不代表解释、建议或补丁已经验证。\n\n")
 		}
-		b.WriteString("AI 候选复核是模型建议，人工确认和补丁执行验证分别记录。原始候选及拟撤销理由保留在报告 JSON 中。\n\n")
+		if showOrigins {
+			b.WriteString("AI 候选复核是模型建议，人工确认和补丁执行验证分别记录。原始候选及拟撤销理由保留在报告 JSON 中。\n\n")
+		} else {
+			b.WriteString("AI 候选复核是模型建议，人工确认和补丁执行验证分别记录。原始候选及拟撤销理由保留在 JSON 的 quality.candidates 中。\n\n")
+		}
 		for _, pkg := range r.Quality.Packages {
 			if pkg.Quality != nil {
 				fmt.Fprintf(&b, "- Go 包目录 %s · %s · Agent %s · %d 条发现\n",

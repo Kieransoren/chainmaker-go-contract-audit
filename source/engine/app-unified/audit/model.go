@@ -101,6 +101,17 @@ contextLimit, err := configuredLocalContext()
     return ModelConfig{structuredInput210: true, transport209: true, Kind: "live", Endpoint: "http://127.0.0.1:11434/v1/chat/completions", Model: model, LocalContextTokens: contextLimit, PackageAnchors: configuredPackageAnchors(), Key: "local-only", AllowLive: true, PriceSource: "Ollama local inference: no cloud API charge; electricity/hardware excluded (2026-10-24)", Timeout: 180 * time.Second, InputByteLimit: 12000, ProviderLabel: "ollama-local", JSONMode: true}, nil
 }
 
+// GGUFModelConfig connects to a workbench-owned llama.cpp process on loopback.
+func GGUFModelConfig(model string, port int, key string, contextLimit int) ModelConfig {
+	return ModelConfig{
+		structuredInput210: true, transport209: true, Kind: "live",
+		Endpoint: fmt.Sprintf("http://127.0.0.1:%d/v1/chat/completions", port),
+		Model: model, Key: key, LocalContextTokens: contextLimit, AllowLive: true,
+		Timeout: 180 * time.Second, InputByteLimit: 12000,
+		ProviderLabel: "llama-cpp-local", PriceSource: "Local llama.cpp inference; no cloud API fee", JSONMode: true,
+	}
+}
+
 type ModelResult struct {
 	Output ModelOutput
 	Usage  Usage

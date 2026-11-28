@@ -28,7 +28,7 @@ func usesDeclarationEvidenceRules(version string) bool {
 }
 
 func usesPackageStateRules(version string) bool {
-    return version == RuleVersion || version == legacyDetectionRulesR77
+    return usesRulesR79(version) || version == legacyDetectionRulesR77
 }
 
 func scopedPromptForPackage(prompt string, inPackage bool) string {

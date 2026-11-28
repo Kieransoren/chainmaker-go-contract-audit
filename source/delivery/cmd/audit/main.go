@@ -343,12 +343,19 @@ func run() int {
 		chainConfig := fs.String("chain-config", "", "trusted publisher SDK configuration (absolute path)")
 		chainContract := fs.String("chain-contract", "", "dedicated audit_ registry contract")
 		chainID := fs.String("chain-id", "", "expected chain identity; defaults to the trusted SDK configuration")
+		ggufRuntime := fs.String("gguf-runtime", "", "trusted executable for the workbench GGUF selector")
+		ggufDir := fs.String("gguf-dir", "", "default directory for the workbench GGUF selector")
+		examplesDir := fs.String("examples-dir", "", "directory of selectable local contract projects")
 		disclosureDemo := fs.Bool("disclosure-demo", false, "show the synthetic offline disclosure timeline")
 		disclosureChain := fs.Bool("disclosure-chain", false, "show a disclosure timeline from the configured SDK bridge")
 		if fs.Parse(args) != nil {
 			return 4
 		}
 		s := web.New(store, filepath.Join(project, "work", "uploads"))
+		s.ExamplesDir = *examplesDir
+		if *ggufDir != "" {
+			s.EnableManagedModels(*ggufRuntime, *ggufDir)
+		}
 		if *deepseek {
 			if err := s.EnableDeepSeek(os.Getenv("AUDIT_DEEPSEEK_KEY")); err != nil {
 				return fail(err)

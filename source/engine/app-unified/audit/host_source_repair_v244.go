@@ -71,7 +71,8 @@ func hostTemplateCovers244(t SourceFieldTemplate242, failure RepairFieldFailure)
 	case "native_machine_stages":
 		return strings.HasPrefix(check, "NATIVE_") && hostRepairCheck244(check)
 	case "numeric_source_response":
-		return hostRepairCheck244(check) && (strings.Contains(check, "SUCCESS") || check == "SOURCE_READ_VALUE_NOT_NIL_ERROR" || check == "SOURCE_ACTUAL_LEDGER_EFFECT_NECESSITY_UNPROVEN242")
+		return hostRepairCheck244(check) && (strings.Contains(check, "SUCCESS") || check == "SOURCE_READ_VALUE_NOT_NIL_ERROR" ||
+			check == "SOURCE_ACTUAL_LEDGER_EFFECT_NECESSITY_UNPROVEN242" || check == ledgerEffectNotObserved)
 	}
 	return false
 }

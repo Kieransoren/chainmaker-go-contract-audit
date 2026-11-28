@@ -466,7 +466,10 @@ func (s *unifiedSession) modelWithInputLimit(ctx context.Context, stage, prompt 
                 }
             }
         }
-        if stage == "discovery" && !s.q.DisableDiscoveryEvidencePoolForEvaluation {
+		if stage == "discovery" && s.q.Model.ProviderLabel == "llama-cpp-local" {
+			ctx, prompt, data = s.numberedObjectDiscovery(ctx, stage, prompt, input, limit)
+		}
+		if stage == "discovery" && ctx.Value(numberedDiscoveryKey{}) == nil && !s.q.DisableDiscoveryEvidencePoolForEvaluation {
 			prompt, data, discoveryCompaction = prepareDiscoveryContext(s.source, prompt, input)
 		}
 	}

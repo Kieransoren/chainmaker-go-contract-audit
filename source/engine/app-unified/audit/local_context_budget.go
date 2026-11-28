@@ -78,7 +78,7 @@ func measureLocalContext(ctx context.Context, c ModelConfig, body []byte, maxOut
 		return nil, nil
 	}
 	endpoint, err := url.Parse(c.Endpoint)
-	if err != nil || c.ProviderLabel != "ollama-local" || endpoint.Scheme != "http" ||
+	if err != nil || (c.ProviderLabel != "ollama-local" && c.ProviderLabel != "llama-cpp-local") || endpoint.Scheme != "http" ||
 		endpoint.Hostname() != "127.0.0.1" || endpoint.Path != "/v1/chat/completions" ||
 		endpoint.User != nil || endpoint.RawQuery != "" || endpoint.Fragment != "" {
 		return nil, errors.New("LOCAL_TOKEN_METADATA_REQUIRES_LOOPBACK")

@@ -77,7 +77,7 @@ func TestPolicyBoundWritebackAdvice(t *testing.T) {
 			r := repairReportFor(t, s, "CM-G07")
 			attachSourceRepairs(s, &r)
 			f := r.Findings[0]
-			if f.SourceRepair == nil || f.SourceRepair.Kind != conditionalPolicyRepair || f.SourceRepair.PolicyGuard != tc.guard ||
+			if f.SourceRepair == nil || f.SourceRepair.Kind != responseAwareConditionalRepair || f.SourceRepair.PolicyGuard != tc.guard ||
 				strings.Contains(f.Suggestion, "保留原有鉴权") || !strings.Contains(f.Suggestion, "鉴权") || !strings.Contains(f.Suggestion, "读写错误处理") ||
 				(tc.guard != "" && !strings.Contains(f.Suggestion, tc.guard)) || validateSourceRepairs(s, r) != nil {
 				t.Fatal(f)

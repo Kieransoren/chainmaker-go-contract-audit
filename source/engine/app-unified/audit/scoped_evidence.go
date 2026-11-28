@@ -19,9 +19,19 @@ func discoveryResponseFormat(ctx context.Context, c ModelConfig, input, output i
 	if format := packageAnchorResponseFormat(ctx); format != nil {
 		return format
 	}
+	if c.ProviderLabel == "llama-cpp-local" && c.JSONMode {
+		if _, ok := output.(*ReviewOutput); ok && ctx.Value(pathResponseFormatKey{}) == nil {
+			return managedReviewResponseFormat()
+		}
+		if _, ok := output.(*ModelOutput); ok {
+			return map[string]interface{}{"type": "json_schema", "json_schema": map[string]interface{}{
+				"name": "chainmaker_audit", "strict": true, "schema": modelSchema(),
+			}}
+		}
+	}
 	packet, indexed := input.(indexedDiscoveryPacket)
 	_, reply := output.(*scopedIndexedReply)
-	if !indexed || !reply || packet.evidenceCount == 0 || c.LocalContextTokens == 0 || c.ProviderLabel != "ollama-local" {
+	if !indexed || !reply || packet.evidenceCount == 0 || c.LocalContextTokens == 0 || (c.ProviderLabel != "ollama-local" && c.ProviderLabel != "llama-cpp-local") {
 		return pathResponseFormat(ctx)
 	}
 	text := map[string]interface{}{"type": "string", "minLength": 1}

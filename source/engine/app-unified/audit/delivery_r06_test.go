@@ -329,7 +329,7 @@ func TestDeliveryR06FullPipelineScriptedCorrections(t *testing.T) {
 }
 func TestDeliveryR06Captured16ProtocolReplay(t *testing.T) {
 	var rows []capturedRejectedList223
-	raw, e := os.ReadFile(os.Getenv("AUDIT_DELIVERY_R02_FIXTURE"))
+	raw, e := os.ReadFile(archivedFixturePath(t, "AUDIT_DELIVERY_R02_FIXTURE"))
 	if e != nil || json.Unmarshal(raw, &rows) != nil || len(rows) != 16 {
 		t.Fatal("all16 required")
 	}

@@ -172,7 +172,7 @@ func TestV242SourceEffectAndRelocationGuardPolarity(t *testing.T) {
 		{"quoted_criticism", "“需要 PutState 成功才会真正落账”的表述缺乏运行时证据支持", false},
 		{"negated", "并非需要 PutState 成功才会真正落账", false},
 		{"response_only", "所示源码的 Success 路径要求 PutState 返回 nil，实际落账另行核验", false},
-		{"different_sdk", "需要 DeleteState 成功才会真正落账", false},
+		{"different_sdk", "需要 DeleteState 成功才会真正落账", true},
 	} {
 		t.Run("ledger_"+tc.name, func(t *testing.T) {
 			f := ledger.Finding

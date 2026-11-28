@@ -175,7 +175,7 @@ func TestDeliveryR03FourWorkerIsolation(t *testing.T) {
 }
 
 func TestDeliveryR03Recorded16(t *testing.T) {
-	raw, e := os.ReadFile(os.Getenv("AUDIT_DELIVERY_R02_FIXTURE"))
+	raw, e := os.ReadFile(archivedFixturePath(t, "AUDIT_DELIVERY_R02_FIXTURE"))
 	if e != nil {
 		t.Fatal(e)
 	}

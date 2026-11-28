@@ -313,7 +313,7 @@ func (s *unifiedSession) scopedDiscovery(ctx context.Context, prompt string, dat
 	if err != nil || len(wire)+len(prompt) <= qualityInputByteLimit {
 		return false
 	}
-	if s.r.RulesetVersion == RuleVersion && s.q.Model.ProviderLabel == "ollama-local" &&
+	if s.r.RulesetVersion == RuleVersion && (s.q.Model.ProviderLabel == "ollama-local" || s.q.Model.ProviderLabel == "llama-cpp-local") &&
 		s.q.Model.LocalContextTokens > 0 {
 		packets := planScopedDiscoveryPolicy(s.source, s.r.Quality.SDK, false, true, true)
 		if len(packets) != 0 {

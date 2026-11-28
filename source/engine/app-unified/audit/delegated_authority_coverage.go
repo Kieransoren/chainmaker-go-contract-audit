@@ -36,45 +36,7 @@ func markDelegatedAuthorityCoverage(source Snapshot, files []parsed, policy Poli
 	if len(policy.Protected) == 0 || !storeRolePackageStable(files) {
 		return
 	}
-	var entry ruleFunction
-	for _, p := range files {
-		for _, d := range p.tree.Decls {
-			fn, ok := d.(*ast.FuncDecl)
-			if !ok || fn.Name.Name != "InvokeContract" || receiverType(fn) == "" || fn.Body == nil {
-				continue
-			}
-			if entry.fn != nil {
-				return
-			}
-			entry = ruleFunction{p, fn}
-		}
-	}
-	if entry.fn == nil || len(entry.fn.Body.List) != 1 || entry.fn.Type.Params.NumFields() != 1 {
-		return
-	}
-	p := entry.p
-	u := factUnit{p.f, p.tree, p.set, p.imports}
-	if !responseType222(factFunction{&u, entry.fn}) {
-		return
-	}
-	param := entry.fn.Type.Params.List[0]
-	name, stringParam := param.Type.(*ast.Ident)
-	if len(param.Names) != 1 || !stringParam || name.Name != "string" || name.Obj != nil {
-		return
-	}
-	ret, ok := entry.fn.Body.List[0].(*ast.ReturnStmt)
-	if !ok || len(ret.Results) != 1 || delegatedMethodModified(ret, param.Names[0]) {
-		return
-	}
-	call, ok := ret.Results[0].(*ast.CallExpr)
-	if !ok {
-		return
-	}
-	helper, forwarded, ok := delegatedMethodTarget(entry, call, param.Names[0])
-	if !ok {
-		return
-	}
-	routes := delegatedMethodCases(helper, forwarded, []delegatedInvocation{{entry, call}}, 0)
+	routes := findDelegatedMethodCases(files)
 	covered := map[string]bool{}
 	for _, row := range r.SecurityPaths {
 		if row.Category == "CM-G06" {
@@ -101,6 +63,48 @@ func markDelegatedAuthorityCoverage(source Snapshot, files []parsed, policy Poli
 	if len(selected) != 0 {
 		r.Coverage[5].Status = "NEEDS_SOURCE_REVIEW"
 	}
+}
+
+func findDelegatedMethodCases(files []parsed) map[string]delegatedCase {
+	var entry ruleFunction
+	for _, p := range files {
+		for _, d := range p.tree.Decls {
+			fn, ok := d.(*ast.FuncDecl)
+			if !ok || fn.Name.Name != "InvokeContract" || receiverType(fn) == "" || fn.Body == nil {
+				continue
+			}
+			if entry.fn != nil {
+				return nil
+			}
+			entry = ruleFunction{p, fn}
+		}
+	}
+	if entry.fn == nil || len(entry.fn.Body.List) != 1 || entry.fn.Type.Params.NumFields() != 1 {
+		return nil
+	}
+	p := entry.p
+	u := factUnit{p.f, p.tree, p.set, p.imports}
+	if !responseType222(factFunction{&u, entry.fn}) {
+		return nil
+	}
+	param := entry.fn.Type.Params.List[0]
+	name, stringParam := param.Type.(*ast.Ident)
+	if len(param.Names) != 1 || !stringParam || name.Name != "string" || name.Obj != nil {
+		return nil
+	}
+	ret, ok := entry.fn.Body.List[0].(*ast.ReturnStmt)
+	if !ok || len(ret.Results) != 1 || delegatedMethodModified(ret, param.Names[0]) {
+		return nil
+	}
+	call, ok := ret.Results[0].(*ast.CallExpr)
+	if !ok {
+		return nil
+	}
+	helper, forwarded, ok := delegatedMethodTarget(entry, call, param.Names[0])
+	if !ok {
+		return nil
+	}
+	return delegatedMethodCases(helper, forwarded, []delegatedInvocation{{entry, call}}, 0)
 }
 
 func delegatedMethodTarget(owner ruleFunction, call *ast.CallExpr, method *ast.Ident) (ruleFunction, *ast.Ident, bool) {

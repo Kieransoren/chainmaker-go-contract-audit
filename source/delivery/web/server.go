@@ -16,9 +16,11 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 )
 
@@ -28,8 +30,10 @@ var page string
 type Server struct {
 	Store              audit.Store
 	Work               string
+	ExamplesDir        string
 	Token              string
 	LocalModel         audit.ModelConfig
+	managedModels      *managedModels
 	DeepSeekModel      audit.ModelConfig
 	RealLedger         audit.Ledger
 	ChainID            string
@@ -127,7 +131,7 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'nonce-"+s.Token+"'; style-src 'nonce-"+s.Token+"'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		t := template.Must(template.New("page").Parse(page))
-		t.Execute(w, map[string]interface{}{"Token": s.Token, "LocalEnabled": s.LocalModel.AllowLive, "LocalModel": s.LocalModel.Model, "DeepSeekEnabled": s.DeepSeekModel.AllowLive, "ChainEnabled": s.RealLedger != nil, "ChainContract": s.ChainContract, "ReadinessNotice": readinessNotice, "RuntimeVariant": presentation.RuntimeVariant, "DisclosureEnabled": s.Disclosures != nil, "DemoDisclosureID": s.DemoDisclosureID, "MaxFiles": audit.MaxFiles, "MaxSourceKiB": audit.MaxBytes / 1024, "MaxChecksumKiB": audit.MaxChecksumBytes / 1024, "MaxGoLines": audit.MaxGoLines})
+		t.Execute(w, map[string]interface{}{"Token": s.Token, "LocalEnabled": s.LocalModel.AllowLive, "LocalModel": s.LocalModel.Model, "DeepSeekEnabled": s.DeepSeekModel.AllowLive, "ChainEnabled": s.RealLedger != nil, "ChainContract": s.ChainContract, "ReadinessNotice": readinessNotice, "RuntimeVariant": presentation.RuntimeVariant, "ExamplesEnabled": s.ExamplesDir != "", "DisclosureEnabled": s.Disclosures != nil, "DemoDisclosureID": s.DemoDisclosureID, "MaxFiles": audit.MaxFiles, "MaxSourceKiB": audit.MaxBytes / 1024, "MaxChecksumKiB": audit.MaxChecksumBytes / 1024, "MaxGoLines": audit.MaxGoLines})
 		return
 	}
 	if r.URL.Path == "/health" && r.Method == http.MethodGet {
@@ -163,6 +167,14 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 	p := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 	if len(p) == 3 && p[1] == "disclosures" && r.Method == http.MethodGet {
 		s.disclosureTimeline(w, r, p[2])
+		return
+	}
+	if r.URL.Path == "/api/local-model" && (r.Method == http.MethodGet || r.Method == http.MethodPost) {
+		s.localModelSelection(w, r)
+		return
+	}
+	if r.URL.Path == "/api/local-inputs" && r.Method == http.MethodGet {
+		s.localInputs(w, r)
 		return
 	}
 	if r.URL.Path == "/api/scans" && r.Method == http.MethodPost {
@@ -433,7 +445,7 @@ func (s *Server) scan(w http.ResponseWriter, r *http.Request) {
 		failure(w, 400, "INPUT_LIMIT")
 		return
 	}
-	if q.AI != "off" && q.AI != "mock" && !(q.AI == "local" && s.LocalModel.AllowLive) && !(q.AI == "deepseek" && s.DeepSeekModel.AllowLive) {
+	if q.AI != "off" && q.AI != "mock" && !(q.AI == "local" && s.LocalModel.AllowLive) && !(q.AI == "deepseek" && s.DeepSeekModel.AllowLive) && !(q.AI == "gguf" && s.managedModels != nil) {
 		failure(w, 403, "LIVE_MODEL_DISABLED")
 		return
 	}
@@ -466,6 +478,28 @@ func (s *Server) scan(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	model := audit.ModelConfig{Kind: q.AI}
+	releaseModel := func() {}
+	switch q.AI {
+	case "local":
+		model = s.LocalModel
+	case "deepseek":
+		model = s.DeepSeekModel
+	case "gguf":
+		var release func()
+		model, release = s.managedModels.acquire()
+		if release == nil {
+			failure(w, http.StatusConflict, "LOCAL_MODEL_NOT_READY_OR_BUSY")
+			return
+		}
+		releaseModel = release
+	}
+	started := false
+	defer func() {
+		if !started {
+			releaseModel()
+		}
+	}()
 	select {
 	case s.slots <- struct{}{}:
 	default:
@@ -495,20 +529,15 @@ func (s *Server) scan(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.jobs[id] = &Job{ID: id, State: "QUEUED"}
 	s.mu.Unlock()
+	started = true
 	go func() {
+		defer releaseModel()
 		defer func() { os.RemoveAll(dir); <-s.slots }()
 		s.mu.Lock()
 		s.jobs[id].State = "RUNNING"
 		s.mu.Unlock()
 		ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
 		defer cancel()
-		model := audit.ModelConfig{Kind: q.AI}
-		if q.AI == "local" {
-			model = s.LocalModel
-		}
-		if q.AI == "deepseek" {
-			model = s.DeepSeekModel
-		}
 		report, e := audit.Run(ctx, s.Store, audit.Request{Path: dir, Project: q.Project, Version: q.Version, Parent: q.Parent, Mode: q.Mode, Model: model, CheckpointID: q.CheckpointID, ResumeCheckpoint: q.ResumeCheckpoint})
 		viewMillis := int64(0)
 		viewWarning := ""
@@ -544,5 +573,19 @@ func Listen(address string, s *Server) error {
 		return fmt.Errorf("listen address must be an explicit loopback IP")
 	}
 	server := &http.Server{Addr: address, Handler: s.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 * 1024}
-	return server.ListenAndServe()
+	if s.managedModels == nil {
+		return server.ListenAndServe()
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	defer s.managedModels.close()
+	go func() {
+		<-ctx.Done()
+		_ = server.Close()
+	}()
+	err := server.ListenAndServe()
+	if errors.Is(err, http.ErrServerClosed) && ctx.Err() != nil {
+		return nil
+	}
+	return err
 }

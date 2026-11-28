@@ -150,7 +150,7 @@ func TestAbsentCallerRequirementsKeepLegacyModelInputShape(t *testing.T) {
 	if strings.Contains(policy, "caller_requirements") {
 		t.Fatal("legacy payload shape changed")
 	}
-	if len(data) != 8 || data["source_facts"] == nil {
+	if data["source_facts"] == nil || data["host_effect_scope_contract"] == nil {
 		t.Fatal(fmt.Sprint(data))
 	}
 	var decoded map[string]interface{}

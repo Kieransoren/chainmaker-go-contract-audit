@@ -8,3 +8,7 @@
 *.p12
 *.pfx
 *.log
+/runtime/
+/models/*.gguf
+/models/*.GGUF
+/demo-project/work/

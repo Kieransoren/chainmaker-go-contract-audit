@@ -156,6 +156,7 @@ func TestV179ContentEditClearsBindingAndPreservesTheParent(t *testing.T) {
 	}
 	r.ID = NewID()
 	r.Findings[0].Preconditions = "source condition fixture"
+	r.Quality.EffectScopes[0] = sourceEffectScope(source, r.Findings[0])
 	r.Quality.Candidates[0].Original.ID = r.Findings[0].ID
 	r.Quality.Candidates[0].PreconditionBinding = &PreconditionBinding{Actor: "HOST_SOURCE_VERIFIER", Policy: StringSequenceVersion, SourceDigest: source.Digest, Text: r.Findings[0].Preconditions, ModelText: "original model fixture"}
 	if e = store.Save(r, source); e != nil {

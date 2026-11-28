@@ -18,7 +18,9 @@ var scopedLedgerOutcomePrefix = regexp.MustCompile(`(?:尝试|拟|请求|可能|
 
 // In a clause such as 实际落账须另外核验, the outcome is the subject of
 // the verification requirement. A prior completion marker is still a claim.
-var ledgerVerificationRequirement = regexp.MustCompile(`^(?:须|需|仍须|仍需)(?:另外|另行|单独)?(?:核验|验证)`)
+var ledgerVerificationRequirement = regexp.MustCompile(`^(?:(?:须|需|仍须|仍需)(?:另外|另行|单独)?|另外|另行|单独)(?:核验|验证)`)
+var negatedLedgerNecessity = regexp.MustCompile(`^(?:并非|并不意味着|不代表)(?:需要|必须)?[^。；;，,
+]{0,36}(?:才会|才能)$`)
 
 func ledgerEffectProseFailures(s Snapshot, f Finding, basis string) []RepairFieldFailure {
 	fields := []struct{ name, text string }{{"reason", f.Reason}, {"preconditions", f.Preconditions}, {"basis", basis}}
@@ -37,7 +39,14 @@ func ledgerEffectProseFailures(s Snapshot, f Finding, basis string) []RepairFiel
 			start, end := match[0], match[1]
 			prefix := afterBoundary215(field.text[:start], "。；;\n，,")
 			after := strings.TrimLeft(field.text[end:], " \t”」`\"")
-			if strings.HasPrefix(field.text[start:end], "实际") && ledgerVerificationRequirement.MatchString(after) {
+			claim := field.text[start:end]
+			if strings.HasPrefix(claim, "实际") && ledgerVerificationRequirement.MatchString(after) {
+				continue
+			}
+			if (claim == "写入账本" || claim == "写入到账本") && strings.HasPrefix(after, "的") {
+				continue
+			}
+			if negatedLedgerNecessity.MatchString(strings.TrimSpace(prefix)) {
 				continue
 			}
 			if strings.HasPrefix(after, "前") || strings.HasPrefix(after, "之前") || strings.HasPrefix(after, "以前") ||

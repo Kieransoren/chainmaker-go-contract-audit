@@ -13,17 +13,50 @@ const numberedDiscoveryPolicy = "numbered-object-source-line/1"
 const numberedDiscoveryOutput = ` Each physical source line begins with its line number and a tab. Return JSON containing findings. Each evidence object must contain only the supplied file path and start_line (the integer printed on the affected operation). Give one short Chinese clause each for reason, preconditions and suggestion. Cite the actual operation and account for surrounding guards and failure branches. Return an empty findings array when no new finding is supported.`
 
 type numberedDiscoveryKey struct{}
+type numberedDiscoveryLimitKey struct{}
 
 func (s *unifiedSession) numberedObjectDiscovery(ctx context.Context, stage, prompt string, data interface{}, limit int) (context.Context, string, interface{}) {
-	if stage != "discovery" || s.packageContext || s.q.Model.ProviderLabel != "ollama-local" ||
-		s.q.DisableDiscoveryEvidenceBindingForEvaluation || ctx.Value(objectDiscoveryFormatKey{}) == nil ||
-		!strings.Contains(prompt, verifiedLineDiscoveryOutput) {
+	originalContext, originalPrompt, originalData := ctx, prompt, data
+	managed := s.q.Model.ProviderLabel == "llama-cpp-local" && s.q.Model.JSONMode
+	if stage != "discovery" || s.packageContext || s.q.DisableDiscoveryEvidenceBindingForEvaluation ||
+		ctx.Value(numberedDiscoveryKey{}) != nil ||
+		(!managed && (s.q.Model.ProviderLabel != "ollama-local" || ctx.Value(objectDiscoveryFormatKey{}) == nil)) {
 		return ctx, prompt, data
 	}
 	input, _ := data.(map[string]interface{})
+	if managed {
+		categories, _ := input["enabled_categories"].([]string)
+		if len(categories) == 0 {
+			return ctx, prompt, data
+		}
+		prompt = strings.Replace(prompt, compactLineInstruction, quotedLineInstruction, 1)
+		prompt = strings.Replace(prompt, indexedDiscoveryOutput, verifiedLineDiscoveryOutput, 1)
+		complete := make(map[string]interface{}, len(input))
+		for key, value := range input {
+			switch key {
+			case "source_lines", "source_line_index":
+			default:
+				complete[key] = value
+			}
+		}
+		if existing, ok := complete["rule_candidates"].([]Finding); ok {
+			anchors := make([]map[string]interface{}, 0, len(existing))
+			for _, finding := range existing {
+				anchors = append(anchors, map[string]interface{}{
+					"category": finding.Category, "file": finding.Evidence.File, "start_line": finding.Evidence.StartLine,
+				})
+			}
+			complete["rule_candidates"] = anchors
+		}
+		input = complete
+		ctx = context.WithValue(ctx, objectDiscoveryFormatKey{}, categories)
+	}
+	if !strings.Contains(prompt, verifiedLineDiscoveryOutput) {
+		return originalContext, originalPrompt, originalData
+	}
 	files, _ := input["files"].([]map[string]string)
 	if len(files) == 0 || input["source_lines"] != nil {
-		return ctx, prompt, data
+		return originalContext, originalPrompt, originalData
 	}
 	complete := make(map[string]string)
 	for _, file := range s.source.Manifest.Files {
@@ -32,17 +65,21 @@ func (s *unifiedSession) numberedObjectDiscovery(ctx context.Context, stage, pro
 		}
 	}
 	paths := make([]string, 0, len(files))
+	maxLine := 0
 	for _, file := range files {
 		path := file["path"]
 		source, present := complete[path]
 		if !present || source != file["source"] {
-			return ctx, prompt, data
+			return originalContext, originalPrompt, originalData
 		}
 		delete(complete, path)
 		paths = append(paths, path)
+		if lines := strings.Count(source, "\n") + 1; lines > maxLine {
+			maxLine = lines
+		}
 	}
 	if len(complete) != 0 {
-		return ctx, prompt, data
+		return originalContext, originalPrompt, originalData
 	}
 	numbered, _ := packageAnchorInput(input)
 	rewritten := strings.Replace(prompt, verifiedLineDiscoveryOutput, numberedDiscoveryOutput, 1)
@@ -51,8 +88,12 @@ func (s *unifiedSession) numberedObjectDiscovery(ctx context.Context, stage, pro
 		" Copy just one exact source line, including indentation, for each citation; describe surrounding control flow in your own short words.",
 		" Describe surrounding control flow in your own short words.",
 	).Replace(rewritten)
+	if managed {
+		rewritten += " Copy a printed line number, never a byte offset. Do not repeat the supplied rule candidates."
+		ctx = context.WithValue(ctx, numberedDiscoveryLimitKey{}, maxLine)
+	}
 	if !packageContextFits(rewritten, numbered, limit) {
-		return ctx, prompt, data
+		return originalContext, originalPrompt, originalData
 	}
 	return context.WithValue(ctx, numberedDiscoveryKey{}, paths), rewritten, numbered
 }
@@ -64,7 +105,8 @@ func numberedDiscoveryFormat(ctx context.Context) interface{} {
 	}
 	categories, _ := ctx.Value(objectDiscoveryFormatKey{}).([]string)
 	ids, _ := ctx.Value(objectRuleReferenceKey{}).([]string)
-	return objectDiscoverySchema(categories, paths, ids...)
+	maximum, _ := ctx.Value(numberedDiscoveryLimitKey{}).(int)
+	return objectDiscoverySchema(categories, paths, maximum, ids...)
 }
 
 func numberedEvidenceProtocol(ctx context.Context) string {

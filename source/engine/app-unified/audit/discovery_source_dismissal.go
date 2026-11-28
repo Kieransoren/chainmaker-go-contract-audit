@@ -266,7 +266,7 @@ func validateDiscoveryDismissals(s Snapshot, r Report) error {
 	if r.Mode == "audit" && usesDiscoveryDismissals(r.RulesetVersion) && len(q.Packages) == 0 && len(q.DiscoveryPackets) == 0 {
 		for i, call := range q.Calls {
 			if call.PackageDirectory == "" {
-				expected = append(expected, checkedDiscoveryDismissalsWithProofs(s, call, i+1, r.RulesetVersion == RuleVersion, guardedDismissalsRecorded(r), localStoreMapDismissalsRecorded(r))...)
+				expected = append(expected, checkedDiscoveryDismissalsWithProofs(s, call, i+1, usesRulesR79(r.RulesetVersion), guardedDismissalsRecorded(r), localStoreMapDismissalsRecorded(r))...)
 			}
 		}
 	}

@@ -309,7 +309,7 @@ func (s *unifiedSession) preparePackageAudit(ctx context.Context) error {
 		pkg := &s.packages[i]
 		child := &unifiedSession{
 			q: s.q, store: s.store, source: pkg.view, caller: s.caller, packageContext: true,
-			r: Report{SourceDigest: pkg.view.Digest, Manifest: pkg.view.Manifest, RulesetVersion: RuleVersion,
+			r: Report{EngineDigest: s.r.EngineDigest, SourceDigest: pkg.view.Digest, Manifest: pkg.view.Manifest, RulesetVersion: s.r.RulesetVersion,
 				PromptDigest: s.r.PromptDigest, AIStatus: "OFF", Findings: []Finding{},
 				Quality: &QualityReport{Version: UnifiedVersion, Execution: "RUNNING",
 					Semantics: "UNREVIEWED", FixVerification: "NOT_TESTED",

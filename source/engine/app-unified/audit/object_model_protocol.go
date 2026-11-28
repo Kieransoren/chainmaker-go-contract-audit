@@ -60,10 +60,10 @@ func localPathReviewIDs(input map[string]interface{}) ([]string, bool) {
 }
 
 func objectDiscoveryFormat(categories []string, ruleIDs ...string) interface{} {
-    return objectDiscoverySchema(categories, nil, ruleIDs...)
+    return objectDiscoverySchema(categories, nil, 0, ruleIDs...)
 }
 
-func objectDiscoverySchema(categories, paths []string, ruleIDs ...string) interface{} {
+func objectDiscoverySchema(categories, paths []string, maxLine int, ruleIDs ...string) interface{} {
 	type schema = map[string]interface{}
 	text := schema{"type": "string", "minLength": 1}
 	object := func(fields schema, required ...string) schema {
@@ -71,8 +71,9 @@ func objectDiscoverySchema(categories, paths []string, ruleIDs ...string) interf
 	}
 	evidence := object(schema{"file": text, "quote": text}, "file", "quote")
     if len(paths) != 0 {
-        evidence = object(schema{"file": schema{"type": "string", "enum": paths},
-            "start_line": schema{"type": "integer", "minimum": 1}}, "file", "start_line")
+		line := schema{"type":"integer","minimum":1}
+		if maxLine > 0 { line["maximum"] = maxLine }
+		evidence = object(schema{"file":schema{"type":"string","enum":paths},"start_line":line},"file","start_line")
     }
 	finding := object(schema{"category": schema{"type": "string", "enum": categories},
 		"evidence": evidence, "reason": text, "preconditions": text, "suggestion": text},

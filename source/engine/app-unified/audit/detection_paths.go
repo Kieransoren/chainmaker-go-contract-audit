@@ -71,9 +71,9 @@ func detectionSDKForRules(s Snapshot, ruleset string) SDKReference {
 	if ref.Status == "DECLARED_VERSION_NOT_AVAILABLE" && (match240 || match2310 || match236 || match239 || match238 || (ref.DeclaredVersion == sdk230Version && usesSDK230Rules(ruleset))) {
 		if sdk := pinnedPackageSDKInterface(s, ref.DeclaredVersion); sdk != nil {
 			ref.Status, ref.InterfaceSHA, ref.Methods = "DECLARED_VERSION_MATCH", sdk.InterfaceSHA, sdk.Methods
-        } else if ref.DeclaredVersion == sdk230Version && usesSDK230Rules(ruleset) {
-            ref = declaredSDK230Source(s, ref)
-        }
+		} else if ref.DeclaredVersion == sdk230Version && usesSDK230Rules(ruleset) {
+			ref = declaredSDK230Source(s, ref)
+		}
 	}
 	return ref
 }
@@ -113,7 +113,7 @@ func validSecurityPathProjection(s Snapshot, r Report, packageStaticCompleted bo
 		}
 	}
 	return validObjectRoleEchoes(expected, s, r.RulesetVersion, q.ObjectRoleEchoes) &&
-        (!usesObjectRoleReasons(r.RulesetVersion) || validObjectRoleReasons(expected, r.Findings))
+		(!usesObjectRoleReasons(r.RulesetVersion) || validObjectRoleReasons(expected, r.Findings))
 }
 
 type detectionValue struct {
@@ -205,6 +205,7 @@ func detectionSameKeys(a, b []detectionValue) bool {
 
 type detectionTrace struct {
 	stringTransforms bool
+	readOnlyBranches bool
 	effects          []detectionEffect
 	route            []Evidence
 	stack            map[*ast.FuncDecl]bool
@@ -291,7 +292,12 @@ func (t *detectionTrace) body(owner ruleFunction, values map[*ast.Object]detecti
 				}
 			}
 			if pendingError == nil || !errorReject(n, pendingError, p.imports) {
-				return false
+				if !t.readOnlyBranches || !readOnlyRejection(p, n, pendingError) {
+					return false
+				}
+				// The extra branch only establishes source order. It cannot
+				// complete a pending declared authorization check.
+				pendingGuard = false
 			}
 			t.guarded = t.guarded || pendingGuard
 			if pendingGuard {
@@ -338,13 +344,24 @@ func (t *detectionTrace) body(owner ruleFunction, values map[*ast.Object]detecti
 				values[id.Obj] = assigned
 			}
 		}
-		if isCall && len(lhs) > 0 && (isGuard || detectionKeys(sdkCallName(call, p.imports)) != 0) {
+		var method string
+		if isCall {
+			method = sdkCallName(call, p.imports)
+		}
+		identity := t.readOnlyBranches && detectionIdentityScope(method) != ""
+		if identity && len(lhs) == 2 {
+			id := lhs[0].(*ast.Ident)
+			if id.Obj != nil && id.Name != "_" {
+				values[id.Obj] = detectionValue{object: id.Obj, definition: stmt.Pos()}
+			}
+		}
+		if isCall && len(lhs) > 0 && (isGuard || detectionKeys(method) != 0 || identity) {
 			pendingError, _ = lhs[len(lhs)-1].(*ast.Ident)
 			if pendingError == nil || pendingError.Name == "_" || pendingError.Obj == nil {
 				pendingError = nil
 			}
 		}
-		if isCall && len(lhs) == 1 && sdkCallName(call, p.imports) == "CallContract" {
+		if isCall && len(lhs) == 1 && method == "CallContract" {
 			pendingResponse, _ = lhs[0].(*ast.Ident)
 			if pendingResponse != nil && (pendingResponse.Name == "_" || pendingResponse.Obj == nil) {
 				pendingResponse = nil
@@ -407,7 +424,8 @@ func (t *detectionTrace) expression(owner ruleFunction, expr ast.Expr, values ma
 	if !pureDetectionTree(expr) {
 		return false
 	}
-	if numericPure(p, expr) || (t.stringTransforms && pathStringTransform(p, expr, 0)) {
+	if numericPure(p, expr) || (t.stringTransforms && pathStringTransform(p, expr, 0, t.readOnlyBranches)) ||
+		(t.readOnlyBranches && readOnlyCallPayload(p, expr)) {
 		return true
 	}
 	call, ok := expr.(*ast.CallExpr)
@@ -415,7 +433,7 @@ func (t *detectionTrace) expression(owner ruleFunction, expr ast.Expr, values ma
 		return false
 	}
 	for _, arg := range call.Args {
-		if !numericPure(p, arg) && !(t.stringTransforms && pathStringTransform(p, arg, 0)) {
+		if !numericPure(p, arg) && !(t.stringTransforms && pathStringTransform(p, arg, 0, t.readOnlyBranches)) {
 			return false
 		}
 	}
@@ -435,6 +453,9 @@ func (t *detectionTrace) expression(owner ruleFunction, expr ast.Expr, values ma
 		location := make([]detectionValue, keys)
 		for i := range location {
 			location[i] = detectionString(call.Args[i], values)
+			if t.readOnlyBranches && !location[i].known && location[i].object == nil {
+				location[i] = explicitPathKey(call.Args[i])
+			}
 		}
 		t.effects = append(t.effects, detectionEffect{method, owner, call, location, t.guarded, t.authorities})
 		return true
@@ -462,7 +483,7 @@ func (t *detectionTrace) expression(owner ruleFunction, expr ast.Expr, values ma
 // pathStringTransform recognizes ordinary text formatting with no callbacks.
 // Bind the actual import and admit only simple operands or another such call.
 // This classifies side effects; it does not equate the output to a ledger key.
-func pathStringTransform(p parsed, expr ast.Expr, depth int) bool {
+func pathStringTransform(p parsed, expr ast.Expr, depth int, allowConversions bool) bool {
 	if depth >= 8 {
 		return false
 	}
@@ -500,7 +521,10 @@ func pathStringTransform(p parsed, expr ast.Expr, depth int) bool {
 				return false
 			}
 		default:
-			if !pathStringTransform(p, arg, depth+1) {
+			if allowConversions && numericPure(p, arg) && pureDetectionTree(arg) {
+				continue
+			}
+			if !pathStringTransform(p, arg, depth+1, allowConversions) {
 				return false
 			}
 		}
@@ -556,7 +580,19 @@ func detectionOrder(effects []detectionEffect, profile reentrySourceProfile) (re
 	return priorOnly, priorOnly.read.call != nil
 }
 
-func detectionEntryRoutes(files []parsed, policy Policy, ref SDKReference, profile reentrySourceProfile, bindings map[Evidence]LocalConstantBinding, senderAttributes, stringTransforms bool, r *ScanResult) {
+func detectionEntryRoutes(files []parsed, policy Policy, ref SDKReference, profile reentrySourceProfile, bindings map[Evidence]LocalConstantBinding, senderAttributes, stringTransforms, readOnlyBranches bool, r *ScanResult) {
+	forEachDetectionRoute(files, bindings, func(router ruleFunction, entry string, call *ast.CallExpr, proof LocalConstantBinding) {
+		start := len(r.SecurityPaths)
+		detectionRoute(router, entry, call, policy, ref, profile, senderAttributes, stringTransforms, readOnlyBranches, r)
+		for i := start; proof.ID != "" && i < len(r.SecurityPaths); i++ {
+			row := &r.SecurityPaths[i]
+			row.EntryBindingID = proof.ID
+			row.Route = append([]Evidence{proof.Use}, row.Route...)
+		}
+	})
+}
+
+func forEachDetectionRoute(files []parsed, bindings map[Evidence]LocalConstantBinding, visit func(ruleFunction, string, *ast.CallExpr, LocalConstantBinding)) {
 	for _, p := range files {
 		for _, decl := range p.tree.Decls {
 			fn, ok := decl.(*ast.FuncDecl)
@@ -594,19 +630,13 @@ func detectionEntryRoutes(files []parsed, policy Policy, ref SDKReference, profi
 				if !ok {
 					continue
 				}
-				start := len(r.SecurityPaths)
-				detectionRoute(ruleFunction{p, fn}, entry.value, call, policy, ref, profile, senderAttributes, stringTransforms, r)
-				for i := start; proof.ID != "" && i < len(r.SecurityPaths); i++ {
-					row := &r.SecurityPaths[i]
-					row.EntryBindingID = proof.ID
-					row.Route = append([]Evidence{proof.Use}, row.Route...)
-				}
+				visit(ruleFunction{p, fn}, entry.value, call, proof)
 			}
 		}
 	}
 }
 
-func detectionRoute(router ruleFunction, entry string, call *ast.CallExpr, policy Policy, ref SDKReference, profile reentrySourceProfile, senderAttributes, stringTransforms bool, r *ScanResult) {
+func detectionRoute(router ruleFunction, entry string, call *ast.CallExpr, policy Policy, ref SDKReference, profile reentrySourceProfile, senderAttributes, stringTransforms, readOnlyBranches bool, r *ScanResult) {
 	target, ok := router.p.guardDefinition(router.fn, call.Fun)
 	if !ok {
 		return
@@ -621,7 +651,8 @@ func detectionRoute(router ruleFunction, entry string, call *ast.CallExpr, polic
 	if _, storeMap := parseStoreMapRole(guard); storeMap {
 		guard = ""
 	}
-	trace := detectionTrace{stack: map[*ast.FuncDecl]bool{}, senderAttributes: senderAttributes, stringTransforms: stringTransforms}
+	trace := detectionTrace{stack: map[*ast.FuncDecl]bool{}, senderAttributes: senderAttributes,
+		stringTransforms: stringTransforms, readOnlyBranches: readOnlyBranches}
 	if !trace.expression(router, call, nil, guard, 0) {
 		return
 	}

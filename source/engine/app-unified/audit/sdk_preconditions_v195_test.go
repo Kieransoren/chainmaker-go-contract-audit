@@ -149,7 +149,7 @@ func TestV195PrivateOriginal194ControlRetainsItsOldGateBehavior(t *testing.T) {
 }
 func TestV195UnifiedReviewEmitsBoundConditionsAndKeepsSemanticApprovalPending(t *testing.T) {
 	source, f := sdkBindingFixture195(t, overwriteSDKPath194, "record")
-	s := &unifiedSession{source: source, store: Store{Root: t.TempDir()}, q: Request{Model: qualityTestConfig()}, r: Report{AIStatus: "OK", Findings: []Finding{f}, Quality: &QualityReport{SDK: sdkReference(source), SDKSuccessPaths: source.sdkSuccessPaths194, Semantics: "UNREVIEWED", FixVerification: "NOT_TESTED"}}}
+	s := &unifiedSession{source: source, store: Store{Root: t.TempDir()}, q: Request{Model: qualityTestConfig()}, r: Report{SourceDigest: source.Digest, Manifest: source.Manifest, AIStatus: "OK", Findings: []Finding{f}, Quality: &QualityReport{SDK: sdkReference(source), SDKSuccessPaths: source.sdkSuccessPaths194, Semantics: "UNREVIEWED", FixVerification: "NOT_TESTED"}}}
 	calls := 0
 	s.caller = func(_ context.Context, _ ModelConfig, _ string, in, out interface{}) (Usage, error) {
 		calls++

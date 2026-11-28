@@ -13,7 +13,7 @@ R91 是一个面向长安链 Docker-Go 合约的源码审计原型。它面向�
 
 ![R91 工作台运行登记合成示例并生成规则审计报告](docs/screenshots/workbench.png)
 
-左侧选择合约和业务策略，右侧查看候选、源码位置与报告导出。截图使用 `registry-open` 合成示例，分析方式为「仅静态规则」。
+左侧选择合约和业务策略，右侧先看分析状态与风险候选，再展开源码证据和覆盖范围。截图使用 `registry-open` 合成示例，分析方式为「仅静态规则」。
 
 <details>
 <summary>查看权限候选的源码证据</summary>
@@ -54,9 +54,8 @@ flowchart LR
 R91 的验证范围
 --------------
 
-- 登记对照在 CLI 与 Web 均得到同样的规则结果。`registry-open` 有一条 `CM-G06`，`registry-guarded` 为零条发现。
-- 四份合成案例的本机模型验收共八次任务，保留两份 `COMPLETE` 和六份 `PARTIAL`。历史报告回读覆盖 104 份归档。
-- 这些结果覆盖合成用例和归档回归。通知顺序案例及真实 VM 重入行为仍待验证。
+当前源代码对应 R91 r08，规则版本为 0.5.0-detection-r80。构建标识与二进制摘要记录在 [VERSION.json](VERSION.json)。登记对照在 CLI 与 Web 都得到同样的规则结果，registry-open 有一条 CM-G06，registry-guarded 为零条发现。
+四份合成案例的历史本地模型验收保留 2 份 COMPLETE 和 6 份 PARTIAL。通知对照和 r08 的实现见下方复验。真实 VM 行为以对应链路的部署及执行证据为准。
 
 准备环境
 --------
@@ -92,10 +91,12 @@ bash ./run-web.sh
 
 打开 [本机工作台](http://127.0.0.1:8787)。Windows 用户也可以在项目目录的 PowerShell 运行 `.\start-web.ps1` 启动离线工作台。
 
-1. 在「新建审计」中填写项目名称 `registry-open`。点「选择 Go 源码（可多选）」，从 `examples/registry-open/` 一次选中 `main.go`、`go.mod`、`go.sum` 和 `audit-policy.json`。
-2. 在「分析方式」选「仅静态规则」，点「开始扫描」。完成后右侧会显示一条 `CM-G06` 候选。策略文件随示例提供，上传时请一并选择。
-3. 用「下载 JSON」保存原始报告，用「查看 Markdown」打开阅读版。之前的报告可以在「审计历史」中重新打开。
-4. 换用 `examples/registry-guarded/` 下的同名四个文件，项目名称改为 `registry-guarded`，用相同方式扫描。这次预期为零条规则发现。
+1. 在「新建审计」中从下拉框选择「业务版本」，例如 `v1 · 初始版`。默认的「源码来源」为「项目本地目录」，「合约目录」列出本项目 `examples/` 下的目录。选择 `registry-open`，确认列表显示 `main.go`、`go.mod`、`go.sum` 和 `audit-policy.json`，将项目名称填为 `registry-open`。
+2. 在「分析方式」选「仅静态规则」，点「开始扫描」。完成后右侧会显示一条 `CM-G06` 候选。
+3. 报告顶部的「下载 JSON」可保存原始报告。「查看 Markdown」在按钮下方打开阅读版；重复点击时提示已生成。点击「模拟存证」后再点「核验当前报告」，结果会显示在按钮下方。要修改解释、成立前提或建议，可点击候选下的「修订解释/建议」，在候选内选择项目、填写修订文字及依据，再保存新版本。历史报告可在「审计历史」重新打开。
+4. 将合约目录切换为 `registry-guarded`，项目名改为 `registry-guarded`，业务版本选 `v2 · 修订版`。复核文件列表后再扫描，预期为零条规则发现。
+
+自己的合约可以放在 `examples/` 下的独立目录中，刷新网页后选择该目录。也可以将「源码来源」切换为「从电脑选择」，多选文件或选择合约目录，随后在页面核对即将扫描的文件。
 
 这两份是同一登记业务的合成案例，用于检查权限规则和两种入口的报告流程。零条发现只描述此次扫描结果。
 
@@ -120,7 +121,43 @@ unset deepseek_key
 
 只想做离线演示时可以选「仅静态规则」。想恢复离线启动，则停止当前服务后执行 `bash ./run-web.sh`。出现 `DEEPSEEK_KEY_REQUIRED` 时，重新输入 Key 并启动。 [DeepSeek 接口说明](https://api-docs.deepseek.com/)。
 
-本地模型也可以接入。已运行兼容服务并加载 `qwen2.5-coder:7b` 时，服务需在工作台所在 Linux 或 WSL 的 `127.0.0.1:11434` 提供 `/v1/chat/completions`。以 `bash ./run-web.sh --local-model qwen2.5-coder:7b` 启动后，选择「本地 AI 辅助审计」。长源码分片还依赖兼容服务提供 `/apply-template` 和 `/tokenize`。
+在页面上选择本地模型
+------------------
+
+1. 启动工作台后，在「分析方式」选择「本地 AI 辅助审计」，点击「选择本地模型文件…」。
+2. 在系统文件窗口中选择电脑上已有的 .gguf 文件。分片模型需放在同一目录，选择文件名中的 00001 分片。
+3. 等页面显示「模型已就绪」，再选择合约文件并开始扫描。模型从所选位置读取，工程包与浏览器均无需保存模型副本。
+
+Windows 上的 WSL 工程包使用 Windows 文件窗口。Linux 如果没有文件窗口，可将模型放入工程的 models/ 目录，在页面中选择并加载。工程包随附 [llama.cpp Linux x64 CPU 运行器](https://github.com/ggml-org/llama.cpp/releases/tag/b12719)，模型权重由使用者提供。GitHub 源码版可复用 PATH 中的 llama-server，或把官方 Linux x64 版运行器和随附共享库放入 runtime/llama.cpp/。
+
+如果已有受支持的本地 HTTP 推理服务，也可以用原有的 --local-model 启动方式接入。
+
+
+R91 r08 复验
+-----------
+
+- 审计报告先显示分析完成度与风险候选。候选按风险级别排列，源码证据、人工内容复核和技术诊断可分别展开。
+- 权限策略使用内部 Go 方法名，也支持可以唯一定位到内部方法的 InvokeContract 路由名。无效或冲突的名字会在报告顶部提示，并将该条规则标记为需要核对。
+- notification-before 会显示 1 条条件性 CM-G07，notification-after 在本次规则范围内为 0 条发现。前者记录源码中的调用与写入顺序，VM 的再次进入、状态可见性和链上提交需要独立的运行记录。
+- 本地 GGUF 的发现阶段使用源码行号，由程序回查字节和原文。复核阶段按决策类型约束 JSON。模型返回成功和整个审计完成度分别记录。
+
+复跑测试
+--------
+
+在 Linux 或 WSL 的项目根目录运行，使用 Go 1.18.10 和项目锁定的依赖。
+
+```bash
+(cd source/delivery && go test -count=1 ./...)
+(cd source/engine/app-unified && go test -count=1 ./audit ./registry)
+```
+
+归档回放按原实验数据运行。缺少路径时，测试会明确标为跳过；设置了路径但数据不符会报告失败。
+
+| 环境变量 | 对应数据 |
+| --- | --- |
+| `AUDIT_NESTED_SOURCE_FIXTURES` | 历史嵌套模块 SDK 的源码快照 |
+| `AUDIT_NESTED_CONTEXT_ROOT` | 历史上下文预算实验记录 |
+| `AUDIT_DELIVERY_R02_FIXTURE` | 早期交付版本的冻结请求与响应 |
 
 常见问题
 --------
