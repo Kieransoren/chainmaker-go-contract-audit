@@ -1,9 +1,13 @@
 package web
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -54,5 +58,72 @@ func TestDisclosureTimelineInWorkbench(t *testing.T) {
 		if step.Block != nil || step.EvidenceStatus != "UNVERIFIED" {
 			t.Fatal("offline timestamp displayed as verified block time")
 		}
+	}
+}
+
+func TestLocalDisclosureBindsFindingAndSurvivesReopen(t *testing.T) {
+	store := audit.Store{Root: t.TempDir()}
+	input := t.TempDir()
+	if err := os.WriteFile(filepath.Join(input, "main.go"), []byte("package p\nimport \"time\"\nfunc f() int64 {return time.Now().Unix()}\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	report, err := audit.Run(context.Background(), store, audit.Request{
+		Path: input, Project: "local disclosure", Mode: "audit", Model: audit.ModelConfig{Kind: "off"},
+	})
+	if err != nil || len(report.Findings) != 1 {
+		t.Fatal("missing static fixture finding", err)
+	}
+	root := t.TempDir()
+	server := New(store, t.TempDir())
+	server.LocalDisclosures = &disclosure.LocalLedger{Root: root}
+	call := func(method, path string, payload map[string]string) *httptest.ResponseRecorder {
+		t.Helper()
+		r := httptest.NewRequest(method, "http://localhost"+path, bytes.NewReader(audit.JSON(payload)))
+		r.Header.Set("X-Audit-Token", server.Token)
+		w := httptest.NewRecorder()
+		server.Handler().ServeHTTP(w, r)
+		return w
+	}
+	base := "/api/reports/" + report.ID
+	finding := report.Findings[0].ID
+	preview := call(http.MethodGet, base+"/disclosure-candidate?finding_id="+finding, nil)
+	var ids map[string]string
+	if preview.Code != http.StatusOK || json.Unmarshal(preview.Body.Bytes(), &ids) != nil ||
+		!disclosure.ValidID(ids["disclosure_id"]) {
+		t.Fatal(preview.Code, preview.Body.String())
+	}
+	path := "/api/disclosures/" + ids["disclosure_id"]
+	if w := call(http.MethodGet, path, nil); w.Code != http.StatusNotFound {
+		t.Fatal("preview wrote a disclosure", w.Code)
+	}
+	payload := map[string]string{"finding_id": finding}
+	register := call(http.MethodPost, base+"/local-disclosure", payload)
+	var saved disclosure.LocalTimeline
+	if register.Code != http.StatusOK || json.Unmarshal(register.Body.Bytes(), &saved) != nil ||
+		saved.ID != ids["disclosure_id"] || saved.State != registry.Registered || len(saved.Events) != 1 ||
+		saved.Backend != disclosure.LocalBackend || saved.FindingID != finding {
+		t.Fatal(register.Code, register.Body.String())
+	}
+	if repeated := call(http.MethodPost, base+"/local-disclosure", payload); repeated.Code != http.StatusOK ||
+		!bytes.Equal(repeated.Body.Bytes(), register.Body.Bytes()) {
+		t.Fatal("retry added a second registration")
+	}
+	wrong := call(http.MethodPost, path+"/local-stage", map[string]string{"expected_state": registry.Fixed, "note": "stale"})
+	if wrong.Code != http.StatusConflict {
+		t.Fatal("expected-state check failed", wrong.Code)
+	}
+	for _, expected := range []string{registry.Registered, registry.Acknowledged, registry.Fixed} {
+		w := call(http.MethodPost, path+"/local-stage", map[string]string{"expected_state": expected, "note": "local operator record"})
+		if w.Code != http.StatusOK {
+			t.Fatal(w.Code, w.Body.String())
+		}
+	}
+	server = New(store, t.TempDir())
+	server.LocalDisclosures = &disclosure.LocalLedger{Root: root}
+	w := call(http.MethodGet, path, nil)
+	var reopened disclosure.LocalTimeline
+	if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &reopened) != nil ||
+		reopened.State != registry.Disclosed || len(reopened.Events) != 4 || reopened.Report != saved.Report {
+		t.Fatal(w.Code, w.Body.String())
 	}
 }

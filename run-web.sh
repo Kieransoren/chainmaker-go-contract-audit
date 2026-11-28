@@ -9,5 +9,5 @@ if [ -f "$runtime" ]; then
 else
     runtime=""
 fi
-exec "$package_dir/build/audit-linux" serve --listen 127.0.0.1:8787 --disclosure-demo \
+exec "$package_dir/build/audit-linux" serve --listen 127.0.0.1:8787 --disclosure-local --disclosure-demo \
     --examples-dir "$package_dir/examples" --gguf-dir "$package_dir/models" --gguf-runtime "$runtime" "$@"

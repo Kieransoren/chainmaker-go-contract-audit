@@ -1,0 +1,228 @@
+{
+  "classification": "SYNTHETIC_ENGINEERING_FIXTURE",
+  "fixture_count": 24,
+  "sdk_version": "2.3.6",
+  "logic_generator": "gemini-4-carbon-medium",
+  "generation_client": "Antigravity CLI",
+  "host_integration": "Go CLI added ChainMaker SDK bootstrap, administrator guard, read route and policy.",
+  "compile_status": "PASS_OFFLINE",
+  "deployed": false,
+  "cases": [
+    {
+      "id": "gem-shipment",
+      "title": "货运单状态顺序流转",
+      "focus": "覆盖货运动作与站点编码输入校验、从创建到发运再到签收的单向窄状态迁移，以及基于 GetState、PutState 与 EmitEvent 的单次状态更新流程。",
+      "group": "业务流转与登记",
+      "batch": 1,
+      "reply_sha256": "2b3e8b3e12c75317190e880633ea4c415452035ef3bf68b152d6ba56a7c5f33c",
+      "main_go_sha256": "5984234b9b73628e2f158689da3873595371fbab8abb8eca8b79935f06d33453"
+    },
+    {
+      "id": "gem-lot",
+      "title": "供应商批次不可变收货登记",
+      "focus": "覆盖供应商代码、质量等级枚举与收货数量上下界解析，通过读取空值前置条件实现仅写入一次的不可变收货记录落地及事件通知。",
+      "group": "业务流转与登记",
+      "batch": 1,
+      "reply_sha256": "2b3e8b3e12c75317190e880633ea4c415452035ef3bf68b152d6ba56a7c5f33c",
+      "main_go_sha256": "7a09cd12dad73da3fd20ae0c91a498daeaf2f24631cba8112484cb5c7f47be12"
+    },
+    {
+      "id": "gem-inspection",
+      "title": "设备巡检轮次与读数归档",
+      "focus": "覆盖巡检数值边界解析、复检与封存受控状态流转、巡检序号有界递增，以及使用 JSON 序列化写入单条状态记录与事件上报。",
+      "group": "业务流转与登记",
+      "batch": 1,
+      "reply_sha256": "2b3e8b3e12c75317190e880633ea4c415452035ef3bf68b152d6ba56a7c5f33c",
+      "main_go_sha256": "bebc5f004267791081baed61c91c837517bbdb06b24ebe535591a6aecf5d808a"
+    },
+    {
+      "id": "gem-donation",
+      "title": "公益捐赠收据限额与累计核算",
+      "focus": "覆盖公益项目代码校验、单笔金额上下界及账户累计次数与总额上限核算，并通过格式化字符串执行单次账本写入。",
+      "group": "业务流转与登记",
+      "batch": 1,
+      "reply_sha256": "2b3e8b3e12c75317190e880633ea4c415452035ef3bf68b152d6ba56a7c5f33c",
+      "main_go_sha256": "76c2e614539e99384d09916df92105c19f0d3e40379b2e125c858d2cfd9bacf0"
+    },
+    {
+      "id": "gem-purchase",
+      "title": "采购订单幂等提交校验",
+      "focus": "覆盖请求幂等令牌、物料编码与数量单价有界乘积计算，区分首次落库、相同载荷无写入幂等重放与异构参数冲突拒绝。",
+      "group": "业务流转与登记",
+      "batch": 1,
+      "reply_sha256": "2b3e8b3e12c75317190e880633ea4c415452035ef3bf68b152d6ba56a7c5f33c",
+      "main_go_sha256": "b205dc00b094b98aa43188ba841c31590fcf6afdc2b440fe97b1f0854ed6353b"
+    },
+    {
+      "id": "gem-parking",
+      "title": "停车场车位有界占用计数",
+      "focus": "覆盖车场容量初始化及车辆入场离场步长校验，严格维护零至最大容量之间的占用不变量，并完成单次状态写入与余位响应。",
+      "group": "业务流转与登记",
+      "batch": 1,
+      "reply_sha256": "2b3e8b3e12c75317190e880633ea4c415452035ef3bf68b152d6ba56a7c5f33c",
+      "main_go_sha256": "d32e2d21c30e3bb7367eb947f7ddbfa85aaa7e484982915d3e41fac246d18cfe"
+    },
+    {
+      "id": "gem-membership",
+      "title": "会员注册与账户冻结",
+      "focus": "覆盖 action、tier、quota、reason 参数解析，空状态到 ACTIVE 再到 SUSPENDED 的受限迁移，以及 GetState、单次 PutState 与 EmitEvent 调用。",
+      "group": "身份、预约与时间窗口",
+      "batch": 2,
+      "reply_sha256": "8a1a2e6bdaadd8bd7e1c623dfa9b0af89ce0597d61a12a26a31d52957439f71a",
+      "main_go_sha256": "5df8db8719df55ebe1241e0ed530ce5aa418858f450c8dcdc8b902555917c273"
+    },
+    {
+      "id": "gem-certificate",
+      "title": "凭证激活与单向吊销",
+      "focus": "覆盖 mode、digest、version 输入校验（含固定长度小写十六进制摘要解码与有界版本号），空记录激活为 VALID 及核对摘要后向终态 REVOKED 的不可逆迁移。",
+      "group": "身份、预约与时间窗口",
+      "batch": 2,
+      "reply_sha256": "8a1a2e6bdaadd8bd7e1c623dfa9b0af89ce0597d61a12a26a31d52957439f71a",
+      "main_go_sha256": "23b63001bdaf3ff96de37e152402965ccf004bd8b8d18b5791a70c26c70324be"
+    },
+    {
+      "id": "gem-bookstock",
+      "title": "书店库存盘点核查",
+      "focus": "覆盖实盘数量 counted_qty 的有界整数解析，账面 UNCHECKED 状态读取与差值计算，以及向 MATCHED、SHORTAGE 或 SURPLUS 盘点结论的状态更新。",
+      "group": "身份、预约与时间窗口",
+      "batch": 2,
+      "reply_sha256": "8a1a2e6bdaadd8bd7e1c623dfa9b0af89ce0597d61a12a26a31d52957439f71a",
+      "main_go_sha256": "78e0e566fc3250680ab609ff2fd4900e64ba587d7c2f55fa591178607e59f0d7"
+    },
+    {
+      "id": "gem-reservation",
+      "title": "时段预约占用与释放",
+      "focus": "覆盖 intent、holder、seats 参数校验，空白或 FREE 与 HELD 状态在有界周期计数下的配对流转，以及持有人一致性核验与事件通知。",
+      "group": "身份、预约与时间窗口",
+      "batch": 2,
+      "reply_sha256": "8a1a2e6bdaadd8bd7e1c623dfa9b0af89ce0597d61a12a26a31d52957439f71a",
+      "main_go_sha256": "fd1c9ef7488e8bb731b1a302fdb8f50d7a3de25a3e8476e211783098e1b4515c"
+    },
+    {
+      "id": "gem-maintenance",
+      "title": "运维工单阶梯推进",
+      "focus": "覆盖 stage、priority、technician、minutes、confirm 参数校验，从空白按 NEW、ASSIGNED、RESOLVED 到 CLOSED 严格逐级单向推进及单次状态持久化。",
+      "group": "身份、预约与时间窗口",
+      "batch": 2,
+      "reply_sha256": "8a1a2e6bdaadd8bd7e1c623dfa9b0af89ce0597d61a12a26a31d52957439f71a",
+      "main_go_sha256": "1faddc01c76615ef034cb39319e2d0e04bce9da7e5d8bba6aa26209cb4b934a4"
+    },
+    {
+      "id": "gem-window",
+      "title": "起止时间戳窗口校验与锁定",
+      "focus": "覆盖显式十进制参数 start_ts、end_ts、grace_sec 的 64 位整数解析、上下界与跨度比例约束计算，以及从空白或 DRAFT 向 LOCKED 状态的单次写入。",
+      "group": "身份、预约与时间窗口",
+      "batch": 2,
+      "reply_sha256": "8a1a2e6bdaadd8bd7e1c623dfa9b0af89ce0597d61a12a26a31d52957439f71a",
+      "main_go_sha256": "843cde5f220bd68479af11c4c1c2fec7d6749c6de24dce4a07ad90bee3eafe8d"
+    },
+    {
+      "id": "gem-batchtotal",
+      "title": "批次箱数与总件数一致性核验",
+      "focus": "解析逗号分隔的分箱数量列表以及预期箱数与预期总量参数，核验未登记批次的计数与求和有界一致性，完成单次状态写入与事件通知",
+      "group": "数量计算与重复请求",
+      "batch": 3,
+      "reply_sha256": "39d805ab11d745612c8d52320fc43d76e6c30b657e41fd07028a4cdd318822e7",
+      "main_go_sha256": "2a857d1561ed581dc52297e842ebbb3b140edac27f5e82bc69fe8753d37277d5"
+    },
+    {
+      "id": "gem-credits",
+      "title": "培训课程学分有界累加登记",
+      "focus": "读取学员既有累计学分与门数状态，校验课程编号格式与单次学分上下限，在总学分与课程门数上限内完成增量状态迁移与事件记录",
+      "group": "数量计算与重复请求",
+      "batch": 3,
+      "reply_sha256": "39d805ab11d745612c8d52320fc43d76e6c30b657e41fd07028a4cdd318822e7",
+      "main_go_sha256": "606e77dd391cd6c62b14b51393fa8fb9aab3c1171330d5a79331ee2f85ff0164"
+    },
+    {
+      "id": "gem-allocation",
+      "title": "仓储可用库存有界调拨预留",
+      "focus": "基于JSON序列化状态读取处于开放状态的仓位记录，校验申请调拨量与库存余量及预留上限，执行单次扣减迁移并当余量归零时收敛为耗尽状态",
+      "group": "数量计算与重复请求",
+      "batch": 3,
+      "reply_sha256": "39d805ab11d745612c8d52320fc43d76e6c30b657e41fd07028a4cdd318822e7",
+      "main_go_sha256": "3db86f09e0232936fa166b46d36966b6bd00a8a5f6f80e14347800f74deec953"
+    },
+    {
+      "id": "gem-inventory",
+      "title": "物料盘点数量上下限截断规整",
+      "focus": "读取非锁定物料台账并解析申报盘点值，按文档规定的最小安全库存10与最大库容500执行截断规整，利用格式化字符串记录规整结果与标记",
+      "group": "数量计算与重复请求",
+      "batch": 3,
+      "reply_sha256": "39d805ab11d745612c8d52320fc43d76e6c30b657e41fd07028a4cdd318822e7",
+      "main_go_sha256": "6b1a5ea8cf3e0b9306b3fc62f07f34800cd1df7ff0d901ec7430318cfacdcfbc"
+    },
+    {
+      "id": "gem-metrics",
+      "title": "传感器合格读数筛选与均值归档",
+      "focus": "校验待归档监测记录状态，解析分号分隔的有限组传感器读数，筛选处于合格阈值区间内的样本计算整数均值并归档保存",
+      "group": "数量计算与重复请求",
+      "batch": 3,
+      "reply_sha256": "39d805ab11d745612c8d52320fc43d76e6c30b657e41fd07028a4cdd318822e7",
+      "main_go_sha256": "3510f6d03f4735b660d99a18d83448706942449fa83e536da8ae54f3c8c58483"
+    },
+    {
+      "id": "gem-ballot",
+      "title": "选民唯一选票记录核验与登记",
+      "focus": "以记录标识符作为选民单票键检查空状态前置条件，校验议案编码字符集与固定枚举投票选项，完成一人一票不可覆盖写入及事件触发",
+      "group": "数量计算与重复请求",
+      "batch": 3,
+      "reply_sha256": "39d805ab11d745612c8d52320fc43d76e6c30b657e41fd07028a4cdd318822e7",
+      "main_go_sha256": "608fc73d85358d637d6a874a3c0ef13996b094f552fdb5b5c1335be9f866bfe1"
+    },
+    {
+      "id": "gem-label",
+      "title": "样本标签命名空间校验与登记",
+      "focus": "覆盖输入参数前后空白清理、允许的命名空间前缀白名单及标签字符集校验，仅允许从空状态单次写入格式化标签记录。",
+      "group": "租借、摘要与事件记录",
+      "batch": 4,
+      "reply_sha256": "35e353106267589896a2d20a26dffaebf3f70b7694f91236d6ee9e2a8675db98",
+      "main_go_sha256": "d08c7ae3f2b73b57d45dd88bb6abdb4566f7aa30c7693988573f3f4c1c67b24b"
+    },
+    {
+      "id": "gem-loan",
+      "title": "图书借阅与归还状态流转",
+      "focus": "覆盖借阅动作与读者编号输入约束，实现从空状态或在馆状态到借出状态、再由原借阅人归还至在馆状态的受限双向状态转换。",
+      "group": "租借、摘要与事件记录",
+      "batch": 4,
+      "reply_sha256": "35e353106267589896a2d20a26dffaebf3f70b7694f91236d6ee9e2a8675db98",
+      "main_go_sha256": "7cb7ddfcf9d3741f21df57a721438c328bdd72ef0554ff7f2a6b6927b6d53e12"
+    },
+    {
+      "id": "gem-license",
+      "title": "许可证有效期单调延期",
+      "focus": "覆盖十进制整数受保护解析与上界约束计算，支持许可证初始到期日设定及后续严格单调递增的有界延期状态更新。",
+      "group": "租借、摘要与事件记录",
+      "batch": 4,
+      "reply_sha256": "35e353106267589896a2d20a26dffaebf3f70b7694f91236d6ee9e2a8675db98",
+      "main_go_sha256": "2af14c737fdb6ff82719d6596f7c1731136016c1215c1da425fe2b958c24400d"
+    },
+    {
+      "id": "gem-digest",
+      "title": "标签SHA256指纹核验与存证",
+      "focus": "覆盖标签文本与十六进制摘要格式解析、确定性SHA256摘要计算比对，以及仅在空状态下执行的单次存证写入。",
+      "group": "租借、摘要与事件记录",
+      "batch": 4,
+      "reply_sha256": "35e353106267589896a2d20a26dffaebf3f70b7694f91236d6ee9e2a8675db98",
+      "main_go_sha256": "3c33675103952a9a91b2b188c82bac91d309f2c3bd94b4d95dca44bef96c027c"
+    },
+    {
+      "id": "gem-facilities",
+      "title": "设施温控记录写入与审计事件发布",
+      "focus": "覆盖巡检区域枚举与有界温度整数解析、封存状态与重复读数拦截，并在PutState成功后调用EmitEvent记录审计事件。",
+      "group": "租借、摘要与事件记录",
+      "batch": 4,
+      "reply_sha256": "35e353106267589896a2d20a26dffaebf3f70b7694f91236d6ee9e2a8675db98",
+      "main_go_sha256": "6fa33f686bfdea01a97047b42f39fe3850f8ab172dac7ed894334d2be800978e"
+    },
+    {
+      "id": "gem-procurement",
+      "title": "采购单有序审批状态推进",
+      "focus": "覆盖采购预算有界无符号整数解析，以及从空白初始态经已提交、已复核到已批准的严格单向分步状态转移。",
+      "group": "租借、摘要与事件记录",
+      "batch": 4,
+      "reply_sha256": "35e353106267589896a2d20a26dffaebf3f70b7694f91236d6ee9e2a8675db98",
+      "main_go_sha256": "17a9a26ae0b6913a6b6379bb1f6d259801cf5fd1efb944693c8ace2b2712eaaa"
+    }
+  ]
+}

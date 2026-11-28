@@ -346,6 +346,7 @@ func run() int {
 		ggufRuntime := fs.String("gguf-runtime", "", "trusted executable for the workbench GGUF selector")
 		ggufDir := fs.String("gguf-dir", "", "default directory for the workbench GGUF selector")
 		examplesDir := fs.String("examples-dir", "", "directory of selectable local contract projects")
+		disclosureLocal := fs.Bool("disclosure-local", false, "save candidate disclosure events in the local workbench")
 		disclosureDemo := fs.Bool("disclosure-demo", false, "show the synthetic offline disclosure timeline")
 		disclosureChain := fs.Bool("disclosure-chain", false, "show a disclosure timeline from the configured SDK bridge")
 		if fs.Parse(args) != nil {
@@ -378,6 +379,9 @@ func run() int {
 		}
 		if *disclosureDemo && *disclosureChain || *disclosureChain && s.Disclosures == nil {
 			return fail(fmt.Errorf("DISCLOSURE_BACKEND_CONFIGURATION_INVALID"))
+		}
+		if *disclosureLocal {
+			s.LocalDisclosures = &disclosure.LocalLedger{Root: filepath.Join(project, "outputs", "disclosures")}
 		}
 		if *disclosureDemo {
 			reader, id, err := disclosure.Demo()

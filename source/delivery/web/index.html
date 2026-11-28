@@ -113,7 +113,8 @@ func example() int64 {
  <p class="muted" id="gguf-status" role="status">正在检查本地模型…</p>
 </div>
 <label for="parent">修复前报告 ID（选填）</label><input id="parent" placeholder="关联上一源码版本"><details><summary>中断恢复（选填）</summary><label for="recoverymode">运行方式</label><select id="recoverymode"><option value="off">不保存恢复记录</option><option value="create">建立恢复记录</option><option value="resume">继续已有记录</option></select><label for="checkpointid">恢复编号</label><input id="checkpointid" maxlength="32" placeholder="新建时留空可自动生成"><p class="muted">继续时需提供相同源码、策略和分析配置。结果不明的请求会停止，需先核对；不会自动重发。</p></details><div class="actions"><button id="scanbtn" type="submit">开始扫描</button></div></form><div id="status" role="status" aria-live="polite"></div></section><section class="card history"><div class="row"><h2>审计历史</h2><button id="refresh" class="secondary">刷新</button></div><div id="history" class="muted">尚无报告</div></section></aside>
-<article><section class="card"><div class="row"><h2>审计报告</h2><span class="badge">候选风险需人工复核</span></div><div id="report"><div class="empty">导入源码并扫描，或从左侧选择历史报告。<br><br>每份报告绑定源码快照和规则版本。</div></div></section><section class="card"><h2>报告完整性核验</h2><p class="muted">先为报告存证，再选择对应账本核验原始 JSON 或改动副本。字节相同只说明文件完整性。</p><label for="verifybackend">核验账本</label><select id="verifybackend">{{if .ChainEnabled}}<option value="chainmaker-sdk">真实长安链</option>{{end}}<option value="mock">本地模拟账本</option></select>{{if .NativeProjectPicker}}
+<article><section class="card"><div class="row"><h2>审计报告</h2><span class="badge">候选风险需人工复核</span></div><div id="report"><div class="empty">导入源码并扫描，或从左侧选择历史报告。<br><br>每份报告绑定源码快照和规则版本。</div></div></section><section class="card"><h2>报告完整性核验</h2><p class="muted">先在报告顶部做「模拟存证」，随后可选用当前报告或加载下载的报告 JSON。若要重算源码，单独选择包含 Go 文件的合约目录。</p><label for="verifybackend">核验账本</label><select id="verifybackend">{{if .ChainEnabled}}<option value="chainmaker-sdk">真实长安链</option>{{end}}<option value="mock">本地模拟账本</option></select>
+<div class="actions"><button id="verify-current-file" type="button" class="secondary" disabled>使用当前报告 JSON</button></div>{{if .NativeProjectPicker}}
 <div class="actions"><button type="button" class="secondary" data-local-pick="report">选择报告 JSON…</button><button type="button" class="secondary" data-local-pick="verify-dir">选择核验源码目录…</button></div>
 <p id="verifyfilename" class="muted">尚未选择报告文件。</p><p id="verifysourcenames" class="muted"></p>
 <details><summary>使用浏览器选择</summary>
@@ -126,7 +127,7 @@ func example() int64 {
 <details id="fileverifydetails" hidden><summary>查看原始核验结果</summary><pre id="fileverifyout"></pre></details>
 </section>
 <section class="card" id="disclosure-panel"><h2>披露时间线</h2>{{if .DisclosureEnabled}}
-<p class="muted">披露事件编号用于查询一次披露登记。可以从报告的风险卡片取得对应编号。</p>
+<p class="muted">披露事件编号用于查询一次披露登记。{{if .LocalDisclosureEnabled}}从风险卡片点击「本地登记」即可保存该条候选的登记记录。{{else}}可以从风险卡片取得对应编号。{{end}}</p>
 {{if .DemoDisclosureID}}<p class="muted">本地账本提供一条预载演示事件，包含四个披露阶段。</p>{{end}}
 <form id="disclosure-form"><label for="disclosure-id">披露事件编号（64 位）</label><input id="disclosure-id" value="{{.DemoDisclosureID}}" required minlength="64" maxlength="64" pattern="[a-f0-9]{64}" spellcheck="false">
 <div class="actions"><button type="submit" class="secondary">查询时间线</button><button id="disclosure-copy" type="button" class="secondary">复制编号</button>{{if .DemoDisclosureID}}<button id="disclosure-demo" type="button" class="secondary" value="{{.DemoDisclosureID}}">查看离线演示</button>{{end}}</div></form>
@@ -669,6 +670,7 @@ const directReview=(localStatus||loaded.review_snapshot?.length)?{match:'DIRECT'
 const reference=directReview?null:await referenceReview(id);
 if(generation!==showGeneration238)return;
 current=loaded;
+$('verify-current-file').disabled=false;
 const r=reading.report, box=$('report');
 let savedBasisToFocus;
 box.replaceChildren();
@@ -869,20 +871,27 @@ for(const f of ordered){
  if($('disclosure-form')){
   const response=add(item,'p','','muted');
   response.setAttribute('role','status');
-  const lookup=button(a,'披露编号',async()=>{
-   lookup.disabled=true;
+  const run=async(control,register)=>{
+   control.disabled=true;
    response.textContent='';
    try{
-    const result=await api('/api/reports/'+id+'/disclosure-candidate?finding_id='+encodeURIComponent(f.finding_id));
+    const path='/api/reports/'+id+(register?'/local-disclosure':'/disclosure-candidate?finding_id='+encodeURIComponent(f.finding_id));
+    const result=await (register?api(path,'POST',{finding_id:f.finding_id}):api(path));
     if(!item.isConnected) return;
-    $('disclosure-id').value=result.disclosure_id;
+    $('disclosure-id').value=result.disclosure_id||result.id;
     $('disclosure-context').textContent='关联风险 '+f.category+' · '+f.title+' · 候选 '+f.finding_id;
     if($('selected-finding-digest')) $('selected-finding-digest').value=result.finding_digest;
     $('disclosure-panel').scrollIntoView({block:'start'});
     $('disclosure-form').requestSubmit();
-   }catch(error){response.textContent='无法取得披露编号，请核对该候选的源码证据。'}
-   finally{lookup.disabled=false}
-  });
+   }catch(error){
+    response.textContent=register?(localDisclosureErrors[error.message]||'本地登记失败 · '+error.message)
+       :'无法取得披露编号，请核对该候选的源码证据。';
+   }finally{control.disabled=false}
+  };
+  const lookup=button(a,'披露编号',()=>run(lookup,false));
+  {{if .LocalDisclosureEnabled}}
+  const register=button(a,'本地登记',()=>run(register,true));
+  {{end}}
  }
  for(let [name,decision]of [['确认候选','CONFIRMED'],['忽略并说明理由','DISMISSED']])button(a,name,async()=>{let reason=prompt('请填写人工复核理由（生成新报告，不改旧版）');if(!reason)return;let next=await api('/api/reports/'+id+'/reviews','POST',{finding_id:f.finding_id,decision,reason});await history();await show(next.report_id)})
  const original=loaded.findings.find(x=>x.finding_id===f.finding_id)||f;
@@ -928,9 +937,31 @@ let pickedReportFile, pickedVerifySources=[];
 let pickerEpoch=0;
 
 function decodePickedText(file){
+ if(typeof file.raw==='string') return file.raw;
  const bytes=Uint8Array.from(atob(file.data_base64),ch=>ch.charCodeAt(0));
  return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
 }
+$('verify-current-file').onclick=async()=>{
+ const control=$('verify-current-file');
+ const id=current?.report_id;
+ if(!id) return;
+ const epoch=pickerEpoch;
+ control.disabled=true;
+ try{
+  const response=await fetch('/api/reports/'+id+'/download',{headers:{'X-Audit-Token':token}});
+  if(!response.ok) throw new Error('无法读取原始报告 JSON。');
+  const bytes=await response.arrayBuffer();
+  if(bytes.byteLength>1024*1024) throw new Error('报告 JSON 超过 1 MiB。');
+  const raw=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
+  if(epoch!==pickerEpoch) return;
+  pickedReportFile={path:'report.json · '+id.slice(0,8),raw};
+  $('verifyfile').value='';
+  updateVerificationSelection();
+  invalidateFileVerification('已选用当前报告 JSON，可点击「核验所选文件」。模拟账本需要先做模拟存证。');
+ }catch(error){
+  if(epoch===pickerEpoch) $('fileverifystatus').textContent=error.message;
+ }finally{if(epoch===pickerEpoch) control.disabled=false}
+};
 function updateVerificationSelection(){
  if($('verifyfilename')) $('verifyfilename').textContent=(pickedReportFile?.path||$('verifyfile').files[0]?.name||'尚未选择报告文件。');
  const sourceCount=pickedVerifySources.length||$('verifysource').files.length;
@@ -938,6 +969,7 @@ function updateVerificationSelection(){
 }
 function resetVerificationSelection(){
  pickerEpoch++;
+ $('verify-current-file').disabled=true;
  pickedReportFile=null;
  pickedVerifySources=[];
  $('verifyfile').value='';
@@ -1248,7 +1280,7 @@ $('verifybtn').onclick=async()=>{
     : new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
    obj=JSON.parse(raw);
   }catch{throw new Error('报告必须是有效的 UTF-8 JSON。')}
-  if(!obj||typeof obj.report_id!=='string') throw new Error('所选文件没有报告 ID。');
+  if(!obj||typeof obj.report_id!=='string') throw new Error('所选文件缺少报告 ID，请点「使用当前报告 JSON」，或选择从报告顶部下载的 JSON。');
   const payload={report_id:obj.report_id,raw,backend,verify_current_rules:rules};
   if(pickedVerifySources.length) payload.source_files=pickedVerifySources;
   else if(sources.length) payload.source_files=await collectVerificationFiles(sources);
@@ -1263,6 +1295,44 @@ $('verifybtn').onclick=async()=>{
  }
 };
 history().catch(e=>$('status').textContent=e.message);
+const localDisclosureErrors={
+ LOCAL_DISCLOSURE_INVALID:'请填写有效的本地记录说明（最多 2000 字节）。',
+ LOCAL_DISCLOSURE_BUSY:'此编号正在写入，请稍后重试。',
+ LOCAL_DISCLOSURE_STALE:'时间线已更新，请重新查询后记录下一步。',
+ LOCAL_DISCLOSURE_COMPLETE:'此记录已完成全部本地阶段。',
+ FINDING_BINDING_INVALID:'候选无法绑定到原报告的源码证据。',
+ FINDING_NOT_FOUND:'当前报告中没有这条候选。'
+};
+function renderLocalTimeline(timeline,result,refresh){
+ const names={REGISTERED:'本地登记',ACKNOWLEDGED:'本地确认记录',FIXED:'本地修复记录',DISCLOSED:'公开说明演练'};
+ const next={REGISTERED:'记录确认',ACKNOWLEDGED:'记录修复',FIXED:'登记公开说明演练'};
+ add(timeline,'p','本机记录 · '+result.category+' · '+result.title);
+ add(timeline,'p','原报告摘要 '+result.report.report_hash,'muted');
+ button(timeline,'打开关联报告',()=>show(result.report.report_id));
+ const list=add(timeline,'ol');
+ for(const event of result.events){
+  const row=add(list,'li');
+  add(row,'strong',names[event.state]||event.state);
+  add(row,'p',displayTime(event.recorded_at),'muted');
+  add(row,'p',event.note,'review-note');
+ }
+ if(next[result.state]){
+  const label=add(timeline,'label','下一步说明');
+  const note=add(label,'textarea');note.rows=2;note.maxLength=500;
+  note.placeholder='记录本次本地处理情况和依据';
+  const status=add(timeline,'p','','muted');status.setAttribute('role','status');
+  const save=button(timeline,next[result.state],async()=>{
+   if(!note.value.trim()){status.textContent='请填写本次处理说明。';note.focus();return}
+   save.disabled=true;
+   try{
+    await api('/api/disclosures/'+result.id+'/local-stage','POST',{expected_state:result.state,note:note.value});
+    if(timeline.contains(save)) refresh();
+   }catch(error){
+    status.textContent=localDisclosureErrors[error.message]||'保存失败 · '+error.message;
+   }finally{save.disabled=false}
+  });
+ }
+}
 const disclosureForm = document.getElementById('disclosure-form');
 if (disclosureForm) {
   const disclosureIDField=$('disclosure-id');
@@ -1309,6 +1379,11 @@ if (disclosureForm) {
       const id = disclosureIDField.value.trim();
       const result = await api('/api/disclosures/' + encodeURIComponent(id));
       if(epoch!==timelineEpoch) return;
+      if(result.backend==='local-disclosure'){
+       status.textContent='本地时间线已加载。';
+       renderLocalTimeline(timeline,result,()=>disclosureForm.requestSubmit());
+       return;
+      }
       status.textContent = (stages[result.state] || result.state) + ' · ' + (result.backend==='offline-demo'?'离线演示':result.backend);
       add(timeline, 'p', '披露事件编号 '+id);
       add(timeline, 'p', '原报告摘要 ' + result.report.report_hash);
@@ -1336,7 +1411,7 @@ if (disclosureForm) {
       }
     } catch (error) {
       if(epoch===timelineEpoch) status.textContent = error.message==='DISCLOSURE_NOT_FOUND'
-       ? '所查账本尚无此编号的登记记录。离线演示可使用「查看离线演示」。'
+       ? '所查账本尚无此编号的登记记录。{{if .LocalDisclosureEnabled}}可返回对应风险卡片点击「本地登记」。{{else}}可查看预载演示记录。{{end}}'
        : '查询失败 · ' + error.message;
     } finally {
       if(epoch===timelineEpoch) submit.disabled = false;
