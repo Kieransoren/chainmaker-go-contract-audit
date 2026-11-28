@@ -66,6 +66,7 @@
 .risk-card .actions button{padding:7px 10px;font-size:13px}
 .risk-card:focus,.report-overview h3:focus{outline:2px solid #2b7362;outline-offset:3px;scroll-margin-top:12px}
 #fileverifypickerstatus:empty,.linked-report-status:empty{display:none}
+[data-local-pick]:disabled{cursor:default}
 .report-section{border:1px solid #dbe5df;border-radius:8px;padding:11px 14px;margin:10px 0}
 .report-section>summary{font-weight:650}
 .report-empty{border:1px solid #dbe5df;border-radius:8px;padding:12px 14px;margin:0;color:#466054}
@@ -91,7 +92,7 @@
 </div>
 <div id="computerpanel" {{if .ExamplesEnabled}}hidden{{end}}>
  {{if .NativeProjectPicker}}
- <div class="actions"><button type="button" class="secondary" data-local-pick="source">选择源码文件…</button><button type="button" class="secondary" data-local-pick="source-dir">选择合约目录…</button></div>
+ <div class="actions"><button type="button" class="secondary" data-local-pick="source">选择源码文件…</button><button type="button" class="secondary" data-local-pick="source-dir">选择合约目录…</button><button id="cancel-scan-picker" type="button" class="secondary" hidden>取消文件选择</button></div>
  <p class="muted">系统窗口从本项目的 examples/ 打开。</p>
  <details><summary>使用浏览器选择</summary>
  {{end}}
@@ -122,7 +123,7 @@ func example() int64 {
 <label for="parent">修复前报告 ID（选填）</label><input id="parent" placeholder="关联上一源码版本"><details><summary>中断恢复（选填）</summary><label for="recoverymode">运行方式</label><select id="recoverymode"><option value="off">不保存恢复记录</option><option value="create">建立恢复记录</option><option value="resume">继续已有记录</option></select><label for="checkpointid">恢复编号</label><input id="checkpointid" maxlength="32" placeholder="新建时留空可自动生成"><p class="muted">继续时需提供相同源码、策略和分析配置。结果不明的请求会停止，需先核对；不会自动重发。</p></details><div class="actions"><button id="scanbtn" type="submit">开始扫描</button></div></form><div id="status" role="status" aria-live="polite"></div></section><section class="card history"><div class="row"><h2>审计历史</h2><button id="refresh" class="secondary">刷新</button></div><div id="history" class="muted">尚无报告</div></section></aside>
 <article><section class="card"><div class="row"><h2>审计报告</h2><span class="badge">候选风险需人工复核</span></div><div id="report"><div class="empty">导入源码并扫描，或从左侧选择历史报告。<br><br>每份报告绑定源码快照和规则版本。</div></div></section><section class="card"><h2>报告完整性核验</h2><p class="muted">使用当前报告可直接核验。核验下载的报告时，请选择报告 JSON 后点击「核验所选文件」。源码和规则可按需核验。</p><label for="verifybackend">核验账本</label><select id="verifybackend">{{if .ChainEnabled}}<option value="chainmaker-sdk">真实长安链</option>{{end}}<option value="mock">本地模拟账本</option></select>
 <div class="actions"><button id="verify-current-file" type="button" class="secondary" disabled>使用当前报告 JSON</button></div>{{if .NativeProjectPicker}}
-<div class="actions"><button type="button" class="secondary" data-local-pick="report">选择报告 JSON…</button><button type="button" class="secondary" data-local-pick="verify-dir">选择核验源码目录…</button></div>
+<div class="actions"><button type="button" class="secondary" data-local-pick="report">选择报告 JSON…</button><button type="button" class="secondary" data-local-pick="verify-dir">选择核验源码目录…</button><button id="cancel-verify-picker" type="button" class="secondary" hidden>取消文件选择</button></div>
 <p id="verifyfilename" class="muted">尚未选择报告文件。</p><p id="verifysourcenames" class="muted"></p>
 <details><summary>使用浏览器选择</summary>
 {{end}}
@@ -157,7 +158,7 @@ function renderRecoveryNotice(box,report){
 function displayTime(value){let d=new Date(value);return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d).replaceAll('/','-')+' 北京时间'}
 {{if .LocalEnabled}}const localOption=document.createElement('option');localOption.value='local';localOption.textContent='已配置的本地模型服务 · {{.LocalModel}}';$('ai').prepend(localOption);$('ai').value='off';{{end}}
 {{if .DeepSeekEnabled}}const deepseekOption=document.createElement('option');deepseekOption.value='deepseek';deepseekOption.textContent='AI 辅助完整审计 · DeepSeek 官方 API（按量计费）';$('ai').prepend(deepseekOption);$('ai').value='deepseek';let cloudNote=node('p','选择 DeepSeek 将向官方服务发送本次源码和策略，按 token 计费；AI 建议仍需复核。','muted');$('ai').after(cloudNote);{{end}}
-async function api(path,method='GET',data){let r=await fetch(path,{method,headers:{'X-Audit-Token':token,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});let b=await r.json();if(!r.ok)throw new Error(b.error||'请求失败');return b}
+async function api(path,method='GET',data,signal){let r=await fetch(path,{method,signal,headers:{'X-Audit-Token':token,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});let b=await r.json();if(!r.ok){const error=new Error(b.error||'请求失败');error.job=b.job;throw error}return b}
 function node(tag,text,cls){let n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
 function add(parent,tag,text,cls){let n=node(tag,text,cls);parent.append(n);return n}
 function button(parent,text,action){let b=add(parent,'button',text,'secondary');b.type='button';b.onclick=()=>action().catch(e=>$('status').textContent=e.message);return b;}
@@ -1010,12 +1011,13 @@ $('verify-current-file').onclick=async()=>{
  const control=$('verify-current-file');
  const id=current?.report_id;
  if(!id) return;
+ if(localPick&&!localPick.forScan) stopLocalPick();
  const epoch=pickerEpoch;
  const selection=++reportFileSelection;
  control.disabled=true;
  $('fileverifypickerstatus').textContent='正在读取当前报告 JSON…';
  try{
-  const response=await fetch('/api/reports/'+id+'/download',{headers:{'X-Audit-Token':token}});
+  const response=await fetch('/api/reports/'+id+'/download',{headers:{'X-Audit-Token':token},signal:AbortSignal.timeout(15000)});
   if(!response.ok) throw new Error('无法读取原始报告 JSON。');
   const bytes=await response.arrayBuffer();
   if(bytes.byteLength>1024*1024) throw new Error('报告 JSON 超过 1 MiB。');
@@ -1027,7 +1029,7 @@ $('verify-current-file').onclick=async()=>{
   updateVerificationSelection();
   await verifySelectedReport();
  }catch(error){
-  if(epoch===pickerEpoch&&selection===reportFileSelection) $('fileverifypickerstatus').textContent=error.message;
+  if(epoch===pickerEpoch&&selection===reportFileSelection) $('fileverifypickerstatus').textContent=error.name==='TimeoutError'?'读取报告超时，请重试。':error.message;
  }finally{if(epoch===pickerEpoch) control.disabled=false}
 };
 function updateVerificationSelection(){
@@ -1037,6 +1039,7 @@ function updateVerificationSelection(){
 }
 function resetVerificationSelection(){
  pickerEpoch++;
+ if(localPick&&!localPick.forScan) stopLocalPick();
  $('verify-current-file').disabled=true;
  $('fileverifypickerstatus').textContent='';
  pickedReportFile=null;
@@ -1048,26 +1051,66 @@ function resetVerificationSelection(){
 }
 
 const pickerErrors={
- FILE_PICKER_BUSY:'文件窗口已打开，请在系统窗口完成选择。',
+ FILE_PICKER_TIMEOUT:'文件选择已超时。请重试，或展开「使用浏览器选择」。',
  FILE_PICKER_FAILED:'系统文件窗口未完成。可以重新选择或使用浏览器选择。',
  SELECTED_FILES_INVALID:'所选文件不符合格式、路径或大小要求，请重新选择。'
 };
+const localPickerButtons=document.querySelectorAll('[data-local-pick]');
+let localPick=null;
+function finishLocalPick(pick){
+ if(localPick!==pick) return;
+ localPick=null;
+ clearTimeout(pick.timer);
+ $(pick.forScan?'cancel-scan-picker':'cancel-verify-picker').hidden=true;
+ for(const button of localPickerButtons) button.disabled=false;
+}
+function cancelPickerJob(id){
+ return api('/api/local-file-picker?job='+encodeURIComponent(id),'DELETE',undefined,AbortSignal.timeout(5000));
+}
+function stopLocalPick(message=''){
+ const pick=localPick;
+ if(!pick) return;
+ pick.stopped=true;
+ pick.controller.abort();
+ finishLocalPick(pick);
+ if(message) pick.status.textContent=message;
+ if(pick.id) cancelPickerJob(pick.id).catch(()=>{});
+}
 async function pickLocalFile(button){
+ if(localPick) return;
  const kind=button.dataset.localPick;
  const forScan=kind==='source'||kind==='source-dir';
  const status=$(forScan?'scanfilesummary':'fileverifypickerstatus');
  const epoch=pickerEpoch;
  const selection=kind==='report'?++reportFileSelection:0;
- const active=()=>forScan||(epoch===pickerEpoch&&(!selection||selection===reportFileSelection));
- button.disabled=true;
- status.textContent='请在系统窗口选择文件或目录。';
+ const pick={forScan,status,controller:new AbortController(),id:'',stopped:false};
+ localPick=pick;
+ for(const control of localPickerButtons) control.disabled=true;
+ $(forScan?'cancel-scan-picker':'cancel-verify-picker').hidden=false;
+ status.textContent='请在系统窗口完成选择。也可取消后使用浏览器选择。';
+ pick.timer=setTimeout(()=>stopLocalPick(pickerErrors.FILE_PICKER_TIMEOUT),125000);
  try{
-  let job=await api('/api/local-file-picker','POST',{kind,report_id:forScan?'':current?.report_id||''});
+  let job, alreadyOpen=false;
+  try{
+   job=await api('/api/local-file-picker','POST',{kind,report_id:forScan?'':current?.report_id||''},AbortSignal.timeout(8000));
+  }catch(error){
+   if(error.message!=='FILE_PICKER_BUSY'||!error.job) throw error;
+   job={id:error.job,state:'SELECTING'};
+   alreadyOpen=true;
+  }
+  pick.id=job.id;
+  if(pick.stopped){
+   if(!alreadyOpen) cancelPickerJob(pick.id).catch(()=>{});
+   return;
+  }
+  if(alreadyOpen) status.textContent='上一次系统文件选择仍在等待。可返回窗口完成，或点「取消文件选择」后重试。';
   while(job.state==='SELECTING'){
    await new Promise(done=>setTimeout(done,400));
-   job=await api('/api/local-file-picker?job='+encodeURIComponent(job.id));
+   if(pick.stopped) return;
+   job=await api('/api/local-file-picker?job='+encodeURIComponent(pick.id),'GET',undefined,pick.controller.signal);
   }
-  if(!active()) return;
+  if(pick.stopped||(!forScan&&(epoch!==pickerEpoch||(selection&&selection!==reportFileSelection)))) return;
+  if(alreadyOpen){status.textContent='上一次文件选择已结束，请重新选择。';return}
   if(job.state==='CANCELLED'){status.textContent=forScan?'已取消选择。':'已取消文件选择。';return}
   if(job.state!=='READY') throw new Error(job.error||'FILE_PICKER_FAILED');
   if(forScan){
@@ -1088,11 +1131,14 @@ async function pickLocalFile(button){
    invalidateFileVerification('文件已选择，可以开始核验。');
   }
  }catch(error){
-  if(active()) status.textContent=pickerErrors[error.message]||error.message;
- }finally{button.disabled=false}
+  if(!pick.stopped) status.textContent=error.name==='TimeoutError'?pickerErrors.FILE_PICKER_TIMEOUT:(pickerErrors[error.message]||error.message);
+ }finally{finishLocalPick(pick)}
 }
-for(const button of document.querySelectorAll('[data-local-pick]')){
+for(const button of localPickerButtons){
  button.onclick=()=>pickLocalFile(button);
+}
+for(const id of ['cancel-scan-picker','cancel-verify-picker']){
+ if($(id)) $(id).onclick=()=>stopLocalPick('已取消文件选择。');
 }
 function computerFiles() {
  return $('scandir').files.length ? $('scandir').files : $('files').files;
@@ -1197,9 +1243,12 @@ $('gguf-pick').onclick=()=>selectGGUF('');
 $('gguf-load').onclick=()=>selectGGUF($('gguf-file').value);
 showGGUFPanel();
 
-$('inputmode').onchange = showInputMode;
-$('files').onchange = () => {pickedScanFiles=[];$('scandir').value = ''; showInputMode()};
-$('scandir').onchange = () => {pickedScanFiles=[];$('files').value = ''; showInputMode()};
+$('inputmode').onchange = () => {
+ if(localPick?.forScan&&$('inputmode').value!=='computer') stopLocalPick();
+ showInputMode();
+};
+$('files').onchange = () => {if(localPick?.forScan) stopLocalPick();pickedScanFiles=[];$('scandir').value = '';showInputMode()};
+$('scandir').onchange = () => {if(localPick?.forScan) stopLocalPick();pickedScanFiles=[];$('files').value = '';showInputMode()};
 $('localfolder').onchange = async () => {
  const selection = ++folderSelection;
  const folder = $('localfolder').value;
@@ -1376,6 +1425,7 @@ function presentFileVerification(result,backend,id){
 }
 for(const key of ['verifybackend','verifyfile','verifysource','verifyrules']){
  $(key).addEventListener('change',()=>{
+  if(localPick&&!localPick.forScan&&(key==='verifyfile'||key==='verifysource')) stopLocalPick();
   if(key==='verifyfile'){
    reportFileSelection++;
    pickedReportFile=null;

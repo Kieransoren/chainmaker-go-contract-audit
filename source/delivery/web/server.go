@@ -179,7 +179,7 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		s.localModelSelection(w, r)
 		return
 	}
-	if r.URL.Path == "/api/local-file-picker" && (r.Method == http.MethodGet || r.Method == http.MethodPost) {
+	if r.URL.Path == "/api/local-file-picker" && (r.Method == http.MethodGet || r.Method == http.MethodPost || r.Method == http.MethodDelete) {
 		s.localFilePicker(w, r)
 		return
 	}

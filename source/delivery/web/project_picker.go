@@ -29,14 +29,17 @@ type filePick struct {
 }
 
 type projectFilePicker struct {
-	mu      sync.Mutex
-	backend string
-	job     filePick
+	mu     sync.Mutex
+	job    filePick
+	cancel context.CancelFunc
+	open   func(context.Context, string, pickerSpec) ([]string, error)
 }
 
 func (s *Server) EnableProjectFilePicker() {
 	if backend := nativePickerBackend(); backend != "" {
-		s.projectPicker = &projectFilePicker{backend: backend}
+		s.projectPicker = &projectFilePicker{open: func(ctx context.Context, directory string, spec pickerSpec) ([]string, error) {
+			return openNativePick(ctx, backend, directory, spec)
+		}}
 	}
 }
 
@@ -75,14 +78,20 @@ func (s *Server) localFilePicker(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch r.Method {
-	case http.MethodGet:
+	case http.MethodGet, http.MethodDelete:
 		picker.mu.Lock()
 		job := picker.job
-		picker.mu.Unlock()
 		if job.ID == "" || job.ID != r.URL.Query().Get("job") {
+			picker.mu.Unlock()
 			failure(w, http.StatusNotFound, "FILE_PICKER_JOB_NOT_FOUND")
 			return
 		}
+		if r.Method == http.MethodDelete && job.State == "SELECTING" {
+			picker.cancel()
+			job.State = "CANCELLED"
+			picker.job, picker.cancel = job, nil
+		}
+		picker.mu.Unlock()
 		send(w, http.StatusOK, job)
 	case http.MethodPost:
 		var q struct {
@@ -102,20 +111,25 @@ func (s *Server) localFilePicker(w http.ResponseWriter, r *http.Request) {
 		directory := s.pickerDirectory(q.Kind, q.ReportID)
 		picker.mu.Lock()
 		if picker.job.State == "SELECTING" {
+			id := picker.job.ID
 			picker.mu.Unlock()
-			failure(w, http.StatusConflict, "FILE_PICKER_BUSY")
+			send(w, http.StatusConflict, map[string]string{"error": "FILE_PICKER_BUSY", "job": id})
 			return
 		}
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		job := filePick{ID: audit.NewID(), State: "SELECTING"}
-		picker.job = job
+		picker.job, picker.cancel = job, cancel
 		picker.mu.Unlock()
 		send(w, http.StatusAccepted, job)
 		go func() {
-			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 			defer cancel()
 			finished := filePick{ID: job.ID}
-			paths, err := openNativePick(ctx, picker.backend, directory, spec)
+			paths, err := picker.open(ctx, directory, spec)
 			switch {
+			case errors.Is(ctx.Err(), context.DeadlineExceeded):
+				finished.State, finished.Code = "FAILED", "FILE_PICKER_TIMEOUT"
+			case errors.Is(ctx.Err(), context.Canceled):
+				finished.State = "CANCELLED"
 			case err != nil:
 				finished.State, finished.Code = "FAILED", "FILE_PICKER_FAILED"
 			case len(paths) == 0:
@@ -129,7 +143,9 @@ func (s *Server) localFilePicker(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 			picker.mu.Lock()
-			picker.job = finished
+			if picker.job.ID == job.ID && picker.job.State == "SELECTING" {
+				picker.job, picker.cancel = finished, nil
+			}
 			picker.mu.Unlock()
 		}()
 	}

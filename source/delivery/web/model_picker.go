@@ -82,9 +82,18 @@ func openNativePick(ctx context.Context, picker, initial string, spec pickerSpec
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 $owner = New-Object System.Windows.Forms.Form
+$owner.Text = 'DIALOG_TITLE'
 $owner.TopMost = $true
-$owner.ShowInTaskbar = $false
-$owner.Opacity = 0
+$owner.StartPosition = 'CenterScreen'
+$owner.Width = 320
+$owner.Height = 100
+$owner.MinimizeBox = $false
+$owner.MaximizeBox = $false
+$hint = New-Object System.Windows.Forms.Label
+$hint.Dock = 'Fill'
+$hint.TextAlign = 'MiddleCenter'
+$hint.Text = '请在文件窗口完成选择，或点击取消。'
+$owner.Controls.Add($hint)
 $initial = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('INITIAL_DIR'))
 if (CHOOSE_DIRECTORY) {
   $d = New-Object System.Windows.Forms.FolderBrowserDialog
