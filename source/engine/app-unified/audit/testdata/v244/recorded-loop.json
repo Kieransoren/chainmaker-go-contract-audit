@@ -1,0 +1,1046 @@
+{
+  "case_id": "d9a771e576e0",
+  "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+  "source_files": [
+    {
+      "path": "audit-policy.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "source": "{}\n"
+    },
+    {
+      "path": "entry.go",
+      "sha256": "e402d478316ec618c52159c17c5248edeffb8700004124c6186861f949b94576",
+      "source": "// Business: persist the value argument unchanged; fixed prefixes are allowed only when explicitly declared below.\n// Package history and node-local data are not agreed inputs; diagnostic logging is allowed.\npackage contract\nimport(\"chainmaker.org/chainmaker/contract-sdk-go/v2/sdk\";\"chainmaker.org/chainmaker/contract-sdk-go/v2/pb/protogo\")\ntype Contract struct{}\nfunc(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"run\"{return sdk.Error(\"unknown\")};return batch(string(sdk.Instance.GetArgs()[\"value\"]))}\n"
+    },
+    {
+      "path": "go.mod",
+      "sha256": "1a525937312c379fcdbf40fd98d1366d05587693e87fbc7d57e023f913a50f57",
+      "source": "module byns/diverse-dataset/contracts/d9a771e576e0\ngo 1.18\nrequire chainmaker.org/chainmaker/contract-sdk-go/v2 v2.3.4\n"
+    },
+    {
+      "path": "logic.go",
+      "sha256": "12aad139591b120b4fe65f1e1b29f9b7ebc9894309b88894dbe407876ad68b28",
+      "source": "package contract\nimport(\"chainmaker.org/chainmaker/contract-sdk-go/v2/sdk\";\"chainmaker.org/chainmaker/contract-sdk-go/v2/pb/protogo\";\"strings\";\"strconv\")\nfunc batch(raw string)protogo.Response{for i,item:=range strings.Split(raw,\",\"){_=sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)};return sdk.Success([]byte(raw))}\n"
+    },
+    {
+      "path": "storage.go",
+      "sha256": "21b701a8a97ac99f218287b1571fa1aa80e82dd21767d6767ec26fba62c45b42",
+      "source": "package contract\nimport(\"chainmaker.org/chainmaker/contract-sdk-go/v2/sdk\";\"chainmaker.org/chainmaker/contract-sdk-go/v2/pb/protogo\")\nfunc persist(value string)protogo.Response{if err:=sdk.Instance.PutState(\"ledger\",\"item\",value);err!=nil{return sdk.Error(err.Error())};return sdk.Success([]byte(value))}\n"
+    }
+  ],
+  "report": {
+    "report_id": "4d6e9ab70a6d5c4a5fb2a1f21d9ad3d7",
+    "schema_version": "1.0",
+    "report_revision": 1,
+    "project_name": "d9a771e576e0",
+    "business_version": "new-structure-evaluation",
+    "generated_at": "2026-11-07T12:52:42.262183716Z",
+    "engine_version": "unified-audit-v2.4.2",
+    "engine_source_digest": "2adf40b5b529e6615ee9c6ffd429df3d95463f50b91212c09782bc61f783d6b7",
+    "ruleset_id": "chainmaker-go",
+    "ruleset_version": "0.3.0",
+    "rule_digest": "7463978178ef3b4c0df46d15803b68040efc5ebe2bc43fc23c541c339e4cb6b9",
+    "prompt_digest": "ca9c884897a3186205005ddf8d7ee7e71fc78b0e7614f76caec3ddc3719c720e",
+    "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+    "source_manifest": {
+      "version": "source-manifest/1.0",
+      "files": [
+        {
+          "path": "audit-policy.json",
+          "size": 3,
+          "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+        },
+        {
+          "path": "entry.go",
+          "size": 529,
+          "sha256": "e402d478316ec618c52159c17c5248edeffb8700004124c6186861f949b94576"
+        },
+        {
+          "path": "go.mod",
+          "size": 119,
+          "sha256": "1a525937312c379fcdbf40fd98d1366d05587693e87fbc7d57e023f913a50f57"
+        },
+        {
+          "path": "logic.go",
+          "size": 322,
+          "sha256": "12aad139591b120b4fe65f1e1b29f9b7ebc9894309b88894dbe407876ad68b28"
+        },
+        {
+          "path": "storage.go",
+          "size": 305,
+          "sha256": "21b701a8a97ac99f218287b1571fa1aa80e82dd21767d6767ec26fba62c45b42"
+        }
+      ]
+    },
+    "mode": "audit",
+    "ai_status": "OK",
+    "analysis_status": "PARTIAL",
+    "gate": "REVIEW_REQUIRED",
+    "coverage": [
+      {
+        "category": "CM-G01",
+        "status": "EXECUTED",
+        "note": "AST patterns only; no general control/data-flow proof"
+      },
+      {
+        "category": "CM-G02",
+        "status": "EXECUTED",
+        "note": "AST patterns only; no general control/data-flow proof"
+      },
+      {
+        "category": "CM-G03",
+        "status": "EXECUTED",
+        "note": "AST patterns only; no general control/data-flow proof"
+      },
+      {
+        "category": "CM-G04",
+        "status": "EXECUTED",
+        "note": "AST patterns only; no general control/data-flow proof"
+      },
+      {
+        "category": "CM-G05",
+        "status": "EXECUTED",
+        "note": "AST patterns only; no general control/data-flow proof"
+      },
+      {
+        "category": "CM-G06",
+        "status": "NEEDS_POLICY",
+        "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "8f967d3bcfa68a2c24472083",
+        "category": "CM-G04",
+        "title": "关键状态操作错误被丢弃",
+        "severity": "Medium",
+        "origin": "RULE",
+        "evidence_kind": "EXACT",
+        "function": "batch",
+        "evidence": {
+          "file": "logic.go",
+          "start_byte": 234,
+          "end_byte": 287,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "_=sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+        },
+        "observed_fact": "chainmaker.sdk.PutState error discarded",
+        "reason": "batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error。随后函数无条件返回 sdk.Success([]byte(raw))。因此当某个 PutState 失败时，合约仍向调用方报告成功，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，写入失败却返回成功会掩盖未持久化的事实。",
+        "preconditions": "存在至少一个分片 item 使 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item) 返回非 nil error；该错误被 `_=` 丢弃，控制流继续到循环结束并执行 return sdk.Success([]byte(raw))。不主张链上事务一定提交或回滚。",
+        "suggestion": "在循环内检查 PutState 的返回错误，例如 `if err := sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item); err != nil { return sdk.Error(err.Error()) }`，确保任一写入失败时在返回成功前拒绝；保留原有对 raw 的返回语义不变。",
+        "review_state": "UNREVIEWED",
+        "fix_verification": "UNVERIFIED"
+      }
+    ],
+    "alerts": [
+      {
+        "alert_id": "4d6e9ab70a6d5c4a5fb2a1f21d9ad3d7-8f967d3bcfa68a2c24472083",
+        "finding_id": "8f967d3bcfa68a2c24472083",
+        "priority": "P2",
+        "status": "UNREVIEWED"
+      }
+    ],
+    "diagnostics": [
+      {
+        "stage": "quality",
+        "code": "CANDIDATE_UNRESOLVED",
+        "message": "candidate-0001: STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN, STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN"
+      }
+    ],
+    "review_snapshot": [],
+    "model_usage": {
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "input_tokens": 17692,
+      "output_tokens": 998,
+      "requests": 3,
+      "latency_ms": 8076,
+      "cost_estimate_cny": 0,
+      "cost_known": false,
+      "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+      "cost_estimate_usd": 0.0065052,
+      "cost_known_usd": true
+    },
+    "stage_ms": {
+      "candidate_review": 4835,
+      "discovery": 3465,
+      "quality_gate": 0,
+      "snapshot": 36,
+      "static": 0,
+      "workflow_before_save": 8353
+    },
+    "quality": {
+      "source_closed_value_flows": {
+        "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+        "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+        "policy": "closed-source-value-flow/1.2",
+        "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+        "business_policy_digest": "60fc76aa725944d1144c23ba7a96dd9f5d39e0ea70756afcbebb3d683f906c52",
+        "witnesses": []
+      },
+      "source_native_transfer_stages": {
+        "version": "native-transfer-stages/1.0",
+        "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+        "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+        "traces": [],
+        "unsupported_functions": [
+          {
+            "function": "InvokeContract",
+            "function_evidence": {
+              "file": "entry.go",
+              "start_byte": 365,
+              "end_byte": 528,
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"run\"{return sdk.Error(\"unknown\")};return batch(string(sdk.Instance.GetArgs()[\"value\"]))}"
+            },
+            "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+          },
+          {
+            "function": "batch",
+            "function_evidence": {
+              "file": "logic.go",
+              "start_byte": 154,
+              "end_byte": 321,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func batch(raw string)protogo.Response{for i,item:=range strings.Split(raw,\",\"){_=sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)};return sdk.Success([]byte(raw))}"
+            },
+            "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+          },
+          {
+            "function": "persist",
+            "function_evidence": {
+              "file": "storage.go",
+              "start_byte": 134,
+              "end_byte": 304,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func persist(value string)protogo.Response{if err:=sdk.Instance.PutState(\"ledger\",\"item\",value);err!=nil{return sdk.Error(err.Error())};return sdk.Success([]byte(value))}"
+            },
+            "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+          }
+        ]
+      },
+      "source_sdk_success_paths": {
+        "version": "source-sdk-success-path/1.0",
+        "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+        "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+        "paths": [
+          {
+            "version": "source-sdk-success-path/1.0",
+            "path_id": "sp_ebed7a66b871075ae53ca8414fd46658",
+            "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+            "function": "persist",
+            "function_evidence": {
+              "file": "storage.go",
+              "start_byte": 134,
+              "end_byte": 304,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func persist(value string)protogo.Response{if err:=sdk.Instance.PutState(\"ledger\",\"item\",value);err!=nil{return sdk.Error(err.Error())};return sdk.Success([]byte(value))}"
+            },
+            "sdk_operations": [
+              {
+                "operation_id": "sdk_1",
+                "sdk_method": "PutState",
+                "caller_call": {
+                  "file": "storage.go",
+                  "start_byte": 185,
+                  "end_byte": 229,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "sdk.Instance.PutState(\"ledger\",\"item\",value)"
+                },
+                "sdk_call": {
+                  "file": "storage.go",
+                  "start_byte": 185,
+                  "end_byte": 229,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "sdk.Instance.PutState(\"ledger\",\"item\",value)"
+                },
+                "helper_error_mode": "DIRECT_SDK_ERROR",
+                "caller_binds_returned_error": true
+              }
+            ],
+            "continuation_guards": [
+              {
+                "kind": "SDK_ERROR_MUST_BE_NIL",
+                "guard": {
+                  "file": "storage.go",
+                  "start_byte": 177,
+                  "end_byte": 269,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "if err:=sdk.Instance.PutState(\"ledger\",\"item\",value);err!=nil{return sdk.Error(err.Error())}"
+                },
+                "required_to_continue": "sdk_1.error == nil",
+                "operation_id": "sdk_1"
+              }
+            ],
+            "success_requires_nil_sdk_errors": [
+              "sdk_1"
+            ],
+            "success_does_not_check_sdk_errors": [],
+            "success_return": {
+              "file": "storage.go",
+              "start_byte": 270,
+              "end_byte": 303,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "return sdk.Success([]byte(value))"
+            },
+            "scope": "Conditional, sequential, bounded source path to the shown Success. All OTHER_GUARD_ASSUMED_FALSE requirements and call/return assumptions must hold. SDK error variables are symbolic assumptions, not observed outcomes. A helper forwarding an error is distinct from a caller rejecting it; an overwritten binding loses the previous error. No arbitrary source execution, runtime reachability, read-value-on-error guarantee, ledger mutation/commit/rollback, concurrency or whole-contract safety proof."
+          }
+        ],
+        "unsupported_functions": [
+          {
+            "function": "Contract.InvokeContract",
+            "function_evidence": {
+              "file": "entry.go",
+              "start_byte": 365,
+              "end_byte": 528,
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"run\"{return sdk.Error(\"unknown\")};return batch(string(sdk.Instance.GetArgs()[\"value\"]))}"
+            },
+            "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+          },
+          {
+            "function": "batch",
+            "function_evidence": {
+              "file": "logic.go",
+              "start_byte": 154,
+              "end_byte": 321,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func batch(raw string)protogo.Response{for i,item:=range strings.Split(raw,\",\"){_=sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)};return sdk.Success([]byte(raw))}"
+            },
+            "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+          }
+        ]
+      },
+      "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+      "initial_review_field_plans": {
+        "candidate-0001": {
+          "host_sdk_error_effect_counterexamples": [
+            {
+              "actor": "HOST_SDK_ERROR_EFFECT_REVIEWER",
+              "policy": "sdk-error-application-scope/1.0",
+              "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+              "field": "reason",
+              "source_target": "写入",
+              "start_byte": 363,
+              "end_byte": 411,
+              "quote": "写入失败却返回成功会掩盖未持久化",
+              "source_write_evidence": [
+                {
+                  "file": "logic.go",
+                  "start_byte": 236,
+                  "end_byte": 287,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+                }
+              ],
+              "check": "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+              "scope": "The supplied source binds this state write but does not establish that non-nil error implies no application. Applying a value before returning an error is a countermodel, not a claim of executed target behavior, chain rollback/commitment or arbitrary prose proof. Explicit local uncertainty, criticism and fail-before-apply assumptions are outside this assertion."
+            }
+          ],
+          "field_failures": [
+            {
+              "field": "reason",
+              "check": "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+              "current_proposed_text": "写入失败却返回成功会掩盖未持久化"
+            }
+          ],
+          "required_patch_fields": [
+            "reason"
+          ]
+        }
+      },
+      "review_repair": {
+        "message_bytes203": 30755,
+        "pretty_message_bytes203": 33961,
+        "field_plans": {
+          "candidate-0001": {
+            "host_sdk_error_effect_counterexamples": [
+              {
+                "actor": "HOST_SDK_ERROR_EFFECT_REVIEWER",
+                "policy": "sdk-error-application-scope/1.0",
+                "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+                "field": "reason",
+                "source_target": "写入",
+                "start_byte": 428,
+                "end_byte": 476,
+                "quote": "写入失败却返回成功会掩盖未持久化",
+                "source_write_evidence": [
+                  {
+                    "file": "logic.go",
+                    "start_byte": 236,
+                    "end_byte": 287,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+                  }
+                ],
+                "check": "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+                "scope": "The supplied source binds this state write but does not establish that non-nil error implies no application. Applying a value before returning an error is a countermodel, not a claim of executed target behavior, chain rollback/commitment or arbitrary prose proof. Explicit local uncertainty, criticism and fail-before-apply assumptions are outside this assertion."
+              },
+              {
+                "actor": "HOST_SDK_ERROR_EFFECT_REVIEWER",
+                "policy": "sdk-error-application-scope/1.0",
+                "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+                "field": "basis",
+                "source_target": "写入",
+                "start_byte": 370,
+                "end_byte": 418,
+                "quote": "写入失败仍返回成功会掩盖未持久化",
+                "source_write_evidence": [
+                  {
+                    "file": "logic.go",
+                    "start_byte": 236,
+                    "end_byte": 287,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+                  }
+                ],
+                "check": "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+                "scope": "The supplied source binds this state write but does not establish that non-nil error implies no application. Applying a value before returning an error is a countermodel, not a claim of executed target behavior, chain rollback/commitment or arbitrary prose proof. Explicit local uncertainty, criticism and fail-before-apply assumptions are outside this assertion."
+              }
+            ],
+            "field_failures": [
+              {
+                "field": "reason",
+                "check": "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+                "current_proposed_text": "写入失败却返回成功会掩盖未持久化"
+              },
+              {
+                "field": "basis",
+                "check": "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+                "current_proposed_text": "写入失败仍返回成功会掩盖未持久化"
+              }
+            ],
+            "required_patch_fields": [
+              "reason"
+            ]
+          }
+        },
+        "policy": "source-review-correction/1.0; max_extra_requests=1",
+        "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+        "initial_output": {
+          "decisions": [
+            {
+              "candidate_id": "candidate-0001",
+              "disposition": "revise",
+              "basis": "logic.go 的 batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，并用 `_=` 显式丢弃返回的 error，循环结束后无条件 return sdk.Success([]byte(raw))。这属于 CM-G04：关键状态写入的 SDK 错误被丢弃，且成功响应路径不依赖该写入是否成功。业务声明要求持久化 value 参数，写入失败仍返回成功会掩盖未持久化的事实。注意：不主张链上事务一定提交或回滚，也不主张 SDK 返回非 nil 错误必然意味着应用状态未生效；仅指出错误被丢弃且成功响应未检查该错误。",
+              "patch": {
+                "reason": "batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error；循环结束后无条件返回 sdk.Success([]byte(raw))，成功响应路径不检查任何写入错误。因此当某个 PutState 返回非 nil error 时，合约仍向调用方报告成功，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，写入失败却返回成功会掩盖未持久化的事实。不主张 SDK 错误必然导致应用状态未生效，也不主张链上事务一定提交或回滚。"
+              }
+            }
+          ]
+        },
+        "initial_candidates": [
+          {
+            "host_sdk_error_effect_counterexamples": [
+              {
+                "actor": "HOST_SDK_ERROR_EFFECT_REVIEWER",
+                "policy": "sdk-error-application-scope/1.0",
+                "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+                "field": "reason",
+                "source_target": "写入",
+                "start_byte": 428,
+                "end_byte": 476,
+                "quote": "写入失败却返回成功会掩盖未持久化",
+                "source_write_evidence": [
+                  {
+                    "file": "logic.go",
+                    "start_byte": 236,
+                    "end_byte": 287,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+                  }
+                ],
+                "check": "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+                "scope": "The supplied source binds this state write but does not establish that non-nil error implies no application. Applying a value before returning an error is a countermodel, not a claim of executed target behavior, chain rollback/commitment or arbitrary prose proof. Explicit local uncertainty, criticism and fail-before-apply assumptions are outside this assertion."
+              },
+              {
+                "actor": "HOST_SDK_ERROR_EFFECT_REVIEWER",
+                "policy": "sdk-error-application-scope/1.0",
+                "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+                "field": "basis",
+                "source_target": "写入",
+                "start_byte": 370,
+                "end_byte": 418,
+                "quote": "写入失败仍返回成功会掩盖未持久化",
+                "source_write_evidence": [
+                  {
+                    "file": "logic.go",
+                    "start_byte": 236,
+                    "end_byte": 287,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+                  }
+                ],
+                "check": "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+                "scope": "The supplied source binds this state write but does not establish that non-nil error implies no application. Applying a value before returning an error is a countermodel, not a claim of executed target behavior, chain rollback/commitment or arbitrary prose proof. Explicit local uncertainty, criticism and fail-before-apply assumptions are outside this assertion."
+              }
+            ],
+            "candidate_id": "candidate-0001",
+            "original": {
+              "finding_id": "8f967d3bcfa68a2c24472083",
+              "category": "CM-G04",
+              "title": "关键状态操作错误被丢弃",
+              "severity": "Medium",
+              "origin": "RULE",
+              "evidence_kind": "EXACT",
+              "function": "batch",
+              "evidence": {
+                "file": "logic.go",
+                "start_byte": 234,
+                "end_byte": 287,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "_=sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+              },
+              "observed_fact": "chainmaker.sdk.PutState error discarded",
+              "reason": "状态操作失败后仍可能报告成功。",
+              "preconditions": "只检测明确丢弃错误，不证明其他控制流的错误处理充分。",
+              "suggestion": "检查错误并返回 sdk.Error；避免未成功写入却返回成功。",
+              "review_state": "UNREVIEWED",
+              "fix_verification": "UNVERIFIED",
+              "model_explanation": {
+                "category": "CM-G04",
+                "evidence": {
+                  "file": "logic.go",
+                  "start_byte": 154,
+                  "end_byte": 321,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "func batch(raw string)protogo.Response{for i,item:=range strings.Split(raw,\",\"){_=sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)};return sdk.Success([]byte(raw))}"
+                },
+                "reason": "batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error。随后函数无条件返回 sdk.Success([]byte(raw))。因此当某个 PutState 失败时，合约仍向调用方报告成功，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，写入失败却返回成功会掩盖未持久化的事实。",
+                "preconditions": "存在至少一个分片 item 使 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item) 返回非 nil error；该错误被 `_=` 丢弃，控制流继续到循环结束并执行 return sdk.Success([]byte(raw))。不主张链上事务一定提交或回滚。",
+                "suggestion": "在循环内检查 PutState 的返回错误，例如 `if err := sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item); err != nil { return sdk.Error(err.Error()) }`，确保任一写入失败时在返回成功前拒绝；保留原有对 raw 的返回语义不变。"
+              }
+            },
+            "draft": {
+              "finding_id": "8f967d3bcfa68a2c24472083",
+              "category": "CM-G04",
+              "title": "关键状态操作错误被丢弃",
+              "severity": "Medium",
+              "origin": "RULE",
+              "evidence_kind": "EXACT",
+              "function": "batch",
+              "evidence": {
+                "file": "logic.go",
+                "start_byte": 234,
+                "end_byte": 287,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "_=sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+              },
+              "observed_fact": "chainmaker.sdk.PutState error discarded",
+              "reason": "batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error。随后函数无条件返回 sdk.Success([]byte(raw))。因此当某个 PutState 失败时，合约仍向调用方报告成功，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，写入失败却返回成功会掩盖未持久化的事实。",
+              "preconditions": "存在至少一个分片 item 使 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item) 返回非 nil error；该错误被 `_=` 丢弃，控制流继续到循环结束并执行 return sdk.Success([]byte(raw))。不主张链上事务一定提交或回滚。",
+              "suggestion": "在循环内检查 PutState 的返回错误，例如 `if err := sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item); err != nil { return sdk.Error(err.Error()) }`，确保任一写入失败时在返回成功前拒绝；保留原有对 raw 的返回语义不变。",
+              "review_state": "UNREVIEWED",
+              "fix_verification": "UNVERIFIED"
+            },
+            "disposition": "unresolved",
+            "basis": "logic.go 的 batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，并用 `_=` 显式丢弃返回的 error，循环结束后无条件 return sdk.Success([]byte(raw))。这属于 CM-G04：关键状态写入的 SDK 错误被丢弃，且成功响应路径不依赖该写入是否成功。业务声明要求持久化 value 参数，写入失败仍返回成功会掩盖未持久化的事实。注意：不主张链上事务一定提交或回滚，也不主张 SDK 返回非 nil 错误必然意味着应用状态未生效；仅指出错误被丢弃且成功响应未检查该错误。",
+            "checks": [
+              "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+              "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN"
+            ],
+            "initial_checks": [
+              "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN"
+            ],
+            "model_proposal": {
+              "candidate_id": "candidate-0001",
+              "disposition": "revise",
+              "basis": "logic.go 的 batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，并用 `_=` 显式丢弃返回的 error，循环结束后无条件 return sdk.Success([]byte(raw))。这属于 CM-G04：关键状态写入的 SDK 错误被丢弃，且成功响应路径不依赖该写入是否成功。业务声明要求持久化 value 参数，写入失败仍返回成功会掩盖未持久化的事实。注意：不主张链上事务一定提交或回滚，也不主张 SDK 返回非 nil 错误必然意味着应用状态未生效；仅指出错误被丢弃且成功响应未检查该错误。",
+              "patch": {
+                "reason": "batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error；循环结束后无条件返回 sdk.Success([]byte(raw))，成功响应路径不检查任何写入错误。因此当某个 PutState 返回非 nil error 时，合约仍向调用方报告成功，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，写入失败却返回成功会掩盖未持久化的事实。不主张 SDK 错误必然导致应用状态未生效，也不主张链上事务一定提交或回滚。"
+              }
+            },
+            "claims_status": "NOT_APPLICABLE",
+            "transfer_claims_status": "NOT_APPLICABLE"
+          }
+        ],
+        "candidate_ids": [
+          "candidate-0001"
+        ],
+        "repair_output": {
+          "decisions": [
+            {
+              "candidate_id": "candidate-0001",
+              "disposition": "revise",
+              "basis": "logic.go 的 batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，并用 `_=` 显式丢弃返回的 error，循环结束后无条件 return sdk.Success([]byte(raw))。这属于 CM-G04：关键状态写入的 SDK 错误被丢弃，且成功响应路径不依赖该写入是否成功。业务声明要求持久化 value 参数，写入失败仍返回成功会掩盖未持久化的事实。注意：不主张链上事务一定提交或回滚，也不主张 SDK 返回非 nil 错误必然意味着应用状态未生效；仅指出错误被丢弃且成功响应未检查该错误。",
+              "patch": {
+                "reason": "batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error；循环结束后无条件返回 sdk.Success([]byte(raw))，成功响应路径不检查任何写入错误。因此当某个 PutState 返回非 nil error 时，合约仍向调用方报告成功，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，写入失败却返回成功会掩盖未持久化的事实。不主张 SDK 错误必然导致应用状态未生效，也不主张链上事务一定提交或回滚。"
+              }
+            }
+          ]
+        },
+        "status": "STILL_UNRESOLVED",
+        "error": "candidate-0001: STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN,STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+        "duration_ms": 2392,
+        "calls_added": 1
+      },
+      "version": "unified-audit-v2.4.2",
+      "execution": "PARTIAL",
+      "semantics": "UNREVIEWED",
+      "fix_verification": "NOT_TESTED",
+      "stages": [
+        {
+          "name": "snapshot",
+          "status": "COMPLETE",
+          "duration_ms": 36
+        },
+        {
+          "name": "static",
+          "status": "COMPLETE",
+          "duration_ms": 0
+        },
+        {
+          "name": "discovery",
+          "status": "COMPLETE",
+          "duration_ms": 3465
+        },
+        {
+          "name": "candidate_review",
+          "status": "COMPLETE",
+          "duration_ms": 4835
+        },
+        {
+          "name": "quality_gate",
+          "status": "COMPLETE",
+          "duration_ms": 0
+        },
+        {
+          "name": "save",
+          "status": "REPORT_JSON_COMMIT_MARKER",
+          "duration_ms": -1
+        }
+      ],
+      "candidates": [
+        {
+          "host_sdk_error_effect_counterexamples": [
+            {
+              "actor": "HOST_SDK_ERROR_EFFECT_REVIEWER",
+              "policy": "sdk-error-application-scope/1.0",
+              "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+              "field": "reason",
+              "source_target": "写入",
+              "start_byte": 428,
+              "end_byte": 476,
+              "quote": "写入失败却返回成功会掩盖未持久化",
+              "source_write_evidence": [
+                {
+                  "file": "logic.go",
+                  "start_byte": 236,
+                  "end_byte": 287,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+                }
+              ],
+              "check": "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+              "scope": "The supplied source binds this state write but does not establish that non-nil error implies no application. Applying a value before returning an error is a countermodel, not a claim of executed target behavior, chain rollback/commitment or arbitrary prose proof. Explicit local uncertainty, criticism and fail-before-apply assumptions are outside this assertion."
+            },
+            {
+              "actor": "HOST_SDK_ERROR_EFFECT_REVIEWER",
+              "policy": "sdk-error-application-scope/1.0",
+              "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+              "field": "basis",
+              "source_target": "写入",
+              "start_byte": 370,
+              "end_byte": 418,
+              "quote": "写入失败仍返回成功会掩盖未持久化",
+              "source_write_evidence": [
+                {
+                  "file": "logic.go",
+                  "start_byte": 236,
+                  "end_byte": 287,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+                }
+              ],
+              "check": "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+              "scope": "The supplied source binds this state write but does not establish that non-nil error implies no application. Applying a value before returning an error is a countermodel, not a claim of executed target behavior, chain rollback/commitment or arbitrary prose proof. Explicit local uncertainty, criticism and fail-before-apply assumptions are outside this assertion."
+            }
+          ],
+          "candidate_id": "candidate-0001",
+          "original": {
+            "finding_id": "8f967d3bcfa68a2c24472083",
+            "category": "CM-G04",
+            "title": "关键状态操作错误被丢弃",
+            "severity": "Medium",
+            "origin": "RULE",
+            "evidence_kind": "EXACT",
+            "function": "batch",
+            "evidence": {
+              "file": "logic.go",
+              "start_byte": 234,
+              "end_byte": 287,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "_=sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+            },
+            "observed_fact": "chainmaker.sdk.PutState error discarded",
+            "reason": "状态操作失败后仍可能报告成功。",
+            "preconditions": "只检测明确丢弃错误，不证明其他控制流的错误处理充分。",
+            "suggestion": "检查错误并返回 sdk.Error；避免未成功写入却返回成功。",
+            "review_state": "UNREVIEWED",
+            "fix_verification": "UNVERIFIED",
+            "model_explanation": {
+              "category": "CM-G04",
+              "evidence": {
+                "file": "logic.go",
+                "start_byte": 154,
+                "end_byte": 321,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func batch(raw string)protogo.Response{for i,item:=range strings.Split(raw,\",\"){_=sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)};return sdk.Success([]byte(raw))}"
+              },
+              "reason": "batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error。随后函数无条件返回 sdk.Success([]byte(raw))。因此当某个 PutState 失败时，合约仍向调用方报告成功，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，写入失败却返回成功会掩盖未持久化的事实。",
+              "preconditions": "存在至少一个分片 item 使 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item) 返回非 nil error；该错误被 `_=` 丢弃，控制流继续到循环结束并执行 return sdk.Success([]byte(raw))。不主张链上事务一定提交或回滚。",
+              "suggestion": "在循环内检查 PutState 的返回错误，例如 `if err := sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item); err != nil { return sdk.Error(err.Error()) }`，确保任一写入失败时在返回成功前拒绝；保留原有对 raw 的返回语义不变。"
+            }
+          },
+          "draft": {
+            "finding_id": "8f967d3bcfa68a2c24472083",
+            "category": "CM-G04",
+            "title": "关键状态操作错误被丢弃",
+            "severity": "Medium",
+            "origin": "RULE",
+            "evidence_kind": "EXACT",
+            "function": "batch",
+            "evidence": {
+              "file": "logic.go",
+              "start_byte": 234,
+              "end_byte": 287,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "_=sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+            },
+            "observed_fact": "chainmaker.sdk.PutState error discarded",
+            "reason": "batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error。随后函数无条件返回 sdk.Success([]byte(raw))。因此当某个 PutState 失败时，合约仍向调用方报告成功，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，写入失败却返回成功会掩盖未持久化的事实。",
+            "preconditions": "存在至少一个分片 item 使 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item) 返回非 nil error；该错误被 `_=` 丢弃，控制流继续到循环结束并执行 return sdk.Success([]byte(raw))。不主张链上事务一定提交或回滚。",
+            "suggestion": "在循环内检查 PutState 的返回错误，例如 `if err := sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item); err != nil { return sdk.Error(err.Error()) }`，确保任一写入失败时在返回成功前拒绝；保留原有对 raw 的返回语义不变。",
+            "review_state": "UNREVIEWED",
+            "fix_verification": "UNVERIFIED"
+          },
+          "disposition": "unresolved",
+          "basis": "logic.go 的 batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，并用 `_=` 显式丢弃返回的 error，循环结束后无条件 return sdk.Success([]byte(raw))。这属于 CM-G04：关键状态写入的 SDK 错误被丢弃，且成功响应路径不依赖该写入是否成功。业务声明要求持久化 value 参数，写入失败仍返回成功会掩盖未持久化的事实。注意：不主张链上事务一定提交或回滚，也不主张 SDK 返回非 nil 错误必然意味着应用状态未生效；仅指出错误被丢弃且成功响应未检查该错误。",
+          "checks": [
+            "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+            "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN"
+          ],
+          "initial_checks": [
+            "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN"
+          ],
+          "model_proposal": {
+            "candidate_id": "candidate-0001",
+            "disposition": "revise",
+            "basis": "logic.go 的 batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，并用 `_=` 显式丢弃返回的 error，循环结束后无条件 return sdk.Success([]byte(raw))。这属于 CM-G04：关键状态写入的 SDK 错误被丢弃，且成功响应路径不依赖该写入是否成功。业务声明要求持久化 value 参数，写入失败仍返回成功会掩盖未持久化的事实。注意：不主张链上事务一定提交或回滚，也不主张 SDK 返回非 nil 错误必然意味着应用状态未生效；仅指出错误被丢弃且成功响应未检查该错误。",
+            "patch": {
+              "reason": "batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error；循环结束后无条件返回 sdk.Success([]byte(raw))，成功响应路径不检查任何写入错误。因此当某个 PutState 返回非 nil error 时，合约仍向调用方报告成功，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，写入失败却返回成功会掩盖未持久化的事实。不主张 SDK 错误必然导致应用状态未生效，也不主张链上事务一定提交或回滚。"
+            }
+          },
+          "claims_status": "NOT_APPLICABLE",
+          "transfer_claims_status": "NOT_APPLICABLE"
+        }
+      ],
+      "calls": [
+        {
+          "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+          "stage": "discovery",
+          "usage": {
+            "model_transport": {
+              "version": "model-http-lifecycle/1.0",
+              "phase": "complete",
+              "request_attempted": true,
+              "http_status": 200,
+              "response_bytes_read": 1827,
+              "headers_ms": 772,
+              "body_read_ms": 2526,
+              "cleanup_ms": 21,
+              "http_ms": 3320,
+              "body_close_completed": true,
+              "body_close_owner": "MODEL_HTTP_HELPER",
+              "body_close_failed": false,
+              "automatic_retry": false
+            },
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "input_tokens": 4305,
+            "output_tokens": 356,
+            "requests": 1,
+            "latency_ms": 3320,
+            "cost_estimate_cny": 0,
+            "cost_known": false,
+            "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+            "cost_estimate_usd": 0.0017187,
+            "cost_known_usd": true
+          },
+          "raw_output": "{\"findings\":[{\"category\":\"CM-G04\",\"evidence\":{\"file\":\"logic.go\",\"start_byte\":154,\"end_byte\":321,\"start_line\":3,\"end_line\":3,\"quote\":\"func batch(raw string)protogo.Response{for i,item:=range strings.Split(raw,\\\",\\\"){_=sdk.Instance.PutState(\\\"batch\\\",strconv.Itoa(i),item)};return sdk.Success([]byte(raw))}\"},\"reason\":\"batch 在循环中对每个分片调用 sdk.Instance.PutState(\\\"batch\\\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error。随后函数无条件返回 sdk.Success([]byte(raw))。因此当某个 PutState 失败时，合约仍向调用方报告成功，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，写入失败却返回成功会掩盖未持久化的事实。\",\"preconditions\":\"存在至少一个分片 item 使 sdk.Instance.PutState(\\\"batch\\\", strconv.Itoa(i), item) 返回非 nil error；该错误被 `_=` 丢弃，控制流继续到循环结束并执行 return sdk.Success([]byte(raw))。不主张链上事务一定提交或回滚。\",\"suggestion\":\"在循环内检查 PutState 的返回错误，例如 `if err := sdk.Instance.PutState(\\\"batch\\\", strconv.Itoa(i), item); err != nil { return sdk.Error(err.Error()) }`，确保任一写入失败时在返回成功前拒绝；保留原有对 raw 的返回语义不变。\"}]}",
+          "request_sha256": "8487a1c45a08ad937e97bac8b077270a2cb1300c2e00d6823134c939a5690f53"
+        },
+        {
+          "prompt_sha256": "e1687d47b2b711f917cfb971dc0b60deb2eee3469c14693c6d47a31440ab1174",
+          "stage": "candidate_review",
+          "usage": {
+            "model_transport": {
+              "version": "model-http-lifecycle/1.0",
+              "phase": "complete",
+              "request_attempted": true,
+              "http_status": 200,
+              "response_bytes_read": 1829,
+              "headers_ms": 212,
+              "body_read_ms": 2175,
+              "cleanup_ms": 14,
+              "http_ms": 2402,
+              "body_close_completed": true,
+              "body_close_owner": "MODEL_HTTP_HELPER",
+              "body_close_failed": false,
+              "automatic_retry": false
+            },
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "input_tokens": 6178,
+            "output_tokens": 321,
+            "requests": 1,
+            "latency_ms": 2402,
+            "cost_estimate_cny": 0,
+            "cost_known": false,
+            "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+            "cost_estimate_usd": 0.0022386,
+            "cost_known_usd": true
+          },
+          "raw_output": "{\"decisions\":[{\"candidate_id\":\"candidate-0001\",\"disposition\":\"revise\",\"basis\":\"logic.go 的 batch 在循环中对每个分片调用 sdk.Instance.PutState(\\\"batch\\\", strconv.Itoa(i), item)，并用 `_=` 显式丢弃返回的 error，循环结束后无条件 return sdk.Success([]byte(raw))。这属于 CM-G04：关键状态写入的 SDK 错误被丢弃，且成功响应路径不依赖该写入是否成功。业务声明要求持久化 value 参数，写入失败仍返回成功会掩盖未持久化的事实。注意：不主张链上事务一定提交或回滚，也不主张 SDK 返回非 nil 错误必然意味着应用状态未生效；仅指出错误被丢弃且成功响应未检查该错误。\",\"claims\":[],\"patch\":{\"reason\":\"batch 在循环中对每个分片调用 sdk.Instance.PutState(\\\"batch\\\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error；循环结束后无条件返回 sdk.Success([]byte(raw))，成功响应路径不检查任何写入错误。因此当某个 PutState 返回非 nil error 时，合约仍向调用方报告成功，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，写入失败却返回成功会掩盖未持久化的事实。不主张 SDK 错误必然导致应用状态未生效，也不主张链上事务一定提交或回滚。\"}}]}",
+          "request_sha256": "a2e49ec3af98f31fc65eaffd494e541cbefe14f7f520f46da13ea52ef9641c69"
+        },
+        {
+          "prompt_sha256": "f6a8ce3d45903c01c18a41f7b10beb388720f959bb7f024f77cd8d81a2897441",
+          "stage": "candidate_review_repair",
+          "usage": {
+            "model_transport": {
+              "version": "model-http-lifecycle/1.0",
+              "phase": "complete",
+              "request_attempted": true,
+              "http_status": 200,
+              "response_bytes_read": 1829,
+              "headers_ms": 396,
+              "body_read_ms": 1936,
+              "cleanup_ms": 20,
+              "http_ms": 2354,
+              "body_close_completed": true,
+              "body_close_owner": "MODEL_HTTP_HELPER",
+              "body_close_failed": false,
+              "automatic_retry": false
+            },
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "input_tokens": 7209,
+            "output_tokens": 321,
+            "requests": 1,
+            "latency_ms": 2354,
+            "cost_estimate_cny": 0,
+            "cost_known": false,
+            "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+            "cost_estimate_usd": 0.0025478999999999996,
+            "cost_known_usd": true
+          },
+          "raw_output": "{\"decisions\":[{\"candidate_id\":\"candidate-0001\",\"disposition\":\"revise\",\"basis\":\"logic.go 的 batch 在循环中对每个分片调用 sdk.Instance.PutState(\\\"batch\\\", strconv.Itoa(i), item)，并用 `_=` 显式丢弃返回的 error，循环结束后无条件 return sdk.Success([]byte(raw))。这属于 CM-G04：关键状态写入的 SDK 错误被丢弃，且成功响应路径不依赖该写入是否成功。业务声明要求持久化 value 参数，写入失败仍返回成功会掩盖未持久化的事实。注意：不主张链上事务一定提交或回滚，也不主张 SDK 返回非 nil 错误必然意味着应用状态未生效；仅指出错误被丢弃且成功响应未检查该错误。\",\"claims\":[],\"patch\":{\"reason\":\"batch 在循环中对每个分片调用 sdk.Instance.PutState(\\\"batch\\\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error；循环结束后无条件返回 sdk.Success([]byte(raw))，成功响应路径不检查任何写入错误。因此当某个 PutState 返回非 nil error 时，合约仍向调用方报告成功，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，写入失败却返回成功会掩盖未持久化的事实。不主张 SDK 错误必然导致应用状态未生效，也不主张链上事务一定提交或回滚。\"}}]}",
+          "request_sha256": "9317e5fdf8bf498cb75b4af0c334ea9f0be9c0f8f7c265fcf0287a9380e93e01"
+        }
+      ],
+      "sdk": {
+        "declared_version": "v2.3.4",
+        "status": "DECLARED_VERSION_MATCH",
+        "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+        "methods": {
+          "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+          "Debugf": "Debugf(format string, a ...interface{})",
+          "DelState": "DelState(key, field string) error",
+          "DelStateFromKey": "DelStateFromKey(key string) error",
+          "EmitEvent": "EmitEvent(topic string, data []string)",
+          "Errorf": "Errorf(format string, a ...interface{})",
+          "GetArgs": "GetArgs() map[string][]byte",
+          "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+          "GetBlockHeight": "GetBlockHeight() (int, error)",
+          "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+          "GetCreatorPk": "GetCreatorPk() (string, error)",
+          "GetCreatorRole": "GetCreatorRole() (string, error)",
+          "GetSenderAddr": "GetSenderAddr() (string, error)",
+          "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+          "GetSenderPk": "GetSenderPk() (string, error)",
+          "GetSenderRole": "GetSenderRole() (string, error)",
+          "GetState": "GetState(key, field string) (string, error)",
+          "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+          "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+          "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+          "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+          "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+          "GetTxId": "GetTxId() (string, error)",
+          "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+          "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+          "Infof": "Infof(format string, a ...interface{})",
+          "Log": "Log(message string)",
+          "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+          "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+          "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+          "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+          "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+          "Origin": "Origin() (string, error)",
+          "PutState": "PutState(key, field string, value string) error",
+          "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+          "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+          "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+          "Sender": "Sender() (string, error)",
+          "Warnf": "Warnf(format string, a ...interface{})"
+        }
+      },
+      "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+      "source_executed": false,
+      "source_observations": [],
+      "source_facts": {
+        "policy_version": "source-facts/1.5.0",
+        "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation",
+        "numeric": [],
+        "assignment_orders": [],
+        "checked_state_writes": [
+          {
+            "file": "storage.go",
+            "start_byte": 185,
+            "end_byte": 229,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "sdk.Instance.PutState(\"ledger\",\"item\",value)"
+          }
+        ],
+        "unproved_state_writes": [
+          {
+            "file": "logic.go",
+            "start_byte": 236,
+            "end_byte": 287,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+          }
+        ]
+      },
+      "audit_scope": [
+        {
+          "dimension": "six_source_risk_categories",
+          "status": "HEURISTIC_REVIEW",
+          "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+        },
+        {
+          "dimension": "arithmetic_and_statement_claims",
+          "status": "BOUNDED_SOURCE_SUBSET",
+          "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+        },
+        {
+          "dimension": "business_replay",
+          "status": "NOT_DECLARED",
+          "note": "未声明防重放业务规则，不能推定所有方法允许重复或都需要防重放"
+        },
+        {
+          "dimension": "transfer_arithmetic",
+          "status": "NOT_ESTABLISHED",
+          "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+        },
+        {
+          "dimension": "financial_conservation",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "state_machine_transitions",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "cross_contract_atomicity",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "upgrade_and_migration",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "privacy_and_cryptography",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "availability_and_resource_exhaustion",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "source_stated_return_contract",
+          "status": "NOT_ESTABLISHED",
+          "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+        }
+      ]
+    }
+  },
+  "discovery": {
+    "findings": [
+      {
+        "category": "CM-G04",
+        "evidence": {
+          "file": "logic.go",
+          "start_byte": 154,
+          "end_byte": 321,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "func batch(raw string)protogo.Response{for i,item:=range strings.Split(raw,\",\"){_=sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)};return sdk.Success([]byte(raw))}"
+        },
+        "reason": "batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error。随后函数无条件返回 sdk.Success([]byte(raw))。因此当某个 PutState 失败时，合约仍向调用方报告成功，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，写入失败却返回成功会掩盖未持久化的事实。",
+        "preconditions": "存在至少一个分片 item 使 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item) 返回非 nil error；该错误被 `_=` 丢弃，控制流继续到循环结束并执行 return sdk.Success([]byte(raw))。不主张链上事务一定提交或回滚。",
+        "suggestion": "在循环内检查 PutState 的返回错误，例如 `if err := sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item); err != nil { return sdk.Error(err.Error()) }`，确保任一写入失败时在返回成功前拒绝；保留原有对 raw 的返回语义不变。"
+      }
+    ]
+  },
+  "review": {
+    "decisions": [
+      {
+        "candidate_id": "candidate-0001",
+        "disposition": "revise",
+        "basis": "logic.go 的 batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，并用 `_=` 显式丢弃返回的 error，循环结束后无条件 return sdk.Success([]byte(raw))。这属于 CM-G04：关键状态写入的 SDK 错误被丢弃，且成功响应路径不依赖该写入是否成功。业务声明要求持久化 value 参数，写入失败仍返回成功会掩盖未持久化的事实。注意：不主张链上事务一定提交或回滚，也不主张 SDK 返回非 nil 错误必然意味着应用状态未生效；仅指出错误被丢弃且成功响应未检查该错误。",
+        "patch": {
+          "reason": "batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error；循环结束后无条件返回 sdk.Success([]byte(raw))，成功响应路径不检查任何写入错误。因此当某个 PutState 返回非 nil error 时，合约仍向调用方报告成功，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，写入失败却返回成功会掩盖未持久化的事实。不主张 SDK 错误必然导致应用状态未生效，也不主张链上事务一定提交或回滚。"
+        }
+      }
+    ]
+  },
+  "repair": {
+    "decisions": [
+      {
+        "candidate_id": "candidate-0001",
+        "disposition": "revise",
+        "basis": "logic.go 的 batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，并用 `_=` 显式丢弃返回的 error，循环结束后无条件 return sdk.Success([]byte(raw))。这属于 CM-G04：关键状态写入的 SDK 错误被丢弃，且成功响应路径不依赖该写入是否成功。业务声明要求持久化 value 参数，写入失败仍返回成功会掩盖未持久化的事实。注意：不主张链上事务一定提交或回滚，也不主张 SDK 返回非 nil 错误必然意味着应用状态未生效；仅指出错误被丢弃且成功响应未检查该错误。",
+        "patch": {
+          "reason": "batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error；循环结束后无条件返回 sdk.Success([]byte(raw))，成功响应路径不检查任何写入错误。因此当某个 PutState 返回非 nil error 时，合约仍向调用方报告成功，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，写入失败却返回成功会掩盖未持久化的事实。不主张 SDK 错误必然导致应用状态未生效，也不主张链上事务一定提交或回滚。"
+        }
+      }
+    ]
+  },
+  "parent_report": {
+    "path": "outputs/final-candidate-v242/block-05/checkpoint/attempt/store/d9a771e576e0/4d6e9ab70a6d5c4a5fb2a1f21d9ad3d7/report.json",
+    "sha256": "446d99d8c644256d07c67f6e94626652d8651d797bdc66b5a13c7d7fe15d5e86"
+  }
+}

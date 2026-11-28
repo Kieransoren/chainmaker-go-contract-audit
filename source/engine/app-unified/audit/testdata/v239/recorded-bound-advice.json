@@ -1,0 +1,29 @@
+{
+  "report_id": "0ecb091324222deeb73a9939a844a4ab",
+  "source_digest": "934c305a936492689ccc12e4802e6bdf47c789a1b5eb0b0fea263d04cf670c9d",
+  "source_results_sha256": "6630ed581a0bdf628f79ad88832a90f55034b5399283d340d109f0398e6e0d14",
+  "finding": {
+    "finding_id": "5b17ac10aa8de42e1c6d260d",
+    "category": "CM-G05",
+    "title": "AI 补充候选（待人工复核）",
+    "severity": "Medium",
+    "origin": "LLM",
+    "evidence_kind": "HEURISTIC",
+    "function": "",
+    "evidence": {
+      "file": "logic.go",
+      "start_byte": 867,
+      "end_byte": 912,
+      "start_line": 14,
+      "end_line": 14,
+      "quote": "senderBalance-=amount;receiverBalance+=amount"
+    },
+    "observed_fact": "source quote verified; semantic claim unproven",
+    "reason": "业务声明要求在不同账户间转移并保持唯一键余额总和守恒，但 receiverBalance+=amount 前没有上界检查。当 amount 非负且 senderBalance>=amount 时 senderBalance-=amount 不会下溢，但 receiverBalance 接近 math.MaxInt 时 receiverBalance+=amount 会发生有符号整数回绕（如 32 位下 receiverBalance=2147483642、amount=10 得 -2147483644），使唯一键总和改变，违反守恒声明。",
+    "preconditions": "senderKey!=receiverKey；amount 与 senderBalance、receiverBalance 均可被 Atoi 解析；amount>=0 且 senderBalance>=amount；receiverBalance>math.MaxInt-amount（如 32 位下 receiverBalance=2147483642、amount=10）；两次 GetStateFromKey 与两次 PutStateFromKey 均返回 nil 错误。",
+    "suggestion": "在 amount<0 拒绝之后、执行 senderBalance-=amount;receiverBalance+=amount 之前增加 if receiverBalance>math.MaxInt-amount { return sdk.Error(\"receiver overflow\") }（使用 math.MaxInt，注意不是 math.MaxInt-receiverBalance），保持零值允许、senderKey!=receiverKey 检查、写入顺序与现有 SDK 错误传播不变。",
+    "review_state": "UNREVIEWED",
+    "fix_verification": "UNVERIFIED"
+  },
+  "scope": "Frozen known-case recorded output; no new model or unknown accuracy claim"
+}

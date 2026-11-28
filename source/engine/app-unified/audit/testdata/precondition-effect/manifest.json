@@ -1,0 +1,35 @@
+{
+  "version": "source-manifest/1.0",
+  "files": [
+    {
+      "path": "audit-policy.json",
+      "size": 54,
+      "sha256": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0"
+    },
+    {
+      "path": "decorate.go",
+      "size": 180,
+      "sha256": "a90d67c88fe59b70e4304f10ab8c69299d9eef9a0390c3114392a5f45b45b4b2"
+    },
+    {
+      "path": "entry.go",
+      "size": 520,
+      "sha256": "f3f24a629379659a792418f53b96b791a70fc724737399d157d56b3661caa39e"
+    },
+    {
+      "path": "go.mod",
+      "size": 103,
+      "sha256": "affe30d00ebc095164e10fc8643f2d03cd43fc10ca5ce7ad181076bcc805ebc1"
+    },
+    {
+      "path": "service.go",
+      "size": 434,
+      "sha256": "4c3714c7e47787ef65201dedc226ad46e0933e93cc0140b811d31ad6a80f0bcf"
+    },
+    {
+      "path": "storage.go",
+      "size": 319,
+      "sha256": "b289dc491872dbf047bf49e987b2c106a8d57a530ee50d89521e507a8fada209"
+    }
+  ]
+}

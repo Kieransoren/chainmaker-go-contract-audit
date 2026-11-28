@@ -1,0 +1,1502 @@
+{
+  "status": "ACTUAL228_REPAIR_IDS_CORRECT_PROSE_STILL_CONTRADICTORY",
+  "case_id": "8a2fba1cfb2c",
+  "report": {
+    "report_id": "7501f2870180b40f3f2a83de32d1be2d",
+    "schema_version": "1.0",
+    "report_revision": 1,
+    "project_name": "8a2fba1cfb2c",
+    "business_version": "recorded-prefix-one-live-business-correction",
+    "generated_at": "2026-11-06T03:58:48.864713472Z",
+    "engine_version": "unified-audit-v2.2.8",
+    "engine_source_digest": "6e52e3c09f486d10ba831b9db02c7c1bd8b4783735b44a7f61a29881448839d1",
+    "ruleset_id": "chainmaker-go",
+    "ruleset_version": "0.3.0",
+    "rule_digest": "7463978178ef3b4c0df46d15803b68040efc5ebe2bc43fc23c541c339e4cb6b9",
+    "prompt_digest": "ca9c884897a3186205005ddf8d7ee7e71fc78b0e7614f76caec3ddc3719c720e",
+    "source_digest": "baf8af6bb1818fd4ebb371f1d8e50b7f113091d83aec721c539d7ed3d30e7e77",
+    "source_manifest": {
+      "version": "source-manifest/1.0",
+      "files": [
+        {
+          "path": "audit-policy.json",
+          "size": 172,
+          "sha256": "02cd0cfbb36a8e92c67743d2f566321581b6b05e36f00525c9efe264f26098c7"
+        },
+        {
+          "path": "entry.go",
+          "size": 775,
+          "sha256": "7140746ea2f611943e0aee684c488b0824cc96181cd27e9b126b2ef6249e9efd"
+        },
+        {
+          "path": "go.mod",
+          "size": 114,
+          "sha256": "0e96731d9a02ef4623857ce5cc5e2ee11b943138d231299131095b2c1aa91baa"
+        },
+        {
+          "path": "handler.go",
+          "size": 620,
+          "sha256": "769462ab3768bb6a7171adda3c3f8388e83436afd4347442ae65673845ce4785"
+        }
+      ]
+    },
+    "mode": "audit",
+    "ai_status": "OK",
+    "analysis_status": "PARTIAL",
+    "gate": "REVIEW_REQUIRED",
+    "coverage": [
+      {
+        "category": "CM-G01",
+        "status": "EXECUTED",
+        "note": "AST patterns only; no general control/data-flow proof"
+      },
+      {
+        "category": "CM-G02",
+        "status": "EXECUTED",
+        "note": "AST patterns only; no general control/data-flow proof"
+      },
+      {
+        "category": "CM-G03",
+        "status": "EXECUTED",
+        "note": "AST patterns only; no general control/data-flow proof"
+      },
+      {
+        "category": "CM-G04",
+        "status": "EXECUTED",
+        "note": "AST patterns only; no general control/data-flow proof"
+      },
+      {
+        "category": "CM-G05",
+        "status": "EXECUTED",
+        "note": "AST patterns only; no general control/data-flow proof"
+      },
+      {
+        "category": "CM-G06",
+        "status": "NEEDS_POLICY",
+        "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+      }
+    ],
+    "findings": [],
+    "alerts": [],
+    "diagnostics": [
+      {
+        "stage": "business_review",
+        "code": "BUSINESS_REVIEW_UNRESOLVED",
+        "message": "BUSINESS_REVIEW_UNKNOWN_OR_UNRESOLVED"
+      }
+    ],
+    "review_snapshot": [],
+    "model_usage": {
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "input_tokens": 16072,
+      "output_tokens": 629,
+      "requests": 3,
+      "latency_ms": 2642,
+      "cost_estimate_cny": 0,
+      "cost_known": false,
+      "price_source": "Recorded-prefix tokens are historical; bill only actually forwarded repair HTTP calls at pinned peak/cache-miss estimate.",
+      "cost_estimate_usd": 0.0055764,
+      "cost_known_usd": true
+    },
+    "stage_ms": {
+      "candidate_review": 2679,
+      "discovery": 77,
+      "quality_gate": 0,
+      "snapshot": 19,
+      "static": 0,
+      "workflow_before_save": 2795
+    },
+    "quality": {
+      "business_review_repair227": {
+        "source_identifier_plan228": {
+          "policy": "source-business-repair-identifiers/1.0",
+          "source_digest": "baf8af6bb1818fd4ebb371f1d8e50b7f113091d83aec721c539d7ed3d30e7e77",
+          "items": [
+            {
+              "check_id": "b_0ef40b0b66928cfedbe2d50ddf3d7037",
+              "source_supported_disposition": "source_consistent",
+              "copy_exact_identifiers": {
+                "evidence_ids": [
+                  "b_0ef40b0b66928cfedbe2d50ddf3d7037"
+                ],
+                "cause_ids": [],
+                "repair_actions": []
+              },
+              "prose_quality_diagnostic_codes": [
+                "BUSINESS_SUCCESS_SDK_ERROR_CONTRADICTION:preconditions"
+              ]
+            }
+          ]
+        },
+        "policy": "source-business-correction/1.0; max_extra_requests=1; shared_correction_budget=1; identifiers=source-business-repair-identifiers/1.0",
+        "source_digest": "baf8af6bb1818fd4ebb371f1d8e50b7f113091d83aec721c539d7ed3d30e7e77",
+        "initial_business_checks": [
+          {
+            "business_quality_claims227": [
+              {
+                "policy": "source-bound-business-prose/1.0",
+                "source_digest": "baf8af6bb1818fd4ebb371f1d8e50b7f113091d83aec721c539d7ed3d30e7e77",
+                "check_id": "b_0ef40b0b66928cfedbe2d50ddf3d7037",
+                "field": "preconditions",
+                "text_digest": "6982b85ad6567e50f6e39759ba6c0698a2da5b19b6a0ddba82fafbfbc4de533b",
+                "start_byte": 0,
+                "end_byte": 57,
+                "quote": "GetState 与两次 PutState 均按 SDK 语义返回错误",
+                "code": "BUSINESS_SUCCESS_SDK_ERROR_CONTRADICTION",
+                "source_evidence": [
+                  {
+                    "file": "handler.go",
+                    "start_byte": 137,
+                    "end_byte": 619,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "func applyVoucher(voucherID,payload string)protogo.Response{used,problem:=cm.Instance.GetState(\"voucher_used\",voucherID);if problem!=nil{return cm.Error(problem.Error())};if used!=\"\"{return cm.Error(\"duplicate voucher\")};if problem:=cm.Instance.PutState(\"voucher_used\",voucherID,\"1\");problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"voucher_payload\",\"latest\",payload);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(payload))}"
+                  },
+                  {
+                    "file": "handler.go",
+                    "start_byte": 211,
+                    "end_byte": 257,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.GetState(\"voucher_used\",voucherID)"
+                  },
+                  {
+                    "file": "handler.go",
+                    "start_byte": 308,
+                    "end_byte": 357,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if used!=\"\"{return cm.Error(\"duplicate voucher\")}"
+                  },
+                  {
+                    "file": "handler.go",
+                    "start_byte": 370,
+                    "end_byte": 420,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"voucher_used\",voucherID,\"1\")"
+                  }
+                ],
+                "scope": "Bounded source and specific asserted prose spans only. Normal SDK/GetArgs return and ordinary evaluation are assumptions, not execution. Empty-map indexing to a byte slice and string conversion do not establish overall entry reachability, concurrency safety, persistence/rollback or a tested patch. Unproved advice stays unresolved."
+              }
+            ],
+            "tool_version": "business-replay/1.3",
+            "check_id": "b_0ef40b0b66928cfedbe2d50ddf3d7037",
+            "kind": "BIZ-R01",
+            "function": "applyVoucher",
+            "requirement": {
+              "identifier_parameter": "voucherID",
+              "marker_namespace": "voucher_used"
+            },
+            "source_status": "GUARD_AND_MARKER_PRESENT",
+            "status": "UNRESOLVED",
+            "scope": "Explicit duplicate rejection before state API invocation; direct SDK or one transparent GetState wrapper. No source execution, chain commit/rollback, caller trust or complete business safety proof.",
+            "evidence": {
+              "file": "handler.go",
+              "start_byte": 137,
+              "end_byte": 619,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func applyVoucher(voucherID,payload string)protogo.Response{used,problem:=cm.Instance.GetState(\"voucher_used\",voucherID);if problem!=nil{return cm.Error(problem.Error())};if used!=\"\"{return cm.Error(\"duplicate voucher\")};if problem:=cm.Instance.PutState(\"voucher_used\",voucherID,\"1\");problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"voucher_payload\",\"latest\",payload);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(payload))}"
+            },
+            "observations": [
+              {
+                "file": "handler.go",
+                "start_byte": 211,
+                "end_byte": 257,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.GetState(\"voucher_used\",voucherID)"
+              },
+              {
+                "file": "handler.go",
+                "start_byte": 308,
+                "end_byte": 357,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "if used!=\"\"{return cm.Error(\"duplicate voucher\")}"
+              },
+              {
+                "file": "handler.go",
+                "start_byte": 370,
+                "end_byte": 420,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.PutState(\"voucher_used\",voucherID,\"1\")"
+              }
+            ],
+            "checks": [
+              "BUSINESS_SUCCESS_SDK_ERROR_CONTRADICTION:preconditions"
+            ],
+            "model_proposal": {
+              "check_id": "b_0ef40b0b66928cfedbe2d50ddf3d7037",
+              "disposition": "source_consistent",
+              "basis": "applyVoucher 先以 GetState(\"voucher_used\",voucherID) 读取标记并检查错误，随后在 used!=\"\" 时立即返回 duplicate voucher，重复拒绝发生在任何 PutState 之前；成功路径写入非空标记 \"1\"，因此空标识符首次使用也会写入非空标记，后续同标识符读取到非空值即被拒绝。两处 PutState 的错误均被检查并返回错误，成功响应仅在两次写入均无错误后返回。源码与声明的“每个 voucher 标识符至多成功一次、返回本次 payload 不变”一致。",
+              "preconditions": "GetState 与两次 PutState 均按 SDK 语义返回错误；未验证链上提交/回滚、并发或调用方信任，也不构成完整业务安全证明。",
+              "suggestion": "保持现有顺序：先读取并检查错误、非空标记即拒绝，再写入非空标记与 payload 并检查写入错误；无需改动。",
+              "evidence_ids": [
+                "b_0ef40b0b66928cfedbe2d50ddf3d7037"
+              ]
+            }
+          }
+        ],
+        "initial_business_decisions": [
+          {
+            "check_id": "b_0ef40b0b66928cfedbe2d50ddf3d7037",
+            "disposition": "source_consistent",
+            "basis": "applyVoucher 先以 GetState(\"voucher_used\",voucherID) 读取标记并检查错误，随后在 used!=\"\" 时立即返回 duplicate voucher，重复拒绝发生在任何 PutState 之前；成功路径写入非空标记 \"1\"，因此空标识符首次使用也会写入非空标记，后续同标识符读取到非空值即被拒绝。两处 PutState 的错误均被检查并返回错误，成功响应仅在两次写入均无错误后返回。源码与声明的“每个 voucher 标识符至多成功一次、返回本次 payload 不变”一致。",
+            "preconditions": "GetState 与两次 PutState 均按 SDK 语义返回错误；未验证链上提交/回滚、并发或调用方信任，也不构成完整业务安全证明。",
+            "suggestion": "保持现有顺序：先读取并检查错误、非空标记即拒绝，再写入非空标记与 payload 并检查写入错误；无需改动。",
+            "evidence_ids": [
+              "b_0ef40b0b66928cfedbe2d50ddf3d7037"
+            ]
+          }
+        ],
+        "check_ids": [
+          "b_0ef40b0b66928cfedbe2d50ddf3d7037"
+        ],
+        "repair_output": {
+          "decisions": [],
+          "business_decisions": [
+            {
+              "check_id": "b_0ef40b0b66928cfedbe2d50ddf3d7037",
+              "disposition": "source_consistent",
+              "basis": "applyVoucher 先以 GetState(\"voucher_used\",voucherID) 读取标记并检查错误，随后在 used!=\"\" 时立即返回 duplicate voucher，重复拒绝发生在任何 PutState 之前；成功路径写入非空标记 \"1\"，因此空标识符首次使用也会写入非空标记，后续同标识符读取到非空值即被拒绝。两处 PutState 的错误均被检查并返回错误，成功响应仅在两次写入均无错误后返回。源码与声明的“每个 voucher 标识符至多成功一次、返回本次 payload 不变”一致。",
+              "preconditions": "GetState 与两次 PutState 均按 SDK 语义返回错误；成功路径要求 sdk_1、sdk_2、sdk_3 的错误均为 nil，且 used!=\"\" 为假。未验证链上提交/回滚、并发或调用方信任，也不构成完整业务安全证明。",
+              "suggestion": "保持现有顺序：先读取并检查错误、非空标记即拒绝，再写入非空标记与 payload 并检查写入错误；无需改动。",
+              "evidence_ids": [
+                "b_0ef40b0b66928cfedbe2d50ddf3d7037"
+              ]
+            }
+          ]
+        },
+        "status": "FAILED_HOST_REVALIDATION",
+        "error": "BUSINESS_SUCCESS_SDK_ERROR_CONTRADICTION:preconditions",
+        "duration_ms": 2625,
+        "calls_added": 1
+      },
+      "source_closed_value_flows": {
+        "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+        "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+        "policy": "closed-source-value-flow/1.2",
+        "source_digest": "baf8af6bb1818fd4ebb371f1d8e50b7f113091d83aec721c539d7ed3d30e7e77",
+        "business_policy_digest": "f0073f2e54a13a19f352a4069286f57e33bf2881aeb43f3a1d79e10107251985",
+        "witnesses": []
+      },
+      "source_native_transfer_stages": {
+        "version": "native-transfer-stages/1.0",
+        "source_digest": "baf8af6bb1818fd4ebb371f1d8e50b7f113091d83aec721c539d7ed3d30e7e77",
+        "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+        "traces": [],
+        "unsupported_functions": [
+          {
+            "function": "InvokeContract",
+            "function_evidence": {
+              "file": "entry.go",
+              "start_byte": 559,
+              "end_byte": 774,
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"submit\"{return cm.Error(\"unknown method\")};args:=cm.Instance.GetArgs();return applyVoucher(string(args[\"voucher\"]),string(args[\"payload\"]))}"
+            },
+            "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+          },
+          {
+            "function": "applyVoucher",
+            "function_evidence": {
+              "file": "handler.go",
+              "start_byte": 137,
+              "end_byte": 619,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func applyVoucher(voucherID,payload string)protogo.Response{used,problem:=cm.Instance.GetState(\"voucher_used\",voucherID);if problem!=nil{return cm.Error(problem.Error())};if used!=\"\"{return cm.Error(\"duplicate voucher\")};if problem:=cm.Instance.PutState(\"voucher_used\",voucherID,\"1\");problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"voucher_payload\",\"latest\",payload);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(payload))}"
+            },
+            "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+          }
+        ]
+      },
+      "source_sdk_success_paths": {
+        "version": "source-sdk-success-path/1.0",
+        "source_digest": "baf8af6bb1818fd4ebb371f1d8e50b7f113091d83aec721c539d7ed3d30e7e77",
+        "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+        "paths": [
+          {
+            "version": "source-sdk-success-path/1.0",
+            "path_id": "sp_a5991bc5225579d9687b237e061a68a2",
+            "source_digest": "baf8af6bb1818fd4ebb371f1d8e50b7f113091d83aec721c539d7ed3d30e7e77",
+            "function": "applyVoucher",
+            "function_evidence": {
+              "file": "handler.go",
+              "start_byte": 137,
+              "end_byte": 619,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func applyVoucher(voucherID,payload string)protogo.Response{used,problem:=cm.Instance.GetState(\"voucher_used\",voucherID);if problem!=nil{return cm.Error(problem.Error())};if used!=\"\"{return cm.Error(\"duplicate voucher\")};if problem:=cm.Instance.PutState(\"voucher_used\",voucherID,\"1\");problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"voucher_payload\",\"latest\",payload);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(payload))}"
+            },
+            "sdk_operations": [
+              {
+                "operation_id": "sdk_1",
+                "sdk_method": "GetState",
+                "caller_call": {
+                  "file": "handler.go",
+                  "start_byte": 211,
+                  "end_byte": 257,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "cm.Instance.GetState(\"voucher_used\",voucherID)"
+                },
+                "sdk_call": {
+                  "file": "handler.go",
+                  "start_byte": 211,
+                  "end_byte": 257,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "cm.Instance.GetState(\"voucher_used\",voucherID)"
+                },
+                "helper_error_mode": "DIRECT_SDK_ERROR",
+                "caller_binds_returned_error": true
+              },
+              {
+                "operation_id": "sdk_2",
+                "sdk_method": "PutState",
+                "caller_call": {
+                  "file": "handler.go",
+                  "start_byte": 370,
+                  "end_byte": 420,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "cm.Instance.PutState(\"voucher_used\",voucherID,\"1\")"
+                },
+                "sdk_call": {
+                  "file": "handler.go",
+                  "start_byte": 370,
+                  "end_byte": 420,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "cm.Instance.PutState(\"voucher_used\",voucherID,\"1\")"
+                },
+                "helper_error_mode": "DIRECT_SDK_ERROR",
+                "caller_binds_returned_error": true
+              },
+              {
+                "operation_id": "sdk_3",
+                "sdk_method": "PutState",
+                "caller_call": {
+                  "file": "handler.go",
+                  "start_byte": 480,
+                  "end_byte": 536,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "cm.Instance.PutState(\"voucher_payload\",\"latest\",payload)"
+                },
+                "sdk_call": {
+                  "file": "handler.go",
+                  "start_byte": 480,
+                  "end_byte": 536,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "cm.Instance.PutState(\"voucher_payload\",\"latest\",payload)"
+                },
+                "helper_error_mode": "DIRECT_SDK_ERROR",
+                "caller_binds_returned_error": true
+              }
+            ],
+            "continuation_guards": [
+              {
+                "kind": "SDK_ERROR_MUST_BE_NIL",
+                "guard": {
+                  "file": "handler.go",
+                  "start_byte": 258,
+                  "end_byte": 307,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "if problem!=nil{return cm.Error(problem.Error())}"
+                },
+                "required_to_continue": "sdk_1.error == nil",
+                "operation_id": "sdk_1"
+              },
+              {
+                "kind": "OTHER_GUARD_ASSUMED_FALSE",
+                "guard": {
+                  "file": "handler.go",
+                  "start_byte": 308,
+                  "end_byte": 357,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "if used!=\"\"{return cm.Error(\"duplicate voucher\")}"
+                },
+                "required_to_continue": "!(used!=\"\")"
+              },
+              {
+                "kind": "SDK_ERROR_MUST_BE_NIL",
+                "guard": {
+                  "file": "handler.go",
+                  "start_byte": 358,
+                  "end_byte": 467,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "if problem:=cm.Instance.PutState(\"voucher_used\",voucherID,\"1\");problem!=nil{return cm.Error(problem.Error())}"
+                },
+                "required_to_continue": "sdk_2.error == nil",
+                "operation_id": "sdk_2"
+              },
+              {
+                "kind": "SDK_ERROR_MUST_BE_NIL",
+                "guard": {
+                  "file": "handler.go",
+                  "start_byte": 468,
+                  "end_byte": 583,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "if problem:=cm.Instance.PutState(\"voucher_payload\",\"latest\",payload);problem!=nil{return cm.Error(problem.Error())}"
+                },
+                "required_to_continue": "sdk_3.error == nil",
+                "operation_id": "sdk_3"
+              }
+            ],
+            "success_requires_nil_sdk_errors": [
+              "sdk_1",
+              "sdk_2",
+              "sdk_3"
+            ],
+            "success_does_not_check_sdk_errors": [],
+            "success_return": {
+              "file": "handler.go",
+              "start_byte": 584,
+              "end_byte": 618,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "return cm.Success([]byte(payload))"
+            },
+            "scope": "Conditional, sequential, bounded source path to the shown Success. All OTHER_GUARD_ASSUMED_FALSE requirements and call/return assumptions must hold. SDK error variables are symbolic assumptions, not observed outcomes. A helper forwarding an error is distinct from a caller rejecting it; an overwritten binding loses the previous error. No arbitrary source execution, runtime reachability, read-value-on-error guarantee, ledger mutation/commit/rollback, concurrency or whole-contract safety proof."
+          }
+        ],
+        "unsupported_functions": [
+          {
+            "function": "Contract.InvokeContract",
+            "function_evidence": {
+              "file": "entry.go",
+              "start_byte": 559,
+              "end_byte": 774,
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"submit\"{return cm.Error(\"unknown method\")};args:=cm.Instance.GetArgs();return applyVoucher(string(args[\"voucher\"]),string(args[\"payload\"]))}"
+            },
+            "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+          }
+        ]
+      },
+      "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+      "version": "unified-audit-v2.2.8",
+      "execution": "PARTIAL",
+      "semantics": "UNREVIEWED",
+      "fix_verification": "NOT_TESTED",
+      "stages": [
+        {
+          "name": "snapshot",
+          "status": "COMPLETE",
+          "duration_ms": 19
+        },
+        {
+          "name": "static",
+          "status": "COMPLETE",
+          "duration_ms": 0
+        },
+        {
+          "name": "discovery",
+          "status": "COMPLETE",
+          "duration_ms": 77
+        },
+        {
+          "name": "candidate_review",
+          "status": "COMPLETE",
+          "duration_ms": 2679
+        },
+        {
+          "name": "quality_gate",
+          "status": "COMPLETE",
+          "duration_ms": 0
+        },
+        {
+          "name": "save",
+          "status": "REPORT_JSON_COMMIT_MARKER",
+          "duration_ms": -1
+        }
+      ],
+      "candidates": [],
+      "calls": [
+        {
+          "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+          "stage": "discovery",
+          "usage": {
+            "model_transport": {
+              "version": "model-http-lifecycle/1.0",
+              "phase": "complete",
+              "request_attempted": true,
+              "http_status": 200,
+              "response_bytes_read": 285,
+              "headers_ms": 26,
+              "body_read_ms": 0,
+              "cleanup_ms": 0,
+              "http_ms": 26,
+              "body_close_completed": true,
+              "body_close_owner": "MODEL_HTTP_HELPER",
+              "body_close_failed": false,
+              "automatic_retry": false
+            },
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "input_tokens": 5183,
+            "output_tokens": 6,
+            "requests": 1,
+            "latency_ms": 26,
+            "cost_estimate_cny": 0,
+            "cost_known": false,
+            "price_source": "Recorded-prefix tokens are historical; bill only actually forwarded repair HTTP calls at pinned peak/cache-miss estimate.",
+            "cost_estimate_usd": 0.0015620999999999999,
+            "cost_known_usd": true
+          },
+          "raw_output": "{\"findings\":[]}",
+          "request_sha256": "7e367691b1bda6f27a5eb60283ceed22de6bf175ba67cace7cd1e33a70fab42a"
+        },
+        {
+          "prompt_sha256": "fb15888e4b7afac88e43be7519fc87fc8ac11897416c6a649ebf7e85c962b078",
+          "stage": "candidate_review",
+          "usage": {
+            "model_transport": {
+              "version": "model-http-lifecycle/1.0",
+              "phase": "complete",
+              "request_attempted": true,
+              "http_status": 200,
+              "response_bytes_read": 1424,
+              "headers_ms": 24,
+              "body_read_ms": 0,
+              "cleanup_ms": 0,
+              "http_ms": 24,
+              "body_close_completed": true,
+              "body_close_owner": "MODEL_HTTP_HELPER",
+              "body_close_failed": false,
+              "automatic_retry": false
+            },
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "input_tokens": 5936,
+            "output_tokens": 296,
+            "requests": 1,
+            "latency_ms": 24,
+            "cost_estimate_cny": 0,
+            "cost_known": false,
+            "price_source": "Recorded-prefix tokens are historical; bill only actually forwarded repair HTTP calls at pinned peak/cache-miss estimate.",
+            "cost_estimate_usd": 0.002136,
+            "cost_known_usd": true
+          },
+          "raw_output": "{\"decisions\":[],\"business_decisions\":[{\"check_id\":\"b_0ef40b0b66928cfedbe2d50ddf3d7037\",\"disposition\":\"source_consistent\",\"basis\":\"applyVoucher 先以 GetState(\\\"voucher_used\\\",voucherID) 读取标记并检查错误，随后在 used!=\\\"\\\" 时立即返回 duplicate voucher，重复拒绝发生在任何 PutState 之前；成功路径写入非空标记 \\\"1\\\"，因此空标识符首次使用也会写入非空标记，后续同标识符读取到非空值即被拒绝。两处 PutState 的错误均被检查并返回错误，成功响应仅在两次写入均无错误后返回。源码与声明的“每个 voucher 标识符至多成功一次、返回本次 payload 不变”一致。\",\"preconditions\":\"GetState 与两次 PutState 均按 SDK 语义返回错误；未验证链上提交/回滚、并发或调用方信任，也不构成完整业务安全证明。\",\"suggestion\":\"保持现有顺序：先读取并检查错误、非空标记即拒绝，再写入非空标记与 payload 并检查写入错误；无需改动。\",\"evidence_ids\":[\"b_0ef40b0b66928cfedbe2d50ddf3d7037\"],\"cause_ids\":[],\"repair_actions\":[]}]}",
+          "request_sha256": "13ee43e9eee8bd1443d8bbe455dd6ed21e6f46a7ae801beb0138ef0f1e559fd3"
+        },
+        {
+          "prompt_sha256": "bfad0622d342c831ed6aa65f4501a25bbc771abd689dd1eaa04419a1c45f9d6a",
+          "stage": "business_review_repair",
+          "usage": {
+            "model_transport": {
+              "version": "model-http-lifecycle/1.0",
+              "phase": "complete",
+              "request_attempted": true,
+              "http_status": 200,
+              "response_bytes_read": 1709,
+              "headers_ms": 822,
+              "body_read_ms": 1755,
+              "cleanup_ms": 13,
+              "http_ms": 2591,
+              "body_close_completed": true,
+              "body_close_owner": "MODEL_HTTP_HELPER",
+              "body_close_failed": false,
+              "automatic_retry": false
+            },
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "input_tokens": 4953,
+            "output_tokens": 327,
+            "requests": 1,
+            "latency_ms": 2592,
+            "cost_estimate_cny": 0,
+            "cost_known": false,
+            "price_source": "Recorded-prefix tokens are historical; bill only actually forwarded repair HTTP calls at pinned peak/cache-miss estimate.",
+            "cost_estimate_usd": 0.0018782999999999996,
+            "cost_known_usd": true
+          },
+          "raw_output": "{\"decisions\":[],\"business_decisions\":[{\"check_id\":\"b_0ef40b0b66928cfedbe2d50ddf3d7037\",\"disposition\":\"source_consistent\",\"basis\":\"applyVoucher 先以 GetState(\\\"voucher_used\\\",voucherID) 读取标记并检查错误，随后在 used!=\\\"\\\" 时立即返回 duplicate voucher，重复拒绝发生在任何 PutState 之前；成功路径写入非空标记 \\\"1\\\"，因此空标识符首次使用也会写入非空标记，后续同标识符读取到非空值即被拒绝。两处 PutState 的错误均被检查并返回错误，成功响应仅在两次写入均无错误后返回。源码与声明的“每个 voucher 标识符至多成功一次、返回本次 payload 不变”一致。\",\"preconditions\":\"GetState 与两次 PutState 均按 SDK 语义返回错误；成功路径要求 sdk_1、sdk_2、sdk_3 的错误均为 nil，且 used!=\\\"\\\" 为假。未验证链上提交/回滚、并发或调用方信任，也不构成完整业务安全证明。\",\"suggestion\":\"保持现有顺序：先读取并检查错误、非空标记即拒绝，再写入非空标记与 payload 并检查写入错误；无需改动。\",\"evidence_ids\":[\"b_0ef40b0b66928cfedbe2d50ddf3d7037\"],\"cause_ids\":[],\"repair_actions\":[]}]}",
+          "request_sha256": "0cc7cc2d22992d78c70cfb332b3505f2dec9647b264f5ef1b0a352aa7236338f"
+        }
+      ],
+      "sdk": {
+        "declared_version": "v2.3.4",
+        "status": "DECLARED_VERSION_MATCH",
+        "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+        "methods": {
+          "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+          "Debugf": "Debugf(format string, a ...interface{})",
+          "DelState": "DelState(key, field string) error",
+          "DelStateFromKey": "DelStateFromKey(key string) error",
+          "EmitEvent": "EmitEvent(topic string, data []string)",
+          "Errorf": "Errorf(format string, a ...interface{})",
+          "GetArgs": "GetArgs() map[string][]byte",
+          "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+          "GetBlockHeight": "GetBlockHeight() (int, error)",
+          "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+          "GetCreatorPk": "GetCreatorPk() (string, error)",
+          "GetCreatorRole": "GetCreatorRole() (string, error)",
+          "GetSenderAddr": "GetSenderAddr() (string, error)",
+          "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+          "GetSenderPk": "GetSenderPk() (string, error)",
+          "GetSenderRole": "GetSenderRole() (string, error)",
+          "GetState": "GetState(key, field string) (string, error)",
+          "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+          "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+          "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+          "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+          "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+          "GetTxId": "GetTxId() (string, error)",
+          "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+          "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+          "Infof": "Infof(format string, a ...interface{})",
+          "Log": "Log(message string)",
+          "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+          "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+          "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+          "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+          "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+          "Origin": "Origin() (string, error)",
+          "PutState": "PutState(key, field string, value string) error",
+          "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+          "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+          "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+          "Sender": "Sender() (string, error)",
+          "Warnf": "Warnf(format string, a ...interface{})"
+        }
+      },
+      "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+      "source_executed": false,
+      "source_observations": [],
+      "source_facts": {
+        "policy_version": "source-facts/1.5.0",
+        "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation",
+        "numeric": [],
+        "assignment_orders": [],
+        "checked_state_writes": [
+          {
+            "file": "handler.go",
+            "start_byte": 370,
+            "end_byte": 420,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "cm.Instance.PutState(\"voucher_used\",voucherID,\"1\")"
+          },
+          {
+            "file": "handler.go",
+            "start_byte": 480,
+            "end_byte": 536,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "cm.Instance.PutState(\"voucher_payload\",\"latest\",payload)"
+          }
+        ],
+        "unproved_state_writes": []
+      },
+      "business_checks": [
+        {
+          "business_quality_claims227": [
+            {
+              "policy": "source-bound-business-prose/1.0",
+              "source_digest": "baf8af6bb1818fd4ebb371f1d8e50b7f113091d83aec721c539d7ed3d30e7e77",
+              "check_id": "b_0ef40b0b66928cfedbe2d50ddf3d7037",
+              "field": "preconditions",
+              "text_digest": "3f84d4d13b72c20332304a9237b9a7f25a4a5138b5734b764127c2fe1b53a520",
+              "start_byte": 0,
+              "end_byte": 57,
+              "quote": "GetState 与两次 PutState 均按 SDK 语义返回错误",
+              "code": "BUSINESS_SUCCESS_SDK_ERROR_CONTRADICTION",
+              "source_evidence": [
+                {
+                  "file": "handler.go",
+                  "start_byte": 137,
+                  "end_byte": 619,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "func applyVoucher(voucherID,payload string)protogo.Response{used,problem:=cm.Instance.GetState(\"voucher_used\",voucherID);if problem!=nil{return cm.Error(problem.Error())};if used!=\"\"{return cm.Error(\"duplicate voucher\")};if problem:=cm.Instance.PutState(\"voucher_used\",voucherID,\"1\");problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"voucher_payload\",\"latest\",payload);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(payload))}"
+                },
+                {
+                  "file": "handler.go",
+                  "start_byte": 211,
+                  "end_byte": 257,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "cm.Instance.GetState(\"voucher_used\",voucherID)"
+                },
+                {
+                  "file": "handler.go",
+                  "start_byte": 308,
+                  "end_byte": 357,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "if used!=\"\"{return cm.Error(\"duplicate voucher\")}"
+                },
+                {
+                  "file": "handler.go",
+                  "start_byte": 370,
+                  "end_byte": 420,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "cm.Instance.PutState(\"voucher_used\",voucherID,\"1\")"
+                }
+              ],
+              "scope": "Bounded source and specific asserted prose spans only. Normal SDK/GetArgs return and ordinary evaluation are assumptions, not execution. Empty-map indexing to a byte slice and string conversion do not establish overall entry reachability, concurrency safety, persistence/rollback or a tested patch. Unproved advice stays unresolved."
+            }
+          ],
+          "tool_version": "business-replay/1.3",
+          "check_id": "b_0ef40b0b66928cfedbe2d50ddf3d7037",
+          "kind": "BIZ-R01",
+          "function": "applyVoucher",
+          "requirement": {
+            "identifier_parameter": "voucherID",
+            "marker_namespace": "voucher_used"
+          },
+          "source_status": "GUARD_AND_MARKER_PRESENT",
+          "status": "UNRESOLVED",
+          "scope": "Explicit duplicate rejection before state API invocation; direct SDK or one transparent GetState wrapper. No source execution, chain commit/rollback, caller trust or complete business safety proof.",
+          "evidence": {
+            "file": "handler.go",
+            "start_byte": 137,
+            "end_byte": 619,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func applyVoucher(voucherID,payload string)protogo.Response{used,problem:=cm.Instance.GetState(\"voucher_used\",voucherID);if problem!=nil{return cm.Error(problem.Error())};if used!=\"\"{return cm.Error(\"duplicate voucher\")};if problem:=cm.Instance.PutState(\"voucher_used\",voucherID,\"1\");problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"voucher_payload\",\"latest\",payload);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(payload))}"
+          },
+          "observations": [
+            {
+              "file": "handler.go",
+              "start_byte": 211,
+              "end_byte": 257,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "cm.Instance.GetState(\"voucher_used\",voucherID)"
+            },
+            {
+              "file": "handler.go",
+              "start_byte": 308,
+              "end_byte": 357,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "if used!=\"\"{return cm.Error(\"duplicate voucher\")}"
+            },
+            {
+              "file": "handler.go",
+              "start_byte": 370,
+              "end_byte": 420,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "cm.Instance.PutState(\"voucher_used\",voucherID,\"1\")"
+            }
+          ],
+          "checks": [
+            "BUSINESS_SUCCESS_SDK_ERROR_CONTRADICTION:preconditions"
+          ],
+          "model_proposal": {
+            "check_id": "b_0ef40b0b66928cfedbe2d50ddf3d7037",
+            "disposition": "source_consistent",
+            "basis": "applyVoucher 先以 GetState(\"voucher_used\",voucherID) 读取标记并检查错误，随后在 used!=\"\" 时立即返回 duplicate voucher，重复拒绝发生在任何 PutState 之前；成功路径写入非空标记 \"1\"，因此空标识符首次使用也会写入非空标记，后续同标识符读取到非空值即被拒绝。两处 PutState 的错误均被检查并返回错误，成功响应仅在两次写入均无错误后返回。源码与声明的“每个 voucher 标识符至多成功一次、返回本次 payload 不变”一致。",
+            "preconditions": "GetState 与两次 PutState 均按 SDK 语义返回错误；成功路径要求 sdk_1、sdk_2、sdk_3 的错误均为 nil，且 used!=\"\" 为假。未验证链上提交/回滚、并发或调用方信任，也不构成完整业务安全证明。",
+            "suggestion": "保持现有顺序：先读取并检查错误、非空标记即拒绝，再写入非空标记与 payload 并检查写入错误；无需改动。",
+            "evidence_ids": [
+              "b_0ef40b0b66928cfedbe2d50ddf3d7037"
+            ]
+          }
+        }
+      ],
+      "audit_scope": [
+        {
+          "dimension": "six_source_risk_categories",
+          "status": "HEURISTIC_REVIEW",
+          "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+        },
+        {
+          "dimension": "arithmetic_and_statement_claims",
+          "status": "BOUNDED_SOURCE_SUBSET",
+          "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+        },
+        {
+          "dimension": "business_replay",
+          "status": "BOUNDED_SOURCE_CHECK",
+          "note": "显式防重放规则已检查；仅可展开单层透明 GetState 包装，其他辅助调用和复杂控制流保持未知，未验证链上提交或回滚"
+        },
+        {
+          "dimension": "transfer_arithmetic",
+          "status": "NOT_ESTABLISHED",
+          "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+        },
+        {
+          "dimension": "financial_conservation",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "state_machine_transitions",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "cross_contract_atomicity",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "upgrade_and_migration",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "privacy_and_cryptography",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "availability_and_resource_exhaustion",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "source_stated_return_contract",
+          "status": "NOT_ESTABLISHED",
+          "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+        }
+      ]
+    }
+  },
+  "third_raw_output": "{\"decisions\":[],\"business_decisions\":[{\"check_id\":\"b_0ef40b0b66928cfedbe2d50ddf3d7037\",\"disposition\":\"source_consistent\",\"basis\":\"applyVoucher 先以 GetState(\\\"voucher_used\\\",voucherID) 读取标记并检查错误，随后在 used!=\\\"\\\" 时立即返回 duplicate voucher，重复拒绝发生在任何 PutState 之前；成功路径写入非空标记 \\\"1\\\"，因此空标识符首次使用也会写入非空标记，后续同标识符读取到非空值即被拒绝。两处 PutState 的错误均被检查并返回错误，成功响应仅在两次写入均无错误后返回。源码与声明的“每个 voucher 标识符至多成功一次、返回本次 payload 不变”一致。\",\"preconditions\":\"GetState 与两次 PutState 均按 SDK 语义返回错误；成功路径要求 sdk_1、sdk_2、sdk_3 的错误均为 nil，且 used!=\\\"\\\" 为假。未验证链上提交/回滚、并发或调用方信任，也不构成完整业务安全证明。\",\"suggestion\":\"保持现有顺序：先读取并检查错误、非空标记即拒绝，再写入非空标记与 payload 并检查写入错误；无需改动。\",\"evidence_ids\":[\"b_0ef40b0b66928cfedbe2d50ddf3d7037\"],\"cause_ids\":[],\"repair_actions\":[]}]}",
+  "source_manifest": {
+    "case_id": "8a2fba1cfb2c",
+    "path": "datasets-replay-v226/contracts/8a2fba1cfb2c",
+    "files": {
+      "entry.go": "7140746ea2f611943e0aee684c488b0824cc96181cd27e9b126b2ef6249e9efd",
+      "handler.go": "769462ab3768bb6a7171adda3c3f8388e83436afd4347442ae65673845ce4785",
+      "go.mod": "0e96731d9a02ef4623857ce5cc5e2ee11b943138d231299131095b2c1aa91baa",
+      "audit-policy.json": "02cd0cfbb36a8e92c67743d2f566321581b6b05e36f00525c9efe264f26098c7"
+    },
+    "original_report": {
+      "report_id": "ceb88436e9e20785a70f90efc386e542",
+      "schema_version": "1.0",
+      "report_revision": 1,
+      "project_name": "8a2fba1cfb2c",
+      "business_version": "new-structure-evaluation",
+      "generated_at": "2026-11-05T14:10:34.848067104Z",
+      "engine_version": "unified-audit-v2.2.6",
+      "engine_source_digest": "ff214c5b9ec9e19629286c9faac96664d740fcb2daa7a903c3b328cfd33500f2",
+      "ruleset_id": "chainmaker-go",
+      "ruleset_version": "0.3.0",
+      "rule_digest": "7463978178ef3b4c0df46d15803b68040efc5ebe2bc43fc23c541c339e4cb6b9",
+      "prompt_digest": "ca9c884897a3186205005ddf8d7ee7e71fc78b0e7614f76caec3ddc3719c720e",
+      "source_digest": "baf8af6bb1818fd4ebb371f1d8e50b7f113091d83aec721c539d7ed3d30e7e77",
+      "source_manifest": {
+        "version": "source-manifest/1.0",
+        "files": [
+          {
+            "path": "audit-policy.json",
+            "size": 172,
+            "sha256": "02cd0cfbb36a8e92c67743d2f566321581b6b05e36f00525c9efe264f26098c7"
+          },
+          {
+            "path": "entry.go",
+            "size": 775,
+            "sha256": "7140746ea2f611943e0aee684c488b0824cc96181cd27e9b126b2ef6249e9efd"
+          },
+          {
+            "path": "go.mod",
+            "size": 114,
+            "sha256": "0e96731d9a02ef4623857ce5cc5e2ee11b943138d231299131095b2c1aa91baa"
+          },
+          {
+            "path": "handler.go",
+            "size": 620,
+            "sha256": "769462ab3768bb6a7171adda3c3f8388e83436afd4347442ae65673845ce4785"
+          }
+        ]
+      },
+      "mode": "audit",
+      "ai_status": "OK",
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
+      "gate": "REVIEW_REQUIRED",
+      "coverage": [
+        {
+          "category": "CM-G01",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G02",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G03",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G04",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G05",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G06",
+          "status": "NEEDS_POLICY",
+          "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+        }
+      ],
+      "findings": [],
+      "alerts": [],
+      "diagnostics": [],
+      "review_snapshot": [],
+      "model_usage": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "input_tokens": 11119,
+        "output_tokens": 302,
+        "requests": 2,
+        "latency_ms": 3740,
+        "cost_estimate_cny": 0,
+        "cost_known": false,
+        "price_source": "https://api-docs.deepseek.com/quick_start/pricing/ checked2026-11-04; USD peak/cache-miss conservative token estimate, not invoice",
+        "cost_estimate_usd": 0.0036980999999999997,
+        "cost_known_usd": true
+      },
+      "stage_ms": {
+        "candidate_review": 2724,
+        "discovery": 1084,
+        "quality_gate": 0,
+        "snapshot": 23,
+        "static": 0,
+        "workflow_before_save": 3832
+      },
+      "quality": {
+        "source_closed_value_flows": {
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+          "policy": "closed-source-value-flow/1.2",
+          "source_digest": "baf8af6bb1818fd4ebb371f1d8e50b7f113091d83aec721c539d7ed3d30e7e77",
+          "business_policy_digest": "f0073f2e54a13a19f352a4069286f57e33bf2881aeb43f3a1d79e10107251985",
+          "witnesses": []
+        },
+        "source_native_transfer_stages": {
+          "version": "native-transfer-stages/1.0",
+          "source_digest": "baf8af6bb1818fd4ebb371f1d8e50b7f113091d83aec721c539d7ed3d30e7e77",
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "traces": [],
+          "unsupported_functions": [
+            {
+              "function": "InvokeContract",
+              "function_evidence": {
+                "file": "entry.go",
+                "start_byte": 559,
+                "end_byte": 774,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"submit\"{return cm.Error(\"unknown method\")};args:=cm.Instance.GetArgs();return applyVoucher(string(args[\"voucher\"]),string(args[\"payload\"]))}"
+              },
+              "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+            },
+            {
+              "function": "applyVoucher",
+              "function_evidence": {
+                "file": "handler.go",
+                "start_byte": 137,
+                "end_byte": 619,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func applyVoucher(voucherID,payload string)protogo.Response{used,problem:=cm.Instance.GetState(\"voucher_used\",voucherID);if problem!=nil{return cm.Error(problem.Error())};if used!=\"\"{return cm.Error(\"duplicate voucher\")};if problem:=cm.Instance.PutState(\"voucher_used\",voucherID,\"1\");problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"voucher_payload\",\"latest\",payload);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(payload))}"
+              },
+              "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+            }
+          ]
+        },
+        "source_sdk_success_paths": {
+          "version": "source-sdk-success-path/1.0",
+          "source_digest": "baf8af6bb1818fd4ebb371f1d8e50b7f113091d83aec721c539d7ed3d30e7e77",
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "paths": [
+            {
+              "version": "source-sdk-success-path/1.0",
+              "path_id": "sp_a5991bc5225579d9687b237e061a68a2",
+              "source_digest": "baf8af6bb1818fd4ebb371f1d8e50b7f113091d83aec721c539d7ed3d30e7e77",
+              "function": "applyVoucher",
+              "function_evidence": {
+                "file": "handler.go",
+                "start_byte": 137,
+                "end_byte": 619,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func applyVoucher(voucherID,payload string)protogo.Response{used,problem:=cm.Instance.GetState(\"voucher_used\",voucherID);if problem!=nil{return cm.Error(problem.Error())};if used!=\"\"{return cm.Error(\"duplicate voucher\")};if problem:=cm.Instance.PutState(\"voucher_used\",voucherID,\"1\");problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"voucher_payload\",\"latest\",payload);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(payload))}"
+              },
+              "sdk_operations": [
+                {
+                  "operation_id": "sdk_1",
+                  "sdk_method": "GetState",
+                  "caller_call": {
+                    "file": "handler.go",
+                    "start_byte": 211,
+                    "end_byte": 257,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.GetState(\"voucher_used\",voucherID)"
+                  },
+                  "sdk_call": {
+                    "file": "handler.go",
+                    "start_byte": 211,
+                    "end_byte": 257,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.GetState(\"voucher_used\",voucherID)"
+                  },
+                  "helper_error_mode": "DIRECT_SDK_ERROR",
+                  "caller_binds_returned_error": true
+                },
+                {
+                  "operation_id": "sdk_2",
+                  "sdk_method": "PutState",
+                  "caller_call": {
+                    "file": "handler.go",
+                    "start_byte": 370,
+                    "end_byte": 420,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"voucher_used\",voucherID,\"1\")"
+                  },
+                  "sdk_call": {
+                    "file": "handler.go",
+                    "start_byte": 370,
+                    "end_byte": 420,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"voucher_used\",voucherID,\"1\")"
+                  },
+                  "helper_error_mode": "DIRECT_SDK_ERROR",
+                  "caller_binds_returned_error": true
+                },
+                {
+                  "operation_id": "sdk_3",
+                  "sdk_method": "PutState",
+                  "caller_call": {
+                    "file": "handler.go",
+                    "start_byte": 480,
+                    "end_byte": 536,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"voucher_payload\",\"latest\",payload)"
+                  },
+                  "sdk_call": {
+                    "file": "handler.go",
+                    "start_byte": 480,
+                    "end_byte": 536,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"voucher_payload\",\"latest\",payload)"
+                  },
+                  "helper_error_mode": "DIRECT_SDK_ERROR",
+                  "caller_binds_returned_error": true
+                }
+              ],
+              "continuation_guards": [
+                {
+                  "kind": "SDK_ERROR_MUST_BE_NIL",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 258,
+                    "end_byte": 307,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if problem!=nil{return cm.Error(problem.Error())}"
+                  },
+                  "required_to_continue": "sdk_1.error == nil",
+                  "operation_id": "sdk_1"
+                },
+                {
+                  "kind": "OTHER_GUARD_ASSUMED_FALSE",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 308,
+                    "end_byte": 357,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if used!=\"\"{return cm.Error(\"duplicate voucher\")}"
+                  },
+                  "required_to_continue": "!(used!=\"\")"
+                },
+                {
+                  "kind": "SDK_ERROR_MUST_BE_NIL",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 358,
+                    "end_byte": 467,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if problem:=cm.Instance.PutState(\"voucher_used\",voucherID,\"1\");problem!=nil{return cm.Error(problem.Error())}"
+                  },
+                  "required_to_continue": "sdk_2.error == nil",
+                  "operation_id": "sdk_2"
+                },
+                {
+                  "kind": "SDK_ERROR_MUST_BE_NIL",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 468,
+                    "end_byte": 583,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if problem:=cm.Instance.PutState(\"voucher_payload\",\"latest\",payload);problem!=nil{return cm.Error(problem.Error())}"
+                  },
+                  "required_to_continue": "sdk_3.error == nil",
+                  "operation_id": "sdk_3"
+                }
+              ],
+              "success_requires_nil_sdk_errors": [
+                "sdk_1",
+                "sdk_2",
+                "sdk_3"
+              ],
+              "success_does_not_check_sdk_errors": [],
+              "success_return": {
+                "file": "handler.go",
+                "start_byte": 584,
+                "end_byte": 618,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "return cm.Success([]byte(payload))"
+              },
+              "scope": "Conditional, sequential, bounded source path to the shown Success. All OTHER_GUARD_ASSUMED_FALSE requirements and call/return assumptions must hold. SDK error variables are symbolic assumptions, not observed outcomes. A helper forwarding an error is distinct from a caller rejecting it; an overwritten binding loses the previous error. No arbitrary source execution, runtime reachability, read-value-on-error guarantee, ledger mutation/commit/rollback, concurrency or whole-contract safety proof."
+            }
+          ],
+          "unsupported_functions": [
+            {
+              "function": "Contract.InvokeContract",
+              "function_evidence": {
+                "file": "entry.go",
+                "start_byte": 559,
+                "end_byte": 774,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"submit\"{return cm.Error(\"unknown method\")};args:=cm.Instance.GetArgs();return applyVoucher(string(args[\"voucher\"]),string(args[\"payload\"]))}"
+              },
+              "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+            }
+          ]
+        },
+        "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+        "version": "unified-audit-v2.2.6",
+        "execution": "COMPLETE",
+        "semantics": "UNREVIEWED",
+        "fix_verification": "NOT_TESTED",
+        "stages": [
+          {
+            "name": "snapshot",
+            "status": "COMPLETE",
+            "duration_ms": 23
+          },
+          {
+            "name": "static",
+            "status": "COMPLETE",
+            "duration_ms": 0
+          },
+          {
+            "name": "discovery",
+            "status": "COMPLETE",
+            "duration_ms": 1084
+          },
+          {
+            "name": "candidate_review",
+            "status": "COMPLETE",
+            "duration_ms": 2724
+          },
+          {
+            "name": "quality_gate",
+            "status": "COMPLETE",
+            "duration_ms": 0
+          },
+          {
+            "name": "save",
+            "status": "REPORT_JSON_COMMIT_MARKER",
+            "duration_ms": -1
+          }
+        ],
+        "candidates": [],
+        "calls": [
+          {
+            "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+            "stage": "discovery",
+            "usage": {
+              "model_transport": {
+                "version": "model-http-lifecycle/1.0",
+                "phase": "complete",
+                "request_attempted": true,
+                "http_status": 200,
+                "response_bytes_read": 481,
+                "headers_ms": 131,
+                "body_read_ms": 900,
+                "cleanup_ms": 15,
+                "http_ms": 1047,
+                "body_close_completed": true,
+                "body_close_owner": "MODEL_HTTP_HELPER",
+                "body_close_failed": false,
+                "automatic_retry": false
+              },
+              "provider": "deepseek-official",
+              "model": "deepseek-flash",
+              "input_tokens": 5183,
+              "output_tokens": 6,
+              "requests": 1,
+              "latency_ms": 1047,
+              "cost_estimate_cny": 0,
+              "cost_known": false,
+              "price_source": "https://api-docs.deepseek.com/quick_start/pricing/ checked2026-11-04; USD peak/cache-miss conservative token estimate, not invoice",
+              "cost_estimate_usd": 0.0015620999999999999,
+              "cost_known_usd": true
+            },
+            "raw_output": "{\"findings\":[]}",
+            "request_sha256": "7e367691b1bda6f27a5eb60283ceed22de6bf175ba67cace7cd1e33a70fab42a"
+          },
+          {
+            "prompt_sha256": "fb15888e4b7afac88e43be7519fc87fc8ac11897416c6a649ebf7e85c962b078",
+            "stage": "candidate_review",
+            "usage": {
+              "model_transport": {
+                "version": "model-http-lifecycle/1.0",
+                "phase": "complete",
+                "request_attempted": true,
+                "http_status": 200,
+                "response_bytes_read": 1620,
+                "headers_ms": 314,
+                "body_read_ms": 2360,
+                "cleanup_ms": 17,
+                "http_ms": 2693,
+                "body_close_completed": true,
+                "body_close_owner": "MODEL_HTTP_HELPER",
+                "body_close_failed": false,
+                "automatic_retry": false
+              },
+              "provider": "deepseek-official",
+              "model": "deepseek-flash",
+              "input_tokens": 5936,
+              "output_tokens": 296,
+              "requests": 1,
+              "latency_ms": 2693,
+              "cost_estimate_cny": 0,
+              "cost_known": false,
+              "price_source": "https://api-docs.deepseek.com/quick_start/pricing/ checked2026-11-04; USD peak/cache-miss conservative token estimate, not invoice",
+              "cost_estimate_usd": 0.002136,
+              "cost_known_usd": true
+            },
+            "raw_output": "{\"decisions\":[],\"business_decisions\":[{\"check_id\":\"b_0ef40b0b66928cfedbe2d50ddf3d7037\",\"disposition\":\"source_consistent\",\"basis\":\"applyVoucher 先以 GetState(\\\"voucher_used\\\",voucherID) 读取标记并检查错误，随后在 used!=\\\"\\\" 时立即返回 duplicate voucher，重复拒绝发生在任何 PutState 之前；成功路径写入非空标记 \\\"1\\\"，因此空标识符首次使用也会写入非空标记，后续同标识符读取到非空值即被拒绝。两处 PutState 的错误均被检查并返回错误，成功响应仅在两次写入均无错误后返回。源码与声明的“每个 voucher 标识符至多成功一次、返回本次 payload 不变”一致。\",\"preconditions\":\"GetState 与两次 PutState 均按 SDK 语义返回错误；未验证链上提交/回滚、并发或调用方信任，也不构成完整业务安全证明。\",\"suggestion\":\"保持现有顺序：先读取并检查错误、非空标记即拒绝，再写入非空标记与 payload 并检查写入错误；无需改动。\",\"evidence_ids\":[\"b_0ef40b0b66928cfedbe2d50ddf3d7037\"],\"cause_ids\":[],\"repair_actions\":[]}]}",
+            "request_sha256": "13ee43e9eee8bd1443d8bbe455dd6ed21e6f46a7ae801beb0138ef0f1e559fd3"
+          }
+        ],
+        "sdk": {
+          "declared_version": "v2.3.4",
+          "status": "DECLARED_VERSION_MATCH",
+          "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+          "methods": {
+            "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+            "Debugf": "Debugf(format string, a ...interface{})",
+            "DelState": "DelState(key, field string) error",
+            "DelStateFromKey": "DelStateFromKey(key string) error",
+            "EmitEvent": "EmitEvent(topic string, data []string)",
+            "Errorf": "Errorf(format string, a ...interface{})",
+            "GetArgs": "GetArgs() map[string][]byte",
+            "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+            "GetBlockHeight": "GetBlockHeight() (int, error)",
+            "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+            "GetCreatorPk": "GetCreatorPk() (string, error)",
+            "GetCreatorRole": "GetCreatorRole() (string, error)",
+            "GetSenderAddr": "GetSenderAddr() (string, error)",
+            "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+            "GetSenderPk": "GetSenderPk() (string, error)",
+            "GetSenderRole": "GetSenderRole() (string, error)",
+            "GetState": "GetState(key, field string) (string, error)",
+            "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+            "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+            "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+            "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+            "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+            "GetTxId": "GetTxId() (string, error)",
+            "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+            "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+            "Infof": "Infof(format string, a ...interface{})",
+            "Log": "Log(message string)",
+            "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+            "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+            "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+            "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+            "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+            "Origin": "Origin() (string, error)",
+            "PutState": "PutState(key, field string, value string) error",
+            "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+            "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+            "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+            "Sender": "Sender() (string, error)",
+            "Warnf": "Warnf(format string, a ...interface{})"
+          }
+        },
+        "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+        "source_executed": false,
+        "source_observations": [],
+        "source_facts": {
+          "policy_version": "source-facts/1.5.0",
+          "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation",
+          "numeric": [],
+          "assignment_orders": [],
+          "checked_state_writes": [
+            {
+              "file": "handler.go",
+              "start_byte": 370,
+              "end_byte": 420,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "cm.Instance.PutState(\"voucher_used\",voucherID,\"1\")"
+            },
+            {
+              "file": "handler.go",
+              "start_byte": 480,
+              "end_byte": 536,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "cm.Instance.PutState(\"voucher_payload\",\"latest\",payload)"
+            }
+          ],
+          "unproved_state_writes": []
+        },
+        "business_checks": [
+          {
+            "tool_version": "business-replay/1.3",
+            "check_id": "b_0ef40b0b66928cfedbe2d50ddf3d7037",
+            "kind": "BIZ-R01",
+            "function": "applyVoucher",
+            "requirement": {
+              "identifier_parameter": "voucherID",
+              "marker_namespace": "voucher_used"
+            },
+            "source_status": "GUARD_AND_MARKER_PRESENT",
+            "status": "SOURCE_CONSISTENT_REVIEW_REQUIRED",
+            "scope": "Explicit duplicate rejection before state API invocation; direct SDK or one transparent GetState wrapper. No source execution, chain commit/rollback, caller trust or complete business safety proof.",
+            "evidence": {
+              "file": "handler.go",
+              "start_byte": 137,
+              "end_byte": 619,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func applyVoucher(voucherID,payload string)protogo.Response{used,problem:=cm.Instance.GetState(\"voucher_used\",voucherID);if problem!=nil{return cm.Error(problem.Error())};if used!=\"\"{return cm.Error(\"duplicate voucher\")};if problem:=cm.Instance.PutState(\"voucher_used\",voucherID,\"1\");problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"voucher_payload\",\"latest\",payload);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(payload))}"
+            },
+            "observations": [
+              {
+                "file": "handler.go",
+                "start_byte": 211,
+                "end_byte": 257,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.GetState(\"voucher_used\",voucherID)"
+              },
+              {
+                "file": "handler.go",
+                "start_byte": 308,
+                "end_byte": 357,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "if used!=\"\"{return cm.Error(\"duplicate voucher\")}"
+              },
+              {
+                "file": "handler.go",
+                "start_byte": 370,
+                "end_byte": 420,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.PutState(\"voucher_used\",voucherID,\"1\")"
+              }
+            ],
+            "checks": [],
+            "model_proposal": {
+              "check_id": "b_0ef40b0b66928cfedbe2d50ddf3d7037",
+              "disposition": "source_consistent",
+              "basis": "applyVoucher 先以 GetState(\"voucher_used\",voucherID) 读取标记并检查错误，随后在 used!=\"\" 时立即返回 duplicate voucher，重复拒绝发生在任何 PutState 之前；成功路径写入非空标记 \"1\"，因此空标识符首次使用也会写入非空标记，后续同标识符读取到非空值即被拒绝。两处 PutState 的错误均被检查并返回错误，成功响应仅在两次写入均无错误后返回。源码与声明的“每个 voucher 标识符至多成功一次、返回本次 payload 不变”一致。",
+              "preconditions": "GetState 与两次 PutState 均按 SDK 语义返回错误；未验证链上提交/回滚、并发或调用方信任，也不构成完整业务安全证明。",
+              "suggestion": "保持现有顺序：先读取并检查错误、非空标记即拒绝，再写入非空标记与 payload 并检查写入错误；无需改动。",
+              "evidence_ids": [
+                "b_0ef40b0b66928cfedbe2d50ddf3d7037"
+              ]
+            }
+          }
+        ],
+        "audit_scope": [
+          {
+            "dimension": "six_source_risk_categories",
+            "status": "HEURISTIC_REVIEW",
+            "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+          },
+          {
+            "dimension": "arithmetic_and_statement_claims",
+            "status": "BOUNDED_SOURCE_SUBSET",
+            "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+          },
+          {
+            "dimension": "business_replay",
+            "status": "BOUNDED_SOURCE_CHECK",
+            "note": "显式防重放规则已检查；仅可展开单层透明 GetState 包装，其他辅助调用和复杂控制流保持未知，未验证链上提交或回滚"
+          },
+          {
+            "dimension": "transfer_arithmetic",
+            "status": "NOT_ESTABLISHED",
+            "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+          },
+          {
+            "dimension": "financial_conservation",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "state_machine_transitions",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "cross_contract_atomicity",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "upgrade_and_migration",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "privacy_and_cryptography",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "availability_and_resource_exhaustion",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "source_stated_return_contract",
+            "status": "NOT_ESTABLISHED",
+            "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+          }
+        ]
+      }
+    }
+  },
+  "prior_result_sha256": "2d20a67bcffb8255a0117abaedb8d387eddb9d0c162378b2f8ee6d37780105fc",
+  "baseline_source_archive_sha256": "30892db686948e4bfc698a1b7369420ac623a3c786d788237fbffee2574bc493",
+  "new_requests": 0
+}

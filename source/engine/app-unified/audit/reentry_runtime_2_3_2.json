@@ -1,0 +1,117 @@
+{
+  "scope": "静态核对匹配标签的官方 SDK、Go VM 执行模块和节点仿真模块。未运行任何合约、VM 或链。",
+  "verified_module_versions": {
+    "chainmaker.org/chainmaker/vm-docker-go/v2": {
+      "Version": "v2.3.2",
+      "Sum": "h1:qH1TzakRHaB3CXVeSFQxITi7I+U5k0IkAIhE6K5uEzU=",
+      "GoModSum": "h1:m9GeGmGXfeErgdPs/1feGBMp3YHqb4YyngOoTAlEt0c="
+    },
+    "chainmaker.org/chainmaker/vm/v2": {
+      "Version": "v2.3.2",
+      "Sum": "h1:klnNUPt9JZdK83pnk1uSbRhrXJ8ZQ2ftgVyHaGTHM5c=",
+      "GoModSum": "h1:RgpRm6AuKzwSvK8tC6ENhjasEDgojXWiHKYhJFEh1j4="
+    },
+    "chainmaker.org/chainmaker/vm-engine/v2": {
+      "Version": "v2.3.2",
+      "Sum": "h1:z/+OhUKWpxocfRVWVRiasMrBOJ2g+p3g2oyNPDTMvtk=",
+      "GoModSum": "h1:h1YvQ6aI6EGm0aU0a09sxMmMeWztLkyk7Etj4SSnZXs="
+    },
+    "chainmaker.org/chainmaker/contract-sdk-go/v2": {
+      "Version": "v2.3.2",
+      "Sum": "h1:eyiiWo42pbjtwSLyP80VCIxRt5go1CawL0VTtdRlblw=",
+      "GoModSum": "h1:27Kc3H4OKiVP73PgJNBwwYoKaEM3XJ8livlS4H8Btsk="
+    }
+  },
+  "witnesses": {
+    "sdk_put_state_buffers_in_current_instance": [
+      {
+        "file": "sdk/sdk.go",
+        "line_start": 336,
+        "line_end": 351,
+        "sha256": "6a99dfb6dd1cf62c52c55be842bde37f184c039e7dd9efac6cd5915f356d9481",
+        "span_sha256": "cc254a557349c0fecf3d7c5f92ce906685fae410f0eac995c4811dc6d8eb2e8b"
+      },
+      {
+        "file": "sdk/sdk.go",
+        "line_start": 454,
+        "line_end": 458,
+        "sha256": "6a99dfb6dd1cf62c52c55be842bde37f184c039e7dd9efac6cd5915f356d9481",
+        "span_sha256": "7c33a75db8ef04f98fd82aee2d0aee4de41f172f85d1152524a2609b7b3c1724"
+      }
+    ],
+    "sdk_call_request_does_not_carry_ordinary_local_write_map": [
+      {
+        "file": "sdk/sdk.go",
+        "line_start": 635,
+        "line_end": 685,
+        "sha256": "6a99dfb6dd1cf62c52c55be842bde37f184c039e7dd9efac6cd5915f356d9481",
+        "span_sha256": "2eafa40f5d83b0c10abb5c23e6dc4f286d889b7f5e45c8cdb8c447bac820cb56"
+      }
+    ],
+    "independent_sdk_construction_and_normal_return_write_snapshot": [
+      {
+        "file": "sandbox/tx_handler.go",
+        "line_start": 124,
+        "line_end": 192,
+        "sha256": "2c3e1ccafc988a37a96789b297517277f3f0c4b2a167e3056c5bbd7dff4b8c94",
+        "span_sha256": "7dfe393c0be2f0ceb52e3df0fee219a2f4b1f1059c490bbc0bf1198779b92c38"
+      }
+    ],
+    "engine_actual_call_and_merge": [
+      {
+        "file": "runtime.go",
+        "line_start": 272,
+        "line_end": 299,
+        "sha256": "73d9184cdb6373bf230c071895459194660fb1b8a8f502f61bf31616d87897d2",
+        "span_sha256": "12e3c33267b235dd269c31dbe6f5f4560b131c4da9886e21a55f6518cf55c0bc"
+      },
+      {
+        "file": "runtime_handler.go",
+        "line_start": 137,
+        "line_end": 205,
+        "sha256": "79d1c8cbde8153ec38e6526bb8ccea270fcf0af8bdb9447116e9a647829cb26c",
+        "span_sha256": "e1b95c24753d364abfdeaf97bf5c8e54efcab47146a479beb038c96681168e7c"
+      },
+      {
+        "file": "runtime_handler.go",
+        "line_start": 32,
+        "line_end": 87,
+        "sha256": "79d1c8cbde8153ec38e6526bb8ccea270fcf0af8bdb9447116e9a647829cb26c",
+        "span_sha256": "fb117526646ce292f1bd50e0845ea099d7dc94c0b281e93548ad4629efde6702"
+      }
+    ],
+    "depth_policy_and_node_visible_state": [
+      {
+        "file": "tx_sim_context.go",
+        "line_start": 836,
+        "line_end": 904,
+        "sha256": "1b679d73783dd4dbe761e6f8dfc2f418f161f2cd815b7a3a2b820678d07e0b38",
+        "span_sha256": "74085b2b6acb81721d1869ea05ebd0b9c813d0424e95ba1e4dce4070c6f875da"
+      },
+      {
+        "file": "tx_sim_context.go",
+        "line_start": 171,
+        "line_end": 197,
+        "sha256": "1b679d73783dd4dbe761e6f8dfc2f418f161f2cd815b7a3a2b820678d07e0b38",
+        "span_sha256": "8d3f48419c011ad721c6ce93c8b3f948c93afb3024c81f934feb2bd78672f755"
+      },
+      {
+        "file": "tx_sim_context.go",
+        "line_start": 589,
+        "line_end": 610,
+        "sha256": "1b679d73783dd4dbe761e6f8dfc2f418f161f2cd815b7a3a2b820678d07e0b38",
+        "span_sha256": "6f3219665549fa55cc21369352a928381c42bd2fe9dfbe6e37658d18a90d4531"
+      }
+    ]
+  },
+  "finding": "v2.3.2 这条路径上，普通 PutState 先修改当前 SDK 实例的写缓存，CallContract 请求没有把该普通缓存随请求带上。正常返回阶段才上报写映射并进入节点状态合并。因此，仅凭同键写入在跨合约调用之前，不能证明嵌套路径能看到这次写入。",
+  "candidate_impact": "R08 的重入顺序分析仍会因同键 SDK 写调用在前而丢弃候选。对已校验的缓冲版本，需要保留待复核并记录真实状态可见性依据。",
+  "conditions_open": [
+    "待评应用的调用链、运行时版本和部署配对",
+    "目标权限与实际调用成功条件",
+    "业务状态和独立真实合约阳性标签"
+  ],
+  "confirmed_contract_positives": 0,
+  "model_calls": 0,
+  "chain_operations": 0
+}

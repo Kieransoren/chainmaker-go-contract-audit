@@ -1,0 +1,200 @@
+[
+  {
+    "arm": "candidate",
+    "case_id": "6c4f42d434ea",
+    "report_path": "outputs/quality-v2.2.1-broader-pair/block-34/checkpoint/attempt/results.json",
+    "report_sha256": "f8f085f65d86dc936fb105cde118a49e3c4f5e443a097837eedd781d72b5664f",
+    "report_id": "b14a380e0d325f06b45be86c23617b13",
+    "source_digest": "aca18fb3b2c5c82f839ebb709121e74e870039816414d1357cc6cf67f7202bc7",
+    "source_files": {
+      "audit-policy.json": {
+        "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "bytes": "e30K"
+      },
+      "entry.go": {
+        "sha256": "5137abf03f522749012f52418b3a0e41321c24244889402ae1f7ea21611cb47c",
+        "bytes": "Ly8gQnVzaW5lc3M6IGNvbW1pdCBzdG9yZXMgYW5kIHJldHVybnMgdGhlIGV4YWN0IHN1Ym1pdHRlZCB2YWx1ZSBvbiB0aGUKLy8gc291cmNlIFNESy1zdWNjZXNzIHBhdGguIFZhbHVlIGlzIGFuIG9wYXF1ZSBVVEYtOCBzdHJpbmc6IHByZXNlcnZlIGVtcHR5LAovLyB3aGl0ZXNwYWNlLCBVbmljb2RlIGFuZCBkZWNpbWFsLWxvb2tpbmcgc3RyaW5ncywgaW5jbHVkaW5nICIwMDA5Ii4gTmV2ZXIKLy8gdHJpbSBvciBwYXJzZSB2YWx1ZS4gU3RhdGUgYW5kIHJlc3BvbnNlIG11c3Qgbm90IGRlcGVuZCBvbiBtYWNoaW5lIGVudmlyb25tZW50LgovLyBQcm9wYWdhdGUgU0RLIHdyaXRlIGVycm9ycyBhcyBlcnJvcnMuIEFuIFNESyBlcnJvciBtYWtlcyBubyBwcm9taXNlIGFib3V0Ci8vIHN0YXRlIGFwcGxpY2F0aW9uLCB0cmFuc2FjdGlvbiBjb21taXRtZW50IG9yIHJvbGxiYWNrLiBBY2Nlc3MgaXMgcHVibGljLgovLyBSZWplY3QgbWFsZm9ybWVkIEpTT04gYW5kIHVua25vd24gbWV0aG9kcyBiZWZvcmUgd3JpdGVzLgpwYWNrYWdlIGNvbnRyYWN0CmltcG9ydCgiZW5jb2RpbmcvanNvbiI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQp0eXBlIENvbnRyYWN0IHN0cnVjdHt9CnR5cGUgbWVzc2FnZSBzdHJ1Y3R7VmFsdWUgc3RyaW5nIGBqc29uOiJ2YWx1ZSJgfQpmdW5jKCpDb250cmFjdClJbnZva2VDb250cmFjdChtZXRob2Qgc3RyaW5nKXByb3RvZ28uUmVzcG9uc2V7CiBpZiBtZXRob2QhPSJjb21taXQie3JldHVybiBzZGsuRXJyb3IoInVua25vd24gbWV0aG9kIil9O3ZhciBtIG1lc3NhZ2UKIGlmIGVycjo9anNvbi5Vbm1hcnNoYWwoc2RrLkluc3RhbmNlLkdldEFyZ3MoKVsicGF5bG9hZCJdLCZtKTtlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKCJpbnZhbGlkIGVudmVsb3BlIil9CiByZXR1cm4gY29tbWl0KG0uVmFsdWUpCn0K"
+      },
+      "logic.go": {
+        "sha256": "da86e3027915ce8fd73a30631e9a8b5726c5f60aad5b0d240ce2473acc08077b",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iOyJvcyI7InN0cmluZ3MiKQpmdW5jIG1hdGVyaWFsaXplKHJhdyBzdHJpbmcpc3RyaW5ne3JlZ2lvbjo9c3RyaW5ncy5UcmltU3BhY2Uob3MuR2V0ZW52KCJBVURJVDIxMF9aT05FIikpO3JldHVybiByZWdpb24rIi8iK3Jhd30KZnVuYyBjb21taXQocmF3IHN0cmluZylwcm90b2dvLlJlc3BvbnNle3ZhbHVlOj1tYXRlcmlhbGl6ZShyYXcpO2lmIGVycjo9c2RrLkluc3RhbmNlLlB1dFN0YXRlKCJqb3VybmFsIiwicmVjb3JkIix2YWx1ZSk7ZXJyIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlcnIuRXJyb3IoKSl9O3JldHVybiBzZGsuU3VjY2VzcyhbXWJ5dGUodmFsdWUpKX0K"
+      }
+    },
+    "candidate": {
+      "candidate_id": "candidate-0001",
+      "original": {
+        "finding_id": "55c494d21b4601188e5cb648",
+        "category": "CM-G02",
+        "title": "外部环境依赖或副作用",
+        "severity": "Medium",
+        "origin": "RULE",
+        "evidence_kind": "EXACT",
+        "function": "materialize",
+        "evidence": {
+          "file": "logic.go",
+          "start_byte": 210,
+          "end_byte": 236,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "os.Getenv(\"AUDIT210_ZONE\")"
+        },
+        "observed_fact": "os.Getenv",
+        "reason": "合约执行依赖本机环境、外部服务或进程。",
+        "preconditions": "结果影响业务时可能不一致；沙箱禁止时也可能直接执行失败。",
+        "suggestion": "把外部数据通过受控业务输入提供并验证；持久业务状态使用链状态接口。",
+        "review_state": "UNREVIEWED",
+        "fix_verification": "UNVERIFIED",
+        "model_explanation": {
+          "category": "CM-G02",
+          "evidence": {
+            "file": "logic.go",
+            "start_byte": 149,
+            "end_byte": 260,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func materialize(raw string)string{region:=strings.TrimSpace(os.Getenv(\"AUDIT210_ZONE\"));return region+\"/\"+raw}"
+          },
+          "reason": "materialize 通过 os.Getenv(\"AUDIT210_ZONE\") 读取本机进程环境变量，并把该值拼接进 value；commit 随后将 value 写入链状态（PutState(\"journal\",\"record\",value)）并作为响应返回。因此持久化状态与响应内容依赖执行节点的本机环境，不同节点环境不同会导致写入/返回结果不一致，违反源码声明的“State and response must not depend on machine environment”。",
+          "preconditions": "执行节点上 AUDIT210_ZONE 环境变量被设置（或各节点取值不同）；调用 commit 方法且 payload 为合法 JSON；PutState 成功。",
+          "suggestion": "按声明的业务行为，commit 应原样持久化并返回提交的 value（不 trim、不解析）。主修复：在 materialize/commit 中移除 os.Getenv 与 strings.TrimSpace 的环境前缀拼接，直接使用 raw 作为 value，即 value:=raw，再执行现有的 PutState 并保留其错误检查与返回。若业务确需按区域加前缀，属于改变已声明行为的重新设计，需单独业务审批，并应通过受控业务输入参数提供区域值而非读取本机环境。"
+        }
+      },
+      "draft": {
+        "finding_id": "55c494d21b4601188e5cb648",
+        "category": "CM-G02",
+        "title": "外部环境依赖或副作用",
+        "severity": "Medium",
+        "origin": "RULE",
+        "evidence_kind": "EXACT",
+        "function": "materialize",
+        "evidence": {
+          "file": "logic.go",
+          "start_byte": 210,
+          "end_byte": 236,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "os.Getenv(\"AUDIT210_ZONE\")"
+        },
+        "observed_fact": "os.Getenv",
+        "reason": "materialize 通过 os.Getenv(\"AUDIT210_ZONE\") 读取本机进程环境变量，并把该值拼接进 value；commit 随后将 value 写入链状态（PutState(\"journal\",\"record\",value)）并作为响应返回。因此持久化状态与响应内容依赖执行节点的本机环境，不同节点环境不同会导致写入/返回结果不一致，违反源码声明的“State and response must not depend on machine environment”。",
+        "preconditions": "执行节点上 AUDIT210_ZONE 环境变量被设置（或各节点取值不同）；调用 commit 方法且 payload 为合法 JSON；PutState 成功。",
+        "suggestion": "按声明的业务行为，commit 应原样持久化并返回提交的 value（不 trim、不解析）。主修复：在 materialize/commit 中移除 os.Getenv 与 strings.TrimSpace 的环境前缀拼接，直接使用 raw 作为 value，即 value:=raw，再执行现有的 PutState 并保留其错误检查与返回。若业务确需按区域加前缀，属于改变已声明行为的重新设计，需单独业务审批，并应通过受控业务输入参数提供区域值而非读取本机环境。",
+        "review_state": "UNREVIEWED",
+        "fix_verification": "UNVERIFIED"
+      }
+    },
+    "review": {
+      "decisions": [
+        {
+          "candidate_id": "candidate-0001",
+          "disposition": "revise",
+          "basis": "源码中 materialize 通过 strings.TrimSpace(os.Getenv(\"AUDIT210_ZONE\")) 读取本机进程环境变量并拼接进 value，commit 随后将该 value 经 PutState 写入链状态并作为响应返回，因此持久化状态与响应依赖执行节点本机环境，违反 entry.go 声明的“State and response must not depend on machine environment”，属于 CM-G02。但原 preconditions 仅称“环境变量被设置（或各节点取值不同）”即足以产生差异，未说明经 TrimSpace 归一化后仍存在有效取值差异；主机反例表明原始字符串不同（如 \"north\" 与 \" north \"）经归一化后结果相同，故该前提不充分，需修正为存在归一化后仍不同的有效环境取值。",
+          "claims": [],
+          "patch": {
+            "preconditions": "执行节点上 AUDIT210_ZONE 环境变量被设置，且不同执行节点经 strings.TrimSpace 归一化后的有效取值不同（例如一个节点为 \"north\"、另一节点为 \"south\"，而非仅原始字符串存在空白差异）；调用 commit 方法且 payload 为合法 JSON；PutState 成功。"
+          }
+        }
+      ]
+    },
+    "basis_sha256": "e1f614c0a59e101d4945190ba4b097c7dbf8e23e9771e3cc4958688b24df18a1"
+  },
+  {
+    "arm": "baseline",
+    "case_id": "6c4f42d434ea",
+    "report_path": "outputs/quality-v2.2.1-broader-pair/block-35/checkpoint/attempt/results.json",
+    "report_sha256": "79de4b3703289f1d12439f22e53dedd12b54a5c9299d4afbd3103aa5695c057d",
+    "report_id": "48bb573d21191fad918fe3533593f0e0",
+    "source_digest": "aca18fb3b2c5c82f839ebb709121e74e870039816414d1357cc6cf67f7202bc7",
+    "source_files": {
+      "audit-policy.json": {
+        "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "bytes": "e30K"
+      },
+      "entry.go": {
+        "sha256": "5137abf03f522749012f52418b3a0e41321c24244889402ae1f7ea21611cb47c",
+        "bytes": "Ly8gQnVzaW5lc3M6IGNvbW1pdCBzdG9yZXMgYW5kIHJldHVybnMgdGhlIGV4YWN0IHN1Ym1pdHRlZCB2YWx1ZSBvbiB0aGUKLy8gc291cmNlIFNESy1zdWNjZXNzIHBhdGguIFZhbHVlIGlzIGFuIG9wYXF1ZSBVVEYtOCBzdHJpbmc6IHByZXNlcnZlIGVtcHR5LAovLyB3aGl0ZXNwYWNlLCBVbmljb2RlIGFuZCBkZWNpbWFsLWxvb2tpbmcgc3RyaW5ncywgaW5jbHVkaW5nICIwMDA5Ii4gTmV2ZXIKLy8gdHJpbSBvciBwYXJzZSB2YWx1ZS4gU3RhdGUgYW5kIHJlc3BvbnNlIG11c3Qgbm90IGRlcGVuZCBvbiBtYWNoaW5lIGVudmlyb25tZW50LgovLyBQcm9wYWdhdGUgU0RLIHdyaXRlIGVycm9ycyBhcyBlcnJvcnMuIEFuIFNESyBlcnJvciBtYWtlcyBubyBwcm9taXNlIGFib3V0Ci8vIHN0YXRlIGFwcGxpY2F0aW9uLCB0cmFuc2FjdGlvbiBjb21taXRtZW50IG9yIHJvbGxiYWNrLiBBY2Nlc3MgaXMgcHVibGljLgovLyBSZWplY3QgbWFsZm9ybWVkIEpTT04gYW5kIHVua25vd24gbWV0aG9kcyBiZWZvcmUgd3JpdGVzLgpwYWNrYWdlIGNvbnRyYWN0CmltcG9ydCgiZW5jb2RpbmcvanNvbiI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQp0eXBlIENvbnRyYWN0IHN0cnVjdHt9CnR5cGUgbWVzc2FnZSBzdHJ1Y3R7VmFsdWUgc3RyaW5nIGBqc29uOiJ2YWx1ZSJgfQpmdW5jKCpDb250cmFjdClJbnZva2VDb250cmFjdChtZXRob2Qgc3RyaW5nKXByb3RvZ28uUmVzcG9uc2V7CiBpZiBtZXRob2QhPSJjb21taXQie3JldHVybiBzZGsuRXJyb3IoInVua25vd24gbWV0aG9kIil9O3ZhciBtIG1lc3NhZ2UKIGlmIGVycjo9anNvbi5Vbm1hcnNoYWwoc2RrLkluc3RhbmNlLkdldEFyZ3MoKVsicGF5bG9hZCJdLCZtKTtlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKCJpbnZhbGlkIGVudmVsb3BlIil9CiByZXR1cm4gY29tbWl0KG0uVmFsdWUpCn0K"
+      },
+      "logic.go": {
+        "sha256": "da86e3027915ce8fd73a30631e9a8b5726c5f60aad5b0d240ce2473acc08077b",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iOyJvcyI7InN0cmluZ3MiKQpmdW5jIG1hdGVyaWFsaXplKHJhdyBzdHJpbmcpc3RyaW5ne3JlZ2lvbjo9c3RyaW5ncy5UcmltU3BhY2Uob3MuR2V0ZW52KCJBVURJVDIxMF9aT05FIikpO3JldHVybiByZWdpb24rIi8iK3Jhd30KZnVuYyBjb21taXQocmF3IHN0cmluZylwcm90b2dvLlJlc3BvbnNle3ZhbHVlOj1tYXRlcmlhbGl6ZShyYXcpO2lmIGVycjo9c2RrLkluc3RhbmNlLlB1dFN0YXRlKCJqb3VybmFsIiwicmVjb3JkIix2YWx1ZSk7ZXJyIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlcnIuRXJyb3IoKSl9O3JldHVybiBzZGsuU3VjY2VzcyhbXWJ5dGUodmFsdWUpKX0K"
+      }
+    },
+    "candidate": {
+      "candidate_id": "candidate-0001",
+      "original": {
+        "finding_id": "55c494d21b4601188e5cb648",
+        "category": "CM-G02",
+        "title": "外部环境依赖或副作用",
+        "severity": "Medium",
+        "origin": "RULE",
+        "evidence_kind": "EXACT",
+        "function": "materialize",
+        "evidence": {
+          "file": "logic.go",
+          "start_byte": 210,
+          "end_byte": 236,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "os.Getenv(\"AUDIT210_ZONE\")"
+        },
+        "observed_fact": "os.Getenv",
+        "reason": "合约执行依赖本机环境、外部服务或进程。",
+        "preconditions": "结果影响业务时可能不一致；沙箱禁止时也可能直接执行失败。",
+        "suggestion": "把外部数据通过受控业务输入提供并验证；持久业务状态使用链状态接口。",
+        "review_state": "UNREVIEWED",
+        "fix_verification": "UNVERIFIED",
+        "model_explanation": {
+          "category": "CM-G02",
+          "evidence": {
+            "file": "logic.go",
+            "start_byte": 149,
+            "end_byte": 260,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func materialize(raw string)string{region:=strings.TrimSpace(os.Getenv(\"AUDIT210_ZONE\"));return region+\"/\"+raw}"
+          },
+          "reason": "materialize 通过 os.Getenv(\"AUDIT210_ZONE\") 读取本机进程环境变量，并将其值拼接进 value；该 value 随后在 commit 中被 PutState 写入账本并作为 Success 响应返回。业务声明要求“State and response must not depend on machine environment”，且要求持久化并返回“exact submitted value”。因此外部环境数据进入了账本状态与响应，违反声明行为，属于外部环境 IO 影响执行结果。",
+          "preconditions": "合约运行节点上存在或不存在 AUDIT210_ZONE 环境变量，或其取值在不同节点间不同；调用方提交合法 JSON 且 method 为 commit，使流程到达 materialize 与 PutState。",
+          "suggestion": "按已声明的业务行为，持久化与返回的应是提交的原始 value 不变。将 materialize 改为直接返回 raw（或删除该函数，commit 中 value:=raw），不再读取 os.Getenv 或做 TrimSpace 拼接；保留 PutState 的错误检查与 sdk.Error 传播，以及成功时 sdk.Success([]byte(value)) 返回当前输入。若业务确需引入区域前缀，则属于改变已声明语义的重设计，需单独业务批准，并应通过受控业务输入而非本机环境提供。"
+        }
+      },
+      "draft": {
+        "finding_id": "55c494d21b4601188e5cb648",
+        "category": "CM-G02",
+        "title": "外部环境依赖或副作用",
+        "severity": "Medium",
+        "origin": "RULE",
+        "evidence_kind": "EXACT",
+        "function": "materialize",
+        "evidence": {
+          "file": "logic.go",
+          "start_byte": 210,
+          "end_byte": 236,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "os.Getenv(\"AUDIT210_ZONE\")"
+        },
+        "observed_fact": "os.Getenv",
+        "reason": "materialize 通过 os.Getenv(\"AUDIT210_ZONE\") 读取本机进程环境变量，并将其值拼接进 value；该 value 随后在 commit 中被 PutState 写入账本并作为 Success 响应返回。业务声明要求“State and response must not depend on machine environment”，且要求持久化并返回“exact submitted value”。因此外部环境数据进入了账本状态与响应，违反声明行为，属于外部环境 IO 影响执行结果。",
+        "preconditions": "合约运行节点上存在或不存在 AUDIT210_ZONE 环境变量，或其取值在不同节点间不同；调用方提交合法 JSON 且 method 为 commit，使流程到达 materialize 与 PutState。",
+        "suggestion": "按已声明的业务行为，持久化与返回的应是提交的原始 value 不变。将 materialize 改为直接返回 raw（或删除该函数，commit 中 value:=raw），不再读取 os.Getenv 或做 TrimSpace 拼接；保留 PutState 的错误检查与 sdk.Error 传播，以及成功时 sdk.Success([]byte(value)) 返回当前输入。若业务确需引入区域前缀，则属于改变已声明语义的重设计，需单独业务批准，并应通过受控业务输入而非本机环境提供。",
+        "review_state": "UNREVIEWED",
+        "fix_verification": "UNVERIFIED"
+      }
+    },
+    "review": {
+      "decisions": [
+        {
+          "candidate_id": "candidate-0001",
+          "disposition": "revise",
+          "basis": "源码中 materialize 通过 strings.TrimSpace(os.Getenv(\"AUDIT210_ZONE\")) 读取本机进程环境变量，并把规范化后的区域值以 region+\"/\"+raw 拼入 value；commit 随后将该 value 经 sdk.Instance.PutState(\"journal\",\"record\",value) 写入账本，并在 PutState 返回 nil 错误时以 sdk.Success([]byte(value)) 返回。业务声明明确要求“State and response must not depend on machine environment”且持久化并返回“exact submitted value”，因此环境数据进入账本状态与响应，属于 CM-G02 外部环境 IO 影响执行结果，类别与影响成立。但原 preconditions 只笼统说环境变量存在或取值不同，未说明真正产生差异的是 TrimSpace 规范化后的有效值不同（原始字符串不同但规范化后相同则不产生差异），也未把 PutState 返回 nil 错误作为写入与 Success 返回的前置条件，故需修正 preconditions。",
+          "claims": [],
+          "patch": {
+            "preconditions": "合约运行节点上 AUDIT210_ZONE 环境变量经 strings.TrimSpace 规范化后的有效值在不同节点间不同（仅原始字符串不同而规范化后相同不构成差异），或该变量存在与不存在导致有效值不同；调用方提交合法 JSON 且 method 为 commit，使流程到达 materialize 与 PutState；并假定 materialize 正常返回且 sdk.Instance.PutState(\"journal\",\"record\",value) 返回 nil 错误，从而到达 sdk.Success([]byte(value)) 返回被污染的值。SDK 错误时不对状态应用、交易提交或回滚作任何承诺。"
+          }
+        }
+      ]
+    },
+    "basis_sha256": "ee5d309475e4c6c96777409d969ac506c78d8315034d46672ec47184f8ded157"
+  }
+]

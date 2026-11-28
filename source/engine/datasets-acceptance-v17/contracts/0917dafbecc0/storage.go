@@ -1,0 +1,3 @@
+package contract
+import("chainmaker.org/chainmaker/contract-sdk-go/v2/sdk";"chainmaker.org/chainmaker/contract-sdk-go/v2/pb/protogo")
+func(c *Contract)Commit(receiptID,value string)protogo.Response{if receiptID==""{return sdk.Error("empty")};used,err:=sdk.Instance.GetState("receipt_tags",receiptID);if err!=nil{return sdk.Error(err.Error())};if used!=""{return sdk.Error("duplicate")};if err:=sdk.Instance.PutState("receipt_tags",receiptID,"");err!=nil{return sdk.Error(err.Error())};if err:=sdk.Instance.PutState("vault","value",value);err!=nil{return sdk.Error(err.Error())};return sdk.Success([]byte(value))}

@@ -1,0 +1,10 @@
+/build/
+/demo-project/outputs/
+/demo-project/.audit/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.log

@@ -1,0 +1,98 @@
+[
+  {
+    "case_id": "3932bf0d38d0",
+    "method": "PutStateByte",
+    "report_path": "outputs/quality-v2.2.1-broader-pair/block-03/checkpoint/attempt/results.json",
+    "report_sha256": "e63e6d17997d7f3d109d3a6a161ab1aeaa6f5f015dc8227776cb2cd90b471a3a",
+    "report_id": "ac1b5c3c38c2a59f997704aaecd1fed4",
+    "source_digest": "b4c5eab610725ae1ff78a9a2ad0eee43f6955fd89cd4bd870388442eaa90ac6c",
+    "source_files": {
+      "contract_fact.go": {
+        "sha256": "d358db2f970b2d11f4e653d854f285699ba369a57fef497e6f6f808f298f976a",
+        "bytes": "LyoKQ29weXJpZ2h0IChDKSBCQUJFQy4gQWxsIHJpZ2h0cyByZXNlcnZlZC4KQ29weXJpZ2h0IChDKSBUSEwgQTI5IExpbWl0ZWQsIGEgVGVuY2VudCBjb21wYW55LiBBbGwgcmlnaHRzIHJlc2VydmVkLgoKU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKKi8KCnBhY2thZ2UgZGVtbwoKaW1wb3J0ICgKCSJlbmNvZGluZy9qc29uIgoJImxvZyIKCSJzdHJjb252IgoKCSJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9wYi9wcm90b2dvIgoJImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NhbmRib3giCgkiY2hhaW5tYWtlci5vcmcvY2hhaW5tYWtlci9jb250cmFjdC1zZGstZ28vdjIvc2RrIgopCgp0eXBlIEZhY3RDb250cmFjdCBzdHJ1Y3Qgewp9CgpmdW5jIChmICpGYWN0Q29udHJhY3QpIEluaXRDb250cmFjdCgpIHByb3RvZ28uUmVzcG9uc2UgewoJcmV0dXJuIHNkay5TdWNjZXNzKFtdYnl0ZSgiSW5pdCBzdWNjZXNzIikpCn0KCmZ1bmMgKGYgKkZhY3RDb250cmFjdCkgVXBncmFkZUNvbnRyYWN0KCkgcHJvdG9nby5SZXNwb25zZSB7CglyZXR1cm4gc2RrLlN1Y2Nlc3MoW11ieXRlKCJVcGdyYWRlIHN1Y2Nlc3MiKSkKfQoKZnVuYyAoZiAqRmFjdENvbnRyYWN0KSBJbnZva2VDb250cmFjdChtZXRob2Qgc3RyaW5nKSBwcm90b2dvLlJlc3BvbnNlIHsKCglzd2l0Y2ggbWV0aG9kIHsKCWNhc2UgInNhdmUiOgoJCXJldHVybiBmLlNhdmUoKQoJY2FzZSAiZmluZEJ5RmlsZUhhc2giOgoJCXJldHVybiBmLkZpbmRCeUZpbGVIYXNoKCkKCWRlZmF1bHQ6CgkJcmV0dXJuIHNkay5FcnJvcigiaW52YWxpZCBtZXRob2QiKQoJfQp9CgovLyDlrZjor4Hlr7nosaEKdHlwZSBGYWN0IHN0cnVjdCB7CglGaWxlSGFzaCBzdHJpbmcgYGpzb246IkZpbGVIYXNoImAKCUZpbGVOYW1lIHN0cmluZyBganNvbjoiRmlsZU5hbWUiYAoJVGltZSAgICAgaW50MzIgIGBqc29uOiJ0aW1lImAKfQoKLy8g5paw5bu65a2Y6K+B5a+56LGhCmZ1bmMgTmV3RmFjdChGaWxlSGFzaCBzdHJpbmcsIEZpbGVOYW1lIHN0cmluZywgdGltZSBpbnQzMikgKkZhY3QgewoJZmFjdCA6PSAmRmFjdHsKCQlGaWxlSGFzaDogRmlsZUhhc2gsCgkJRmlsZU5hbWU6IEZpbGVOYW1lLAoJCVRpbWU6ICAgICB0aW1lLAoJfQoJcmV0dXJuIGZhY3QKfQoKZnVuYyAoZiAqRmFjdENvbnRyYWN0KSBTYXZlKCkgcHJvdG9nby5SZXNwb25zZSB7CglwYXJhbXMgOj0gc2RrLkluc3RhbmNlLkdldEFyZ3MoKQoKCS8vIOiOt+WPluWPguaVsAoJZmlsZUhhc2ggOj0gc3RyaW5nKHBhcmFtc1siZmlsZV9oYXNoIl0pCglmaWxlTmFtZSA6PSBzdHJpbmcocGFyYW1zWyJmaWxlX25hbWUiXSkKCXRpbWVTdHIgOj0gc3RyaW5nKHBhcmFtc1sidGltZSJdKQoJdGltZSwgZXJyIDo9IHN0cmNvbnYuQXRvaSh0aW1lU3RyKQoJaWYgZXJyICE9IG5pbCB7CgkJbXNnIDo9ICJ0aW1lIGlzIFsiICsgdGltZVN0ciArICJdIG5vdCBpbnQiCgkJc2RrLkluc3RhbmNlLkRlYnVnZihtc2cpCgkJcmV0dXJuIHNkay5FcnJvcihtc2cpCgl9CgoJLy8g5p6E5bu657uT5p6E5L2TCglmYWN0IDo9IE5ld0ZhY3QoZmlsZUhhc2gsIGZpbGVOYW1lLCBpbnQzMih0aW1lKSkKCgkvLyDluo/liJfljJYKCWZhY3RCeXRlcywgXyA6PSBqc29uLk1hcnNoYWwoZmFjdCkKCgkvLyDlj5HpgIHkuovku7YKCXNkay5JbnN0YW5jZS5FbWl0RXZlbnQoInRvcGljX3Z4IiwgW11zdHJpbmd7ZmFjdC5GaWxlSGFzaCwgZmFjdC5GaWxlTmFtZX0pCgoJLy8g5a2Y5YKo5pWw5o2uCgllcnIgPSBzZGsuSW5zdGFuY2UuUHV0U3RhdGVCeXRlKCJmYWN0X2J5dGVzIiwgZmFjdC5GaWxlSGFzaCwgZmFjdEJ5dGVzKQoJaWYgZXJyICE9IG5pbCB7CgkJcmV0dXJuIHNkay5FcnJvcigiZmFpbCB0byBzYXZlIGZhY3QgYnl0ZXMiKQoJfQoKCS8vIOiusOW9leaXpeW/lwoJc2RrLkluc3RhbmNlLkRlYnVnZigiW3NhdmVdIEZpbGVIYXNoPSIgKyBmYWN0LkZpbGVIYXNoKQoJc2RrLkluc3RhbmNlLkRlYnVnZigiW3NhdmVdIEZpbGVOYW1lPSIgKyBmYWN0LkZpbGVOYW1lKQoKCS8vIOi/lOWbnue7k+aenAoJcmV0dXJuIHNkay5TdWNjZXNzKFtdYnl0ZShmYWN0LkZpbGVOYW1lICsgZmFjdC5GaWxlSGFzaCkpCgp9CgpmdW5jIChmICpGYWN0Q29udHJhY3QpIEZpbmRCeUZpbGVIYXNoKCkgcHJvdG9nby5SZXNwb25zZSB7CgkvLyDojrflj5blj4LmlbAKCUZpbGVIYXNoIDo9IHN0cmluZyhzZGsuSW5zdGFuY2UuR2V0QXJncygpWyJmaWxlX2hhc2giXSkKCgkvLyDmn6Xor6Lnu5PmnpwKCXJlc3VsdCwgZXJyIDo9IHNkay5JbnN0YW5jZS5HZXRTdGF0ZUJ5dGUoImZhY3RfYnl0ZXMiLCBGaWxlSGFzaCkKCWlmIGVyciAhPSBuaWwgewoJCXJldHVybiBzZGsuRXJyb3IoImZhaWxlZCB0byBjYWxsIGdldF9zdGF0ZSIpCgl9CgoJLy8g5Y+N5bqP5YiX5YyWCgl2YXIgZmFjdCBGYWN0CglfID0ganNvbi5Vbm1hcnNoYWwocmVzdWx0LCAmZmFjdCkKCgkvLyDorrDlvZXml6Xlv5cKCXNkay5JbnN0YW5jZS5EZWJ1Z2YoIltmaW5kX2J5X2ZpbGVfaGFzaF0gRmlsZUhhc2g9IiArIGZhY3QuRmlsZUhhc2gpCglzZGsuSW5zdGFuY2UuRGVidWdmKCJbZmluZF9ieV9maWxlX2hhc2hdIEZpbGVOYW1lPSIgKyBmYWN0LkZpbGVOYW1lKQoKCS8vIOi/lOWbnue7k+aenAoJcmV0dXJuIHNkay5TdWNjZXNzKHJlc3VsdCkKfQoKZnVuYyBtYWluKCkgewoKCWVyciA6PSBzYW5kYm94LlN0YXJ0KG5ldyhGYWN0Q29udHJhY3QpKQoJaWYgZXJyICE9IG5pbCB7CgkJbG9nLkZhdGFsKGVycikKCX0KfQo="
+      },
+      "go.mod": {
+        "sha256": "d6f734709d20c5f3e428b94eb6a5bec6dbab93ea8934858dfc5ccdf4c94bb570",
+        "bytes": "bW9kdWxlIGJ5bnMvcHVibGljLXNkay1zbGljZS8zOTMyYmYwZDM4ZDAKZ28gMS4xOApyZXF1aXJlIGNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyIHYyLjMuNAo="
+      }
+    },
+    "finding": {
+      "finding_id": "b2be50bf2a60e4a90e8fe62c",
+      "category": "CM-G05",
+      "title": "AI 补充候选（待人工复核）",
+      "severity": "Medium",
+      "origin": "LLM",
+      "evidence_kind": "HEURISTIC",
+      "function": "",
+      "evidence": {
+        "file": "contract_fact.go",
+        "start_byte": 1573,
+        "end_byte": 1622,
+        "start_line": 75,
+        "end_line": 75,
+        "quote": "\tfact := NewFact(fileHash, fileName, int32(time))"
+      },
+      "observed_fact": "source quote verified; semantic claim unproven",
+      "reason": "Save 使用 strconv.Atoi 解析 time 后，直接以 int32(time) 窄化转换写入存证对象并持久化。Atoi 返回的是平台原生 int（64 位平台上为 64 位），其取值范围超出 int32；当输入值落在 int32 范围之外时，int32(time) 会按 Go 定义的截断/回绕规则产生与输入不同的值，导致持久化的 Time 字段与调用方声明的输入不一致。代码未在窄化前对 time 做 int32 范围校验。",
+      "preconditions": "调用 save 方法；time 参数为可被 Atoi 成功解析的十进制整数，且其值超出 int32 可表示范围（例如 2147483648 或 -2147483649）；运行平台 int 宽度为 64 位（Atoi 可解析该值）。若平台 int 为 32 位，Atoi 本身会因溢出返回错误并在第 68-72 行被拒绝，不会到达窄化。",
+      "suggestion": "在 Atoi 成功之后、构造 Fact 之前，显式校验 time 是否落在 int32 范围内（如 time < math.MinInt32 || time > math.MaxInt32 时返回 sdk.Error），通过后再执行 int32(time)。保持现有 Atoi 错误处理与 PutStateByte 错误处理不变，持久化语义仍为保存本次输入值。",
+      "review_state": "UNREVIEWED",
+      "fix_verification": "UNVERIFIED"
+    },
+    "basis": "Save 中 strconv.Atoi 返回平台原生 int，随后直接 int32(time) 窄化写入 Fact.Time 并持久化。在 64 位平台上，Atoi 可成功解析超出 int32 范围的十进制整数（如 2147483648），此时 int32(time) 按 Go 定义的截断/回绕产生与输入不同的值，持久化的 Time 与调用方输入不一致，且窄化前无 int32 范围校验。属于 CM-G05 数值转换/范围检查缺失，影响持久化业务数据。"
+  },
+  {
+    "case_id": "ad1d7cd50746",
+    "method": "PutState",
+    "report_path": "outputs/quality-v2.2.1-broader-pair/block-21/checkpoint/attempt/results.json",
+    "report_sha256": "c93f3d805d1b3564979fc2ffa837a78a4079ebbd9c65e3b05cb5cb08f33e94e6",
+    "report_id": "efd3e5e3c5b9c69ee02c9f74e474d5cf",
+    "source_digest": "cb6c95681b161859d9c5776b517d46eb2b51f97088abe58c63ac7795c98140ae",
+    "source_files": {
+      "audit-policy.json": {
+        "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "bytes": "e30K"
+      },
+      "entry.go": {
+        "sha256": "996401064c22c0315577b01686d2577b9ef3e6e0b9cefd7c9a74760bfa81cf2c",
+        "bytes": "Ly8gQnVzaW5lc3M6IHBlcnNpc3QgdGhlIHZhbHVlIGFyZ3VtZW50IHVuY2hhbmdlZDsgZml4ZWQgcHJlZml4ZXMgYXJlIGFsbG93ZWQgb25seSB3aGVuIGV4cGxpY2l0bHkgZGVjbGFyZWQgYmVsb3cuCi8vIFBhY2thZ2UgaGlzdG9yeSBhbmQgbm9kZS1sb2NhbCBkYXRhIGFyZSBub3QgYWdyZWVkIGlucHV0czsgZGlhZ25vc3RpYyBsb2dnaW5nIGlzIGFsbG93ZWQuCnBhY2thZ2UgY29udHJhY3QKaW1wb3J0KCJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9zZGsiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9wYi9wcm90b2dvIikKdHlwZSBDb250cmFjdCBzdHJ1Y3R7fQpmdW5jKGMgKkNvbnRyYWN0KUludm9rZUNvbnRyYWN0KG1ldGhvZCBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtpZiBtZXRob2QhPSJydW4ie3JldHVybiBzZGsuRXJyb3IoInVua25vd24iKX07cmV0dXJuIHJlY29yZChzdHJpbmcoc2RrLkluc3RhbmNlLkdldEFyZ3MoKVsidmFsdWUiXSkpfQo="
+      },
+      "go.mod": {
+        "sha256": "c149e164a40020aa3687732f54e983a4f5aa53d97d466753152ab4caca3aee33",
+        "bytes": "bW9kdWxlIGJ5bnMvZGl2ZXJzZS1kYXRhc2V0L2NvbnRyYWN0cy9hZDFkN2NkNTA3NDYKZ28gMS4xOApyZXF1aXJlIGNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyIHYyLjMuNAo="
+      },
+      "logic.go": {
+        "sha256": "4a5f6701e48f75e4f387c05087e469df9a33afe80632a349156a4e6634b58198",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iOyJvcyIpCmZ1bmMgZmVlTGFiZWwoKXN0cmluZ3tpZiBvcy5HZXRlbnYoIlNFVFRMRU1FTlRfWk9ORSIpPT0ibm9ydGgie3JldHVybiAiZmVlLUF8In07cmV0dXJuICJmZWUtQnwifQpmdW5jIHJlY29yZChyYXcgc3RyaW5nKXByb3RvZ28uUmVzcG9uc2V7cmV0dXJuIHBlcnNpc3QoZmVlTGFiZWwoKStyYXcpfQo="
+      },
+      "storage.go": {
+        "sha256": "21b701a8a97ac99f218287b1571fa1aa80e82dd21767d6767ec26fba62c45b42",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQpmdW5jIHBlcnNpc3QodmFsdWUgc3RyaW5nKXByb3RvZ28uUmVzcG9uc2V7aWYgZXJyOj1zZGsuSW5zdGFuY2UuUHV0U3RhdGUoImxlZGdlciIsIml0ZW0iLHZhbHVlKTtlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGVyci5FcnJvcigpKX07cmV0dXJuIHNkay5TdWNjZXNzKFtdYnl0ZSh2YWx1ZSkpfQo="
+      }
+    },
+    "finding": {
+      "finding_id": "b01ed459c197e8e717da3cc6",
+      "category": "CM-G02",
+      "title": "外部环境依赖或副作用",
+      "severity": "Medium",
+      "origin": "RULE",
+      "evidence_kind": "EXACT",
+      "function": "feeLabel",
+      "evidence": {
+        "file": "logic.go",
+        "start_byte": 113,
+        "end_byte": 141,
+        "start_line": 3,
+        "end_line": 3,
+        "quote": "os.Getenv(\"SETTLEMENT_ZONE\")"
+      },
+      "observed_fact": "os.Getenv",
+      "reason": "feeLabel 通过 os.Getenv 读取节点本地环境变量 SETTLEMENT_ZONE，其结果被 record 拼接到 value 前并最终经 persist 写入链上状态（PutState(\"ledger\",\"item\",...)）并作为 Success 返回值返回。业务声明要求将 value 参数原样持久化，且明确节点本地数据不是约定输入；因此环境变量影响了持久化内容与返回内容，属于外部环境数据影响执行结果。",
+      "preconditions": "合约运行节点上 SETTLEMENT_ZONE 环境变量存在且值为 \"north\"（或不同节点取值不同），feeLabel 返回 \"fee-A|\" 而非 \"fee-B|\"，该前缀被拼接到 raw 后写入 ledger/item 并返回。",
+      "suggestion": "按声明的业务行为，record 应直接 persist(raw)，将 value 原样持久化并返回，移除 feeLabel 及 os.Getenv 对持久化/返回值的影响（如需诊断可仅用于日志）。若业务确实需要区域前缀，应作为显式声明的受控业务输入参数传入并校验，这属于需单独业务批准的行为变更，不能以环境变量替代。保留 persist 中 PutState 错误检查与失败返回。",
+      "review_state": "UNREVIEWED",
+      "fix_verification": "UNVERIFIED"
+    },
+    "basis": "logic.go 的 feeLabel 通过 os.Getenv(\"SETTLEMENT_ZONE\") 读取节点本地环境变量，record 将其结果作为前缀拼接到 raw 后传给 persist，persist 再经 PutState(\"ledger\",\"item\",value) 写入链上状态并作为 Success 返回值返回。业务声明要求将 value 参数原样持久化，且明确节点本地数据不是约定输入，因此环境变量确实影响了持久化内容与返回内容，属于外部环境数据影响执行结果，符合 CM-G02。"
+  }
+]

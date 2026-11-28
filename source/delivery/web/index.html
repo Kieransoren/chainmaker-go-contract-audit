@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>北鸢南笙 · 合约审计工作台</title>
+<style nonce="{{.Token}}">
+:root{font-family:system-ui,"Microsoft YaHei",sans-serif;color:#183035;background:#f2f5f3;font-size:15px}*{box-sizing:border-box}body{margin:0}header{background:#143f3a;color:white;padding:26px max(24px,calc((100vw - 1220px)/2));border-bottom:4px solid #a9c99c}header small{color:#b7d6cd;letter-spacing:3px}h1{font-size:26px;font-weight:600;margin:10px 0}header p{color:#d2e3dd;font-size:14px}main{max-width:1268px;padding:28px 24px;margin:auto}.ribbon{background:#fff5df;border:1px solid #e6ce98;color:#71501a;padding:12px 16px;border-radius:8px;line-height:1.7;margin-bottom:22px}.grid{display:grid;grid-template-columns:330px 1fr;gap:22px}.grid>*{min-width:0}input,select,textarea{min-width:0}main{overflow-wrap:anywhere}.card{background:#fff;border:1px solid #dbe5df;border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 3px 12px #123b2c05}h2{font-size:18px;margin:0 0 18px}h3{font-size:16px;margin:5px 0 12px}label{display:block;font-size:13px;color:#47635c;margin:14px 0 6px}input,select,textarea{font:inherit;width:100%;border:1px solid #bacdc3;border-radius:6px;padding:10px;background:#fff}textarea{font-family:monospace;font-size:13px;line-height:1.6;min-height:170px;resize:vertical}button{background:#1a6253;color:white;border:0;border-radius:6px;padding:10px 16px;cursor:pointer;font:inherit}button:hover{background:#124839}button.secondary{background:#eaf1ec;color:#245849}button:disabled{opacity:.45;cursor:wait}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.muted{font-size:13px;color:#637b73;line-height:1.7}.badge{display:inline-block;padding:4px 8px;border-radius:5px;background:#e6eee8;font-size:12px}.warn{background:#fff0cc;color:#805515}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}.stat{background:#f3f7f4;border-radius:7px;padding:14px}.stat strong{font-size:22px;display:block}.stat span{font-size:12px;color:#637b73}.finding{padding:18px 0;border-top:1px solid #e0e8e2}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6f3;padding:14px;border-radius:7px;font-size:13px;line-height:1.7}code{font-family:ui-monospace,monospace;word-break:break-all;font-size:12px}.history button{display:block;width:100%;text-align:left;margin:8px 0;font-size:12px}.empty{padding:60px 20px;text-align:center;color:#71857d}#status{white-space:pre-wrap;padding-top:14px;line-height:1.7;font-size:13px}details{margin:12px 0}summary{cursor:pointer;color:#365f51}#verifyout{font-size:13px;color:#3b6256}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.danger{color:#a34a30}@media(max-width:850px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}main{padding:18px 14px}}
+#refresh{width:auto;flex-shrink:0;margin:0}.history h2{white-space:nowrap}
+#history{max-height:360px;overflow-y:auto;padding-right:4px}
+.stat{min-width:0}.stat strong{overflow-wrap:anywhere}
+#fileverifysummary{display:grid;grid-template-columns:minmax(7em,max-content) 1fr;gap:6px 16px;margin:0 0 16px}#fileverifysummary:empty{display:none}#fileverifysummary dd{margin:0;font-weight:600}
+#fileverifydetails{margin-bottom:12px}#savedverifydetails{margin-top:12px}
+</style></head><body>
+<header><small>BYNS / CHAINMAKER GO · {{.RuntimeVariant}}</small><h1>合约审计工作台</h1><p>源码证据 · 风险预警 · 报告完整性核验</p></header>
+<main><div class="ribbon">{{if .DeepSeekEnabled}}<b>规则 + AI 审计开发版</b>　DeepSeek 官方 API 已配置；选择该项后发送本次源码并计费。{{if .LocalEnabled}} 本地模型 {{.LocalModel}} 也可选。{{end}}{{else}}{{if .LocalEnabled}}<b>本地 AI 开发版</b>　模型 {{.LocalModel}} 在本机运行。{{else}}<b>离线开发版</b>　当前 AI 为 mock 或关闭。{{end}}{{end}} 一次提交自动完成源码扫描、AI 完整分析、证据校验和候选复核；未决项在报告中保留。{{if .ChainEnabled}}真实链存证：{{.ChainContract}}。{{else}}存证为本地模拟，真实链未配置。{{end}}</div>
+<div class="ribbon" role="status">{{.ReadinessNotice}}</div>
+<div class="grid"><aside><section class="card"><h2>新建审计</h2><form id="scanform"><label for="project">项目名称</label><input id="project" value="BYNS 合约示例" required maxlength="128"><label for="version">业务版本</label><input id="version" value="v1" maxlength="64"><label for="files">选择 Go 源码（可多选）</label><input id="files" type="file" multiple accept=".go,.json,.mod,.sum,.work"><label for="scandir">或选择合约目录</label><input id="scandir" type="file" webkitdirectory><p class="muted">最多 {{.MaxFiles}} 个 Go 文件、{{.MaxGoLines}} 行。源码、go.mod、go.work 和策略合计限 {{.MaxSourceKiB}} KiB，go.sum 另计 {{.MaxChecksumKiB}} KiB。</p><label for="source">或粘贴 main.go</label><textarea id="source" spellcheck="false">package main
+
+import "time"
+
+func example() int64 {
+    return time.Now().Unix()
+}</textarea><label for="ai">分析方式</label><select id="ai"><option value="mock">离线流程演示（mock，非真实 AI）</option><option value="off">仅静态规则</option></select><label for="parent">修复前报告 ID（选填）</label><input id="parent" placeholder="关联上一源码版本"><details><summary>中断恢复（选填）</summary><label for="recoverymode">运行方式</label><select id="recoverymode"><option value="off">不保存恢复记录</option><option value="create">建立恢复记录</option><option value="resume">继续已有记录</option></select><label for="checkpointid">恢复编号</label><input id="checkpointid" maxlength="32" placeholder="新建时留空可自动生成"><p class="muted">继续时需提供相同源码、策略和分析配置。结果不明的请求会停止，需先核对；不会自动重发。</p></details><div class="actions"><button id="scanbtn" type="submit">开始扫描</button></div></form><div id="status" role="status" aria-live="polite"></div></section><section class="card history"><div class="row"><h2>审计历史</h2><button id="refresh" class="secondary">刷新</button></div><div id="history" class="muted">尚无报告</div></section></aside>
+<article><section class="card"><div class="row"><h2>审计报告</h2><span class="badge">候选风险需人工复核</span></div><div id="report"><div class="empty">导入源码并扫描，或从左侧选择历史报告。<br><br>每份报告绑定源码快照和规则版本。</div></div></section><section class="card"><h2>报告完整性核验</h2><p class="muted">先为报告存证，再选择对应账本核验原始 JSON 或改动副本。字节相同只说明文件完整性。</p><label for="verifybackend">核验账本</label><select id="verifybackend">{{if .ChainEnabled}}<option value="chainmaker-sdk">真实长安链</option>{{end}}<option value="mock">本地模拟账本</option></select><label for="verifyfile">选择 report.json</label><input id="verifyfile" type="file" accept=".json"><div class="actions"><label for="verifysource">可选：用于重算的源码目录</label><input type="file" id="verifysource" webkitdirectory multiple><label><input type="checkbox" id="verifyrules" style="width:auto"> 核对当前程序的规则与引擎（旧版本可能不匹配）</label><button id="verifybtn" class="secondary">核验所选文件</button></div><p id="fileverifystatus" role="status" aria-live="polite">等待核验所选文件</p>
+<dl id="fileverifysummary"></dl>
+<details id="fileverifydetails" hidden><summary>查看原始核验结果</summary><pre id="fileverifyout"></pre></details>
+<details id="savedverifydetails"><summary>查看历史报告的存证与核验结果</summary><pre id="verifyout">尚未操作历史报告</pre></details></section>
+<section class="card" id="disclosure-panel"><h2>披露时间线</h2>{{if .DisclosureEnabled}}
+{{if .DemoDisclosureID}}<p class="muted">离线演示使用合成报告与模拟交易记录。</p>{{end}}
+<form id="disclosure-form"><label for="disclosure-id">披露编号</label><input id="disclosure-id" value="{{.DemoDisclosureID}}" required minlength="64" maxlength="64" pattern="[a-f0-9]{64}" spellcheck="false"><div class="actions"><button type="submit" class="secondary">查询时间线</button></div></form>
+<p id="disclosure-status" role="status" aria-live="polite">等待查询。</p><div id="disclosure-timeline"></div>
+{{else}}<p class="muted">披露账本尚未配置。</p>{{end}}</section></article></div></main>
+<script nonce="{{.Token}}">
+'use strict';
+const token='{{.Token}}';let current=null;let showGeneration238=0;const $=id=>document.getElementById(id);
+function renderRecoveryNotice(box,report){
+ let recovery=report.quality?.recovery;
+ let mismatch=(report.diagnostics||[]).some(d=>d.stage==='workflow'&&d.code==='WORKFLOW_INTERRUPTED'&&String(d.message||'').includes('RECOVERY_BINDING_MISMATCH'));
+ let message='';
+ if(mismatch)message='恢复已停止：源码、策略或分析配置与原记录不一致。请使用原输入继续，或用新编号重新审计。当前报告为未完成结果。';
+ else if(recovery?.unresolved_effects>0)message='恢复已停止：有历史请求的结果或用量尚未确认。请先核对原请求，不要直接重复发送；本次新增请求为零也不代表历史费用已确定。';
+ else if(recovery?.blocked)message='恢复已停止：记录暂时无法安全复用。请查看诊断并核对原记录；当前结果仍需复核。';
+ if(message){let notice=add(box,'div',message,'ribbon');notice.setAttribute('role','alert')}
+}
+function displayTime(value){let d=new Date(value);return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d).replaceAll('/','-')+' 北京时间'}
+{{if .LocalEnabled}}const localOption=document.createElement('option');localOption.value='local';localOption.textContent='本地 AI 辅助审计';$('ai').prepend(localOption);$('ai').value='off';{{end}}
+{{if .DeepSeekEnabled}}const deepseekOption=document.createElement('option');deepseekOption.value='deepseek';deepseekOption.textContent='AI 辅助完整审计 · DeepSeek 官方 API（按量计费）';$('ai').prepend(deepseekOption);$('ai').value='deepseek';let cloudNote=node('p','选择 DeepSeek 将向官方服务发送本次源码和策略，按 token 计费；AI 建议仍需复核。','muted');$('ai').after(cloudNote);{{end}}
+async function api(path,method='GET',data){let r=await fetch(path,{method,headers:{'X-Audit-Token':token,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});let b=await r.json();if(!r.ok)throw new Error(b.error||'请求失败');return b}
+function node(tag,text,cls){let n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
+function add(parent,tag,text,cls){let n=node(tag,text,cls);parent.append(n);return n}
+function button(parent,text,action){let b=add(parent,'button',text,'secondary');b.type='button';b.onclick=()=>action().catch(e=>$('status').textContent=e.message);return b;}
+function historyLabel(r,shortId){let revision=Number.isSafeInteger(r.report_revision)&&r.report_revision>0?'修订 '+r.report_revision:'修订号未记录';return r.project_name+' / '+r.business_version+' · '+revision+' · ID '+shortId+' · '+r.findings.length+' 项候选 · '+displayTime(r.generated_at)}
+async function history(){let reports=await api('/api/reports');$('history').replaceChildren();if(!reports.length){$('history').textContent='尚无报告';return}let prefixes=new Map();for(let r of reports){let prefix=r.report_id.slice(0,8);prefixes.set(prefix,(prefixes.get(prefix)||0)+1)}for(let r of reports){let prefix=r.report_id.slice(0,8),shortId=prefixes.get(prefix)>1?r.report_id:prefix,b=button($('history'),historyLabel(r,shortId),()=>show(r.report_id));b.dataset.reportId=r.report_id;b.title='完整报告 ID：'+r.report_id}}
+function renderReplayOrigin238(parent,r,c,views){if(!c.requirement_origin237)return;let bound=views.report_id===r.report_id&&views.source_digest===r.source_digest;let v=bound&&(views.origins||[]).find(x=>x.check_id===c.check_id);let d=add(parent,'details');d.className='origin238';d.dataset.checkId=c.check_id;d.open=true;add(d,'summary','策略与源码来源');if(!v){add(d,'p',views.error||'来源记录无法绑定当前报告，不能作为当前依据。','danger');return}add(d,'p',v.summary,'muted');if(v.status!=='BOUND_METADATA_REVIEW_REQUIRED')return;add(d,'p',v.comment_summary,'muted');add(d,'p',v.limits,'muted');let e=add(d,'details');add(e,'summary','查看配置与源码注释原文');for(let item of v.evidence||[]){add(e,'p',item.label,'muted');add(e,'pre',item.text)}}
+function renderSDKBindings(parent,r,c,views){let d=add(parent,'details');d.open=true;d.className='sdk-bindings';d.dataset.checkId=c.check_id;add(d,'summary','跨函数状态调用与错误传播');let bound=views.report_id===r.report_id&&views.source_digest===r.source_digest,v=bound&&(views.bindings||[]).find(x=>x.check_id===c.check_id);if(!v||v.status!=='SOURCE_RECHECKED_REVIEW_REQUIRED'||!v.proof){add(d,'p','源码绑定未通过重新核对，不能将这份调用记录作为当前依据。','danger');return}let p=v.proof;add(d,'p','已与保存的源码重新核对调用、参数和错误传播；解释与建议仍待复核，未执行合约、补丁或真实链操作。','muted');add(d,'p','入口方法：'+p.method+'；声明标识：请求参数 '+p.identifier_input_key+'；标记读取键：'+p.marker_read_input_key+'；标记写入键：'+p.marker_write_input_key);add(d,'p',p.empty_identifier_guard?'输入边界：源码在状态读取前拒绝空标识；保留原有空业务值接受。':'输入边界：此受支持路径允许空标识与空业务值；修复不得凭空增加限制。','muted');if(p.empty_identifier_guard){let g=add(d,'details');add(g,'summary','查看原有输入守卫');add(g,'pre',p.empty_identifier_guard.quote)}let value=a=>a.kind==='literal'?'固定值 '+JSON.stringify(a.value):'请求参数 '+a.value;for(let [i,op]of(p.nested_sdk_operations||[]).entries()){let block=add(d,'div',undefined,'sdk-operation');block.dataset.errorFlow=op.sdk_error_flow;let names=['读取防重放标记','写入业务数据','写入防重放标记'];add(block,'h4',(i+1)+'. '+(names[i]||op.sdk_method));add(block,'p',op.sdk_method+'('+op.resolved_arguments.map(value).join(', ')+')');add(block,'p',op.sdk_error_flow==='DISCARDED_THEN_NIL'?'写入错误在 '+op.discard_function+' 中被丢弃；外层检查只能收到 nil。':'SDK 错误逐层返回，并由外层检查。',op.sdk_error_flow==='DISCARDED_THEN_NIL'?'danger':'muted');let evidence=add(block,'details');add(evidence,'summary','查看调用链源码');for(let e of op.call_chain_evidence||[]){add(evidence,'p',e.file+':'+e.start_line+'–'+e.end_line,'muted');add(evidence,'pre',e.quote)}}add(d,'p','标记键一致不等于整体安全，也不能消除独立的写入错误风险。SDK 返回成功不等于真实链上提交。','badge warn')}
+function emptyModelChecks(c){return c==null||(Array.isArray(c)&&c.length===0)}
+function sameFindingEvidence(a,b){return a&&b&&['file','start_byte','end_byte','start_line','end_line','quote'].every(k=>a[k]===b[k])}
+function recordedClaimStatus(s,transfer){return !s||s==='NOT_APPLICABLE'||(transfer?s==='VERIFIED_CONDITIONAL_SOURCE_TRANSITION':['VERIFIED_WITHIN_SOURCE_SCOPE','VERIFIED_HOST_WITHDRAWAL_WITNESS'].includes(s))}
+function candidateProseReadable(c){let o=c?.original,d=c?.draft;return !!(c?.candidate_id&&o?.finding_id&&o.finding_id===d?.finding_id&&o.category&&o.category===d.category&&o.evidence?.file&&o.evidence?.quote&&sameFindingEvidence(o.evidence,d.evidence)&&recordedClaimStatus(c.claims_status,false)&&recordedClaimStatus(c.transfer_claims_status,true)&&['accept','revise','withdraw'].includes(c.disposition)&&emptyModelChecks(c.checks))}
+function candidateViewReadable(q,c,findings){let a=Array.isArray(q?.candidates)?q.candidates:[];return (!Array.isArray(findings)||findings.filter(f=>f.finding_id===c.original?.finding_id).length<=1)&&candidateProseReadable(c)&&a.filter(x=>x?.candidate_id===c.candidate_id).length===1&&a.filter(x=>[x?.original?.finding_id,x?.draft?.finding_id].includes(c.original.finding_id)).length===1}
+
+function checkProseReadable(family,c){let p=c?.model_proposal;if(!p||typeof p!=='object'||Array.isArray(p)||!c.check_id||p.check_id!==c.check_id)return false;let status=c.status,source=c.source_status,d=p.disposition;if(family==='business_checks'){if(status==='CANDIDATE_VIOLATION_REVIEW_REQUIRED'&&source==='DECLARED_GUARD_MISSING'&&d==='candidate_violation')return emptyModelChecks(c.checks)||(Array.isArray(c.checks)&&c.checks.every(x=>x==='NONEMPTY_MARKER_REQUIREMENT_NOT_ESTABLISHED_AT_PROTECTED_WRITE'));return status==='SOURCE_CONSISTENT_REVIEW_REQUIRED'&&source==='GUARD_AND_MARKER_PRESENT'&&d==='source_consistent'&&emptyModelChecks(c.checks)}if(!emptyModelChecks(c.checks))return false;if(family==='transfer_topic_checks')return status==='CONDITIONAL_EFFECT_REVIEW_REQUIRED'&&d==='conditional_effect';if(family==='source_return_checks')return (status==='SOURCE_RELATION_REVIEW_REQUIRED'&&source==='RETURN_MATCH_WITHIN_SCOPE'&&d==='source_consistent')||(status==='SOURCE_MISMATCH_REVIEW_REQUIRED'&&source==='RETURN_MISMATCH'&&d==='source_mismatch');return false}
+function diagnosticProse(parent,label,value){let d=add(parent,'details',undefined,'diagnostic-prose');d.dataset.proseStatus='QUARANTINED';add(d,'summary',label+' · 未通过门禁的模型原文（诊断历史）');add(d,'p','保留原文用于排查，不作为当前解释或修复建议。','danger');add(d,'pre',JSON.stringify(value,null,2));return d}
+function renderModelProposal(parent,c,family){if(!c?.model_proposal)return;if(!checkProseReadable(family,c)){add(parent,'p','模型文字已隔离；结果及源码证据仍按上方状态保留。','muted');diagnosticProse(parent,c.check_id||family,{status:c.status,checks:c.checks,model_proposal:c.model_proposal});return}add(parent,'p','模型文字按机器检查和上方内容复核记录展示；修复建议未执行验证。','badge warn');add(parent,'p',c.model_proposal.basis);let bound=family==='business_checks'&&c.host_replay_preconditions;if(bound){add(parent,'p','程序核对的成立前提：'+bound.rendered);let original=add(parent,'details');add(original,'summary','模型原前提（历史）');add(original,'p',c.model_proposal.preconditions)}else add(parent,'p','成立前提：'+c.model_proposal.preconditions);add(parent,'p','待复核建议：'+c.model_proposal.suggestion)}
+function findingProseReadable(r,f){let q=r.quality;if(q?.packages?.length){let scopes=q.packages.filter(p=>p.finding_ids.includes(f.finding_id));if(scopes.length!==1)return false;q=scopes[0].quality}let candidates=Array.isArray(q?.candidates)?q.candidates:[],linked=candidates.filter(c=>f.finding_id&&[c?.original?.finding_id,c?.draft?.finding_id].includes(f.finding_id));if(linked.length)return linked.length===1&&linked.every(c=>candidateViewReadable(q,c,r.findings)&&c.disposition!=='withdraw'&&c.original.category===f.category&&sameFindingEvidence(c.original.evidence,f.evidence));return ['RULE','POLICY_TOOL'].includes(f.origin)&&candidates.length===0}
+function renderContentReview(box,id,state,raw){
+ const names={NOT_REVIEWED:'尚未登记逐字段内容复核',LIMITED_ACCEPT:'已登记源码限定复核',REVISE:'内容需要修订',UNRESOLVED:'内容仍有未决项',NO_REVIEWABLE_CONTENT:'当前无可复核文字'};
+ let section=add(box,'section',undefined,'finding content-review');section.dataset.contentReviewStatus=state.status;
+ add(section,'h3','解释与建议的内容复核');add(section,'p',names[state.status]||state.status,state.status==='REVISE'||state.status==='UNRESOLVED'?'danger':'badge warn');
+ add(section,'p','复核结论绑定当前报告、源码和每段文字。机器检查与内容复核分别记录；不代表独立审计、风险确认或补丁验证。原报告存证不包含本地复核附件。','muted');
+ if(state.record)add(section,'p','记录作者：'+state.record.actor+' · '+displayTime(state.record.at),'muted');
+ if(state.status==='LIMITED_ACCEPT' && $('disclosure-form')){
+   const label=add(section,'label','问题证据摘要（SHA-256）');label.htmlFor='selected-finding-digest';
+   const finding=add(section,'input');finding.id='selected-finding-digest';finding.maxLength=64;
+   finding.spellcheck=false;finding.placeholder='填写登记时使用的 64 位十六进制摘要';
+   const output=add(section,'p','','muted');output.setAttribute('role','status');
+   button(section,'准备披露登记',async()=>{
+     output.textContent='';
+     const value=finding.value.trim();
+     if(!/^[a-f0-9]{64}$/.test(value)){output.textContent='请输入 64 位小写十六进制摘要。';return}
+     try{
+       const plan=await api('/api/reports/'+id+'/disclosure-plan','POST',{finding_digest:value});
+       $('disclosure-id').value=plan.disclosure_id;
+       output.textContent='披露编号已生成。未登记时，请用报告提交者账户签名提交下面的载荷。';
+       const existing=section.querySelector('pre');
+       const payload=existing||add(section,'pre','');
+       payload.textContent=JSON.stringify(plan.payload,null,2);
+     }catch(error){output.textContent='准备失败 · '+error.message}
+   });
+   button(section,'查看披露时间线',async()=>{
+     $('disclosure-panel').scrollIntoView();
+     $('disclosure-form').requestSubmit();
+   });
+ }
+ if(!state.fields.length){add(section,'p','无文字不等于合约安全，覆盖范围仍须核对。','muted');return}
+ let details=add(section,'details');add(details,'summary','逐项复核当前文字');
+ let scope=add(details,'textarea');scope.maxLength=500;scope.placeholder='本次复核的源码、业务依据和适用范围（500字以内）';scope.value='';scope.setAttribute('aria-label','本次内容复核依据');
+ let controls=[];
+ for(let f of state.fields){let item=add(details,'details');add(item,'summary',f.label);add(item,'pre',f.text);let select=add(item,'select');select.setAttribute('aria-label',f.label+' · 复核结论');for(let[value,label]of [['UNRESOLVED','尚未确认'],['SUPPORTED_WITH_LIMITS','源码限定接受'],['REVISE','需要修订']]){let option=add(select,'option',label);option.value=value}let notes=add(item,'textarea');notes.maxLength=500;notes.placeholder='说明依据、必要条件或需要修订之处（500字以内）';notes.setAttribute('aria-label',f.label+' · 复核依据');controls.push({field:f,select,notes})}
+ button(details,'保存本次复核',async()=>{if(!scope.value.trim()||controls.some(c=>!c.notes.value.trim()))throw new Error('请填写本次范围和每项文字的复核依据。');let q={version:'report-content-review/1.0',catalog_version:'current-report-text/1.0',report_id:id,report_sha256:state.report_sha256,source_digest:state.source_digest,base_review_id:state.record?.review_id||'',actor:'LOCAL_OPERATOR',notes:scope.value,fields:controls.map(c=>({path:c.field.path,text_sha256:c.field.text_sha256,decision:c.select.value,notes:c.notes.value}))};await api('/api/reports/'+id+'/content-review','POST',q);await show(id)});
+}
+async function show(id){$('verifyfile').value='';invalidateFileVerification('报告已切换，请重新选择待核验的文件。');$('verifyout').textContent='报告已切换，请重新操作。';$('savedverifydetails').open=false;let generation=++showGeneration238;let reading;
+try{reading=await api('/api/reports/'+id+'/reading-data')}catch(e){if(generation!==showGeneration238)return;current=null;$('report').replaceChildren();add($('report'),'p','报告阅读版无法通过绑定检查，当前文字不予展示。','danger');add($('report'),'p',e.message,'muted');return}
+if(generation!==showGeneration238)return;let loaded=reading.original_report;
+let originViews={report_id:loaded.report_id,source_digest:loaded.source_digest,origins:[]};if((loaded.quality?.business_checks||[]).some(c=>c.requirement_origin237)){try{originViews=await api('/api/reports/'+id+'/origins')}catch(e){originViews={error:'来源展示暂不可用；原报告仍需复核',origins:[]}}}let sdkViews={report_id:loaded.report_id,source_digest:loaded.source_digest,bindings:[]};if((loaded.quality?.business_checks||[]).some(c=>c.source_delegation_binding)){try{sdkViews=await api('/api/reports/'+id+'/sdk-bindings')}catch(e){sdkViews={bindings:[]}}}if(generation!==showGeneration238)return;current=loaded;let r=reading.report,box=$('report');box.replaceChildren();let stats=add(box,'div',undefined,'stats');for(let [v,label]of [[r.findings.length,'风险候选'],[r.alerts.length,'待复核预警'],[r.ai_status==='SKIPPED_NO_RULE_FINDINGS'?'无候选，未调用':r.ai_status==='OK'?'已响应，待复核':r.ai_status,'AI 状态']]){let s=add(stats,'div',undefined,'stat');add(s,'strong',String(v));add(s,'span',label)}add(box,'h3',r.project_name+' / '+r.business_version);renderRecoveryNotice(box,loaded);if(loaded.quality?.recovery){let cp=loaded.quality.recovery;add(box,'p','恢复编号：'+cp.checkpoint_id+'；本次复用历史响应 '+cp.replayed_calls+' 次。历史用量单独保留，未计入本次新增请求。','muted')}add(box,'p','分析：'+r.analysis_status+'；预警门禁：'+r.gate,'muted');let meta=add(box,'details');add(meta,'summary','源码、规则与版本');add(meta,'pre',JSON.stringify({runtime_variant:'{{.RuntimeVariant}}',report_id:r.report_id,delivery_build:r.delivery_build||"历史版本未记录",engine_version:r.engine_version,engine_source_digest:r.engine_source_digest,source_digest:r.source_digest,rule_digest:r.rule_digest,ruleset_version:r.ruleset_version,parent:r.parent_report_id,supersedes:r.supersedes_report_id},null,2));renderContentReview(box,id,reading.content_review,loaded);let actions=add(box,'div',undefined,'actions');button(actions,'下载 JSON',async()=>{let x=await fetch('/api/reports/'+id+'/download',{headers:{'X-Audit-Token':token}});let blob=await x.blob(),url=URL.createObjectURL(blob);let a=node('a');a.href=url;a.download=id+'.json';a.click();URL.revokeObjectURL(url)});button(actions,'查看 Markdown',async()=>{let x=await fetch('/api/reports/'+id+'/markdown',{headers:{'X-Audit-Token':token}});let text=await x.text();let d=add(box,'details');d.open=true;add(d,'summary','Markdown 阅读版');add(d,'pre',text)});button(actions,'模拟存证',async()=>{$('savedverifydetails').open=true;$('verifyout').textContent=JSON.stringify(await api('/api/reports/'+id+'/mock-anchor','POST',{}),null,2)});button(actions,'核验当前报告',async()=>{$('savedverifydetails').open=true;$('verifyout').textContent=JSON.stringify(await api('/api/reports/'+id+'/mock-verify','POST',{}),null,2)});
+{{if .ChainEnabled}}button(actions,'真实链存证',async()=>{$('savedverifydetails').open=true;$('verifyout').textContent='正在确认交易与区块，请勿重复提交…';$('verifyout').textContent=JSON.stringify(await api('/api/reports/'+id+'/chain-anchor','POST',{}),null,2)});button(actions,'真实链核验',async()=>{$('savedverifydetails').open=true;$('verifyout').textContent=JSON.stringify(await api('/api/reports/'+id+'/chain-verify','POST',{}),null,2)});{{end}}
+if(r.model_usage.provider==='deepseek-official'){let cost=r.model_usage.cost_known_usd?'保守预估 US$'+r.model_usage.cost_estimate_usd.toFixed(6)+'（按最高档单价，实际账单为准）':'费用待确认';add(box,'p','DeepSeek 官方 API / '+r.model_usage.model+' · '+cost,'muted')}
+if(r.quality){
+ let q=r.quality,section=add(box,'section',undefined,'finding');
+ add(section,'h3','统一质量检查');
+ for(const row of q.scoped_security_reviews||[]){
+  const d=add(section,'details');
+  add(d,'summary','局部模型复核 · '+row.candidate_id);
+  add(d,'p',row.status==='RECEIVED_PROVISIONAL'?'已收到局部模型意见，候选仍待确认。':'局部复核未完成，候选仍待确认。','muted');
+  const statuses={consistent_in_scope:'本次范围内一致',needs_revision:'待修订',unresolved:'待核对'};
+  if(row.assessment)for(const [key,label] of [['explanation','解释'],['preconditions','成立前提'],['suggestion','修复建议']]){
+   const field=row.assessment[key];if(field)add(d,'p',label+' · '+(statuses[field.status]||'待核对')+' · '+(field.evidence_ids||[]).length+' 条源码引用');
+  }
+ }
+ for(let t of q.source_facts?.transfers||[]){let d=add(section,'details');add(d,'summary','转账条件推导 · '+t.function+' · 32/64位');add(d,'p','假设状态读取与两次写入均成功；不同账户总额与同账户末次写入分别核算。未执行目标合约，不证明链上提交、回滚或完整资金安全。','muted');add(d,'p','写入顺序：'+t.write_order.join(' → '));add(d,'pre',JSON.stringify({tool_version:t.tool_version,fact_id:t.fact_id,guards:t.guard_kinds,cases:t.source_transition_cases},null,2))}
+ for(let c of q.business_checks||[]){let d=add(section,'details');d.open=true;let labels={GUARD_AND_MARKER_PRESENT:'受支持形状中存在重复检查及标记',DECLARED_GUARD_MISSING:'未建立声明的防重复结算检查',UNSUPPORTED_FLOW:'复杂流程，尚无法判定'};add(d,'summary','业务防重放 · '+c.function+' · '+(labels[c.source_status]||c.source_status));add(d,'p','结果：'+c.status+'。仅核验声明的源码结构；待人工复核，未执行目标合约。','muted');for(let f of c.source_causes||[]){add(d,'p','程序源码事实 · '+f.code+'：'+f.fact);add(d,'p','对应修复方向：'+f.required_repair_action+'；完整解释与补丁仍待复核。','muted');if(f.evidence)add(d,'pre',f.evidence.quote)}renderReplayOrigin238(d,r,c,originViews);if(c.source_delegation_binding||c.tool_version==='business-replay-delegation/1.2')renderSDKBindings(d,r,c,sdkViews);if(c.checks&&c.checks.length)add(d,'p','门禁：'+c.checks.join(', '),'muted');for(let h of c.resolved_read_helpers||[]){add(d,'p','单层透明读取包装：'+h.helper_function,'muted');add(d,'pre',h.call.quote+'\n'+h.helper.quote)}renderModelProposal(d,c,'business_checks');if(c.evidence)add(d,'pre',c.evidence.quote)}
+ for(let c of q.transfer_topic_checks||[]){let d=add(section,'details');d.open=true;let names={same_account_alias:'同账户末次写入覆盖',negative_initial_balance:'负初始余额写入路径'};add(d,'summary','转账专项 · '+(names[c.topic]||c.topic));add(d,'p','状态：'+c.status+'；仅为条件源码效果，业务要求、完整解释及修复仍待确认。','muted');renderModelProposal(d,c,'transfer_topic_checks');if(c.checks?.length)add(d,'p','门禁：'+c.checks.join(', '),'danger');add(d,'pre',JSON.stringify(c.conditional_source_witness,null,2));if(c.evidence)add(d,'pre',c.evidence.quote)}
+ for(let c of q.source_return_checks||[]){let d=add(section,'details');d.open=true;let states={RETURN_MISMATCH:'与源码声明存在偏差',RETURN_MATCH_WITHIN_SCOPE:'所支持的返回关系一致'};add(d,'summary','源码自述返回约束 · '+(states[c.source_status]||'尚无法判定'));add(d,'p','仅相对于源码注释中的需求核对返回行为；外部业务策略仍需确认，未执行目标或验证修复。','muted');add(d,'p','复核状态：'+c.status,'muted');if(c.source_stated_contract){let spec=c.source_stated_contract,modes={CURRENT_INPUT:'原样返回本次输入',CONSTANT_ACK:'固定确认值'};add(d,'p','方法：'+spec.method+'；输入参数：'+spec.argument_key+'；源码声明：'+(modes[spec.return_mode]||spec.return_mode));add(d,'pre',spec.declaration.quote)}renderModelProposal(d,c,'source_return_checks');if(c.checks?.length)add(d,'p','待处理：'+c.checks.join(', '),'danger');if(c.conditional_source_witness)add(d,'pre',JSON.stringify(c.conditional_source_witness,null,2))}
+ if(q.packages?.length){
+   const details=add(section,'details');details.dataset.packageAudits='true';
+   add(details,'summary','逐包源码与模型复核');
+   for(const p of q.packages){
+     add(details,'h3',p.directory);
+     add(details,'p',p.quality.execution+' · Agent '+p.ai_status+' · '+p.finding_ids.length+' 条发现');
+     const pending=p.unresolved_local_imports||(r.ruleset_version==='0.5.0-detection-r04'?p.local_import_directories:[]);
+     if(pending?.length)add(details,'p','待核对的本地依赖 '+pending.join(', '),'muted');
+     if(p.local_bootstrap){
+       const b=p.local_bootstrap, d=add(details,'details');
+       add(d,'summary','源码启动绑定 · '+b.contract_type);
+       for(const e of [b.launcher_call,b.contract_construction,b.sandbox_call])add(d,'pre',e.file+':'+e.start_line+' '+e.quote);
+       add(d,'p','SDK '+b.sdk_version+' · '+b.contract_routes.map(x=>x.name).join(' / '));
+     }
+     const entries=(p.local_constant_bindings||[]).filter(b=>b.kind==='ENTRY_SWITCH_CASE');
+     if(entries.length){
+       const entryDetails=add(details,'details');
+       add(entryDetails,'summary','已绑定的分发常量（'+entries.length+'）');
+       for(const b of entries)add(entryDetails,'p',b.use_evidence.file+':'+b.use_evidence.start_line+' '+b.use_evidence.quote+' → '+JSON.stringify(b.value)+' · '+b.declaration_evidence.file+':'+b.declaration_evidence.start_line);
+     }
+   }
+ }
+ if(q.security_paths?.length){
+   const details=add(section,'details');details.dataset.securityPaths='true';
+   add(details,'summary','重入与权限的源码路径');
+   const states={RUNTIME_REACHABILITY_UNRESOLVED:'VM 与状态可见性待复核',DECLARED_GUARD_NOT_ENFORCED:'声明鉴权未在写入前生效',AUTHORITY_BOUND_TO_WRITE:'写入前已核对调用者及链上权限记录',DECLARED_OWNER_SCOPE_REVIEW:'鉴权和写入使用不同对象标识，需核对业务策略',DELEGATED_AUTHORITY_PATH_REVIEW_REQUIRED:'已定位入口分派，写入前的鉴权待复核',STOREMAP_AUTHORITY_BOUND_TO_WRITE:'指定业务写入前有账本角色检查',STOREMAP_AUTHORITY_NOT_ENFORCED:'指定业务写入前缺少账本角色检查'};
+   const identities={TRANSACTION_ORIGIN_ADDRESS:'原始交易发起者地址',IMMEDIATE_CALLER_ADDRESS:'直接调用方地址，跨合约调用时可为合约地址',TRANSACTION_SENDER_PUBLIC_KEY:'交易发送者公钥',TRANSACTION_SENDER_ORGANIZATION:'交易发送者所属组织'};
+   for(const row of q.security_paths){
+     add(details,'h3',row.category+' · '+row.entry);
+     add(details,'p',states[row.status]||row.status,'muted');
+     if((row.authorities||[]).some(check=>check.kind==='SDK_TRANSACTION_SENDER_ORGANIZATION_CHECKED_GUARD')){
+       const roleRead=(row.authorities||[]).some(check=>check.role_state_read);
+       const initialized=(row.authorities||[]).some(check=>check.role_state_read?.initializers?.length);
+       add(details,'p',initialized?'已核对角色读取及已定位的初始化路径。其他状态写入范围和部署权限待复核。':roleRead?'已核对组织身份、拒绝分支与角色配置读取。配置初始化和授权范围仍需复核。':'已核对组织身份及不匹配时的拒绝分支。角色配置来源与授权范围仍需复核。','muted');
+       if(row.effects?.length)add(details,'p','已定位该分支后续的 SDK 写调用与错误返回。','muted');
+     }
+     if(row.sdk_version)add(details,'p','源码接口 · SDK '+row.sdk_version,'muted');
+     if(row.reentry_state){
+       const r=row.reentry_state;
+       add(details,'p','调用前同键写入 '+r.pre_call_writes+' 次 · 调用后同键写入 '+(r.post_call_write?'已定位':'本路径未定位'),'muted');
+       add(details,'p',r.pre_call_write_visibility==='SDK_V232_INVOCATION_WRITE_BUFFER'?'已绑定 SDK 写缓存源码。实际部署、再次进入与状态可见性待核对。':'调用前同键写入的嵌套可见性尚未验证。','muted');
+       if(r.source_profile_sha256)add(details,'p','运行时源码证据 SHA-256 · '+r.source_profile_sha256,'muted');
+     }
+     const list=add(details,'ol');
+     const authority=(row.authorities||[]).flatMap(check=>{
+       if(check.identity_scope)add(details,'p',check.identity_method+' · '+(identities[check.identity_scope]||check.identity_scope),'muted');
+       const role=check.role_state_read;
+       if(role)add(details,'p','状态键 '+role.state_key+' · 状态字段 '+role.state_field+' · JSON 字段 '+role.json_field,'muted');
+       const reads=role?[role.key_value,role.field_value,role.role_field,role.sdk_read,role.decode,...role.checked_guards]:[];
+       const setups=(role?.initializers||[]).flatMap(setup=>{
+         const via=setup.lifecycle_calls?.length?'已定位生命周期调用和普通分派':'已定位普通分派';
+         add(details,'p','角色初始化入口 '+setup.entry+' · '+via,'muted');
+         return [setup.dispatch_selector,...(setup.lifecycle_calls||[]),setup.role_value,setup.existing_read,...setup.checked_guards,setup.sdk_write];
+       });
+       return [check.identity_source,check.authority_source,...reads,...setups,check.deny_on_mismatch];
+     });
+     const storeRole=row.storemap_role;
+     if(storeRole){
+       const p=storeRole.policy;
+       add(details,'p','角色 '+p.authority_map+'/'+p.authority_key+' · 保护 '+p.protected_map+'/'+p.protected_key,'muted');
+       add(details,'p','限所引业务写调用，要求映射和角色状态已正确初始化。映射构造可能写入元数据。','muted');
+     }
+     const roleEvidence=storeRole?[...storeRole.preceding_error_returns,storeRole.authority_map_constructor,storeRole.write_map_constructor].filter(Boolean):[];
+     for(const link of [...row.route,...roleEvidence,...authority,...row.effects]){
+       const item=add(list,'li');
+       add(item,'p',link.file+':'+link.start_line);
+       add(item,'pre',link.quote);
+     }
+   }
+ }
+ if(q.audit_scope){let d=add(section,'details');add(d,'summary','本次审计覆盖与尚未验证的业务维度');let names={source_risk_categories:'源码风险规则',six_source_risk_categories:'六类基础源码风险',arithmetic_and_statement_claims:'算术与语句顺序',transfer_arithmetic:'局部转账算术与账户别名',business_replay:'重复交易与结算',financial_conservation:'资金守恒',state_machine_transitions:'状态机流转',cross_contract_atomicity:'跨合约原子性',upgrade_and_migration:'升级与数据迁移',privacy_and_cryptography:'隐私与密码学',availability_and_resource_exhaustion:'可用性与资源消耗'};for(let x of q.audit_scope)add(d,'p',(names[x.dimension]||x.dimension)+'：'+x.note,'muted')}
+ add(section,'p','流程：'+q.execution+' · 人工内容确认：'+(q.semantics==='UNREVIEWED'?'待确认':q.semantics)+' · 补丁验证：'+(q.fix_verification==='NOT_TESTED'?'未执行':q.fix_verification),'muted');
+ let dispositions={accept:'AI建议保留',revise:'AI建议修订后保留',withdraw:'AI建议撤销',unresolved:'待进一步复核'};
+ if(q.review_repair){let x=q.review_repair;let names={PASSED_HOST_CHECKS_REVIEW_REQUIRED:'修订通过程序检查，内容仍待确认',STILL_UNRESOLVED:'修订后仍待定',MODEL_FAILED:'修订调用未完成',BINDING_REJECTED:'修订未通过绑定检查',SKIPPED_CONTEXT_LIMIT:'输入超限，未追加调用',SKIPPED_CANCELLED:'已取消，未追加调用'};add(section,'p','AI追加修订：'+(names[x.status]||x.status)+'；新增阶段记录 '+x.calls_added+' 条；HTTP 请求 '+(q.calls||[]).filter(c=>c.stage==='candidate_review_repair').reduce((n,c)=>n+Math.max(0,c.usage?.requests||0),0)+' 次。首次结果已保留，修订不代表首次通过。','muted')}
+ if(q.business_review_repair227){let x=q.business_review_repair227;let names={SELECTED_PASSED_HOST_CHECKS_REVIEW_REQUIRED:'修订通过来源检查，内容仍待确认',FAILED_HOST_REVALIDATION:'修订后仍待处理',SKIPPED_SHARED_CORRECTION_BUDGET:'本次追加修订额度已使用',SKIPPED_UNCERTAIN_REQUEST_OUTCOME:'请求结果或用量待确认，未追加调用',SKIPPED_CANCELLED:'已取消，未追加调用',REQUEST_OR_SCHEMA_FAILED_NO_RETRY:'修订调用未完成，结果已保留',REJECTED_FOREIGN_OR_INCOMPLETE_FIELDS:'修订内容不完整或超出本次范围',REJECTED_FOREIGN_OR_DUPLICATE_IDS:'修订编号不匹配'};add(section,'p','业务建议追加复核：'+(names[x.status]||x.status)+'；新增阶段记录 '+x.calls_added+' 条；HTTP 请求 '+(q.calls||[]).filter(c=>c.stage==='business_review_repair').reduce((n,c)=>n+Math.max(0,c.usage?.requests||0),0)+' 次。首次失败已保留，不代表首次通过；内容和补丁仍待确认。','muted')}
+ if(q.host_discovery_evidence_bindings?.length)add(section,'p','程序重新绑定 '+q.host_discovery_evidence_bindings.length+' 条源码行证据，原始模型位置已保留；解释和建议仍需复核。','muted');
+ for(let c of q.caller_policy_checks||[]){let d=add(section,'details');let names={UNSUPPORTED:'语法或SDK超出检查范围，尚无法判定',UNAUTHORIZED_EQUALITY_CLASS_ACCEPTED:'存在违反声明策略的身份条件反例',PREDICATE_MISMATCH:'身份条件与声明谓词不一致',NO_COUNTEREXAMPLE_IN_SUPPORTED_SUBSET:'受支持条件子集中未发现反例'};add(d,'summary','身份策略 · '+c.method+' · '+(names[c.status]||c.status));add(d,'p','仅对源码条件进行受限分析；未执行目标合约，也不代表完整权限审计通过。','muted');if(c.evidence)add(d,'pre',c.evidence.quote);add(d,'pre',JSON.stringify(c.source_cases||[],null,2));renderModelProposal(d,c,'caller_policy_checks');}
+ const checkLabels={CALLER_WITHDRAWAL_CONTRADICTS_SOURCE_COUNTEREXAMPLE:'撤销结论与源码身份反例矛盾',STATE_SUCCESS_PRECONDITION_READ_UNSPECIFIED:'成功路径前提遗漏后续读取成功',STATE_SUCCESS_REASON_READ_UNSPECIFIED:'解释遗漏后续读取成功条件',STATE_SUCCESS_BASIS_READ_UNSPECIFIED:'复核依据遗漏后续读取成功条件',CLAIM_FACT_NOT_BOUND_TO_CANDIDATE:'事实ID未绑定到本候选',SOURCE_EVIDENCE_INVALID:'源码引用不匹配',NO_DECLARED_ACCESS_POLICY:'未提供权限策略，不能确认此权限类结论',CATEGORY_EVIDENCE_OPERATION_MISMATCH:'所引操作与风险类别不一致',GLOBAL_REFERENCES_ONLY_LOCAL_DIAGNOSTICS:'该变量仅用于本地诊断，缺少业务影响证据',STATE_ADVICE_ERROR_HANDLING_UNSPECIFIED:'建议未明确处理状态读写错误',SDK_METHOD_NOT_VERSION_VERIFIED:'SDK方法尚未按声明版本核验',UNSUPPORTED_EXECUTION_CLAIM:'提到了未执行的验证结果',PRIOR_CALL_INFLUENCE_NOT_SOURCE_SUPPORTED:'当前参数已顺序覆盖旧值，历史调用影响缺少依据',COMMITTED_STATE_NOT_OBSERVED:'源码调用顺序不能证明链上状态已经提交'};
+ if(q.candidates.some(c=>c.precondition_binding))add(section,'p','成立前提由程序按源码条件记录生成；原模型文字与来源已保留，解释和建议仍待复核。','muted');
+ for(let c of q.candidates){let d=add(section,'details');if(c.host_reference_binding)add(d,'p','程序已将本次输入中的发现编号绑定到候选编号；原模型编号已保留，内容仍待确认。','muted');add(d,'summary',c.original.category+' · '+(dispositions[c.disposition]||c.disposition));if(candidateViewReadable(q,c,r.findings)){add(d,'p','模型文字按机器检查和上方内容复核记录展示；补丁未验证。','badge warn');add(d,'p',c.basis||'尚无可接受的复核结论')}else{add(d,'p','当前模型文字未通过门禁，原文已隔离。','muted');diagnosticProse(d,c.candidate_id||'未知候选',{status:c.disposition,checks:c.checks,basis:c.basis,draft:c.draft,model_proposal:c.model_proposal,precondition_binding:c.precondition_binding})}add(d,'pre',c.original.evidence.quote);if(c.checks.length)add(d,'p','程序检查：'+c.checks.map(x=>checkLabels[x]||(x.startsWith('UNKNOWN_SDK_METHOD:')?'SDK参考中不存在方法：'+x.split(':')[1]:x)).join('；'),'danger');if(c.basis)button(d,'修订复核依据',async()=>{let text=prompt('输入修订后的复核依据（保留模型原稿）',(loaded.quality?.candidates||[]).find(x=>x.candidate_id===c.candidate_id)?.basis||c.basis);if(!text)return;let basis=prompt('请说明本次修订的源码依据');if(!basis)return;let next=await api('/api/reports/'+id+'/content-corrections','POST',{candidate_id:c.candidate_id,field:'basis',text,basis,actor:'LOCAL_OPERATOR',source_digest:r.source_digest});await history();await show(next.report_id)})}
+ if(q.static_overflow){add(section,'p','候选数量超过处理上限；本报告展示前40项，完整静态结果已另存，AI未调用。','danger');button(section,'下载完整静态结果',async()=>{let response=await fetch('/api/reports/'+id+'/raw-static',{headers:{'X-Audit-Token':token}});if(!response.ok)throw new Error('完整静态结果校验失败');let url=URL.createObjectURL(await response.blob()),a=node('a');a.href=url;a.download='raw-static-findings.json';a.click();URL.revokeObjectURL(url)})}
+
+ let trace=add(section,'details');add(trace,'summary','流程、结构化证据与模型原始调用（历史，非内容确认）');add(trace,'pre',JSON.stringify({stages:q.stages,sdk:q.sdk,claims:q.candidates.map(c=>({candidate_id:c.candidate_id,precondition_binding:c.precondition_binding||null,host_reference_binding:c.host_reference_binding||null,source_decision_constraints:c.source_decision_constraints||[],status:c.claims_status,transfer_status:c.transfer_claims_status,transfer_claims:c.model_proposal?.transfer_claims||[],host_decision:c.host_decision||null,claims:c.model_proposal?.claims||[]})),host_discovery_evidence_bindings:q.host_discovery_evidence_bindings||[],review_repair:q.review_repair||null,business_review_repair227:q.business_review_repair227||null,calls:q.calls,runtime:q.runtime},null,2));
+}
+for(let f of r.findings){
+ let item=add(box,'div',undefined,'finding');
+ add(item,'span',f.category+' / '+f.severity+' / '+f.review_state,'badge warn');add(item,'h3',f.title);
+ add(item,'p',f.evidence.file+':'+f.evidence.start_line+'–'+f.evidence.end_line+' · '+f.origin+' / '+f.evidence_kind,'muted');
+ add(item,'pre',f.evidence.quote);let readable=findingProseReadable(r,f);if(readable){add(item,'p','候选解释与建议按上方内容复核记录展示；修复未验证。','badge warn');add(item,'p',f.reason);add(item,'p','成立前提：'+f.preconditions,'muted');add(item,'p','待复核建议：'+f.suggestion,'muted')}else{add(item,'p','此风险候选保留；其当前解释和建议未通过门禁，见诊断历史。','danger');diagnosticProse(item,f.finding_id||'未知发现',{reason:f.reason,preconditions:f.preconditions,suggestion:f.suggestion,model_explanation:f.model_explanation})}
+ if(readable&&f.model_explanation){let d=add(item,'details');add(d,'summary','AI 发现阶段原始意见（保留用于对照）');add(d,'p','引用已校验 · 解释待复核 · 修复未验证','badge warn');add(d,'p','候选的人工确认只针对风险判断，不代表确认 AI 建议。','muted');add(d,'p',f.model_explanation.reason);add(d,'p','AI 前提：'+f.model_explanation.preconditions,'muted');add(d,'p','AI 建议：'+f.model_explanation.suggestion,'muted')}
+ let a=add(item,'div',undefined,'actions');
+ for(let [name,decision]of [['确认候选','CONFIRMED'],['忽略并说明理由','DISMISSED']])button(a,name,async()=>{let reason=prompt('请填写人工复核理由（生成新报告，不改旧版）');if(!reason)return;let next=await api('/api/reports/'+id+'/reviews','POST',{finding_id:f.finding_id,decision,reason});await history();await show(next.report_id)})
+ button(a,'修订解释/建议',async()=>{let choice=prompt('修订哪一项？1 原因；2 成立前提；3 修复建议','2'),field={1:'reason',2:'preconditions',3:'suggestion'}[choice];if(!field)return;let text=prompt('输入修订后的内容（保留模型原稿）',loaded.findings.find(x=>x.finding_id===f.finding_id)?.[field]||f[field]);if(!text)return;let basis=prompt('请说明本次修订的源码或业务依据');if(!basis)return;let next=await api('/api/reports/'+id+'/content-corrections','POST',{finding_id:f.finding_id,field,text,basis,actor:'LOCAL_OPERATOR',source_digest:r.source_digest});await history();await show(next.report_id)})
+}
+if(reading.diagnostic_history?.length){let history=add(box,'details',undefined,'diagnostic-prose');add(history,'summary','隔离文字与复核依据（保留原文，不作为当前解释或建议）');add(history,'pre',JSON.stringify(reading.diagnostic_history,null,2))}
+if(r.content_corrections?.length){let edits=add(box,'details');add(edits,'summary','本地内容修订记录（模型原稿保留）');add(edits,'pre',JSON.stringify(r.content_corrections,null,2))}
+let d=add(box,'details');add(d,'summary','规则覆盖与诊断');add(d,'pre',JSON.stringify({coverage:r.coverage,diagnostics:r.diagnostics,usage:r.model_usage,stage_ms:r.stage_ms},null,2))
+try{
+ let validation=await api('/api/reports/'+id+'/behavior-validation');
+ if(current.report_id!==id)return;
+ let section=add(box,'section',undefined,'finding');
+ add(section,'h3','本地实验验证（SDK 替身）');
+ const groups={stateerror:'状态写入失败',numeric:'数值校验',authorization:'调用者权限',persistence:'跨调用状态保存'};
+ add(section,'p',(groups[validation.scenario_group]||validation.scenario_group)+'：'+validation.scenario_count+' 个场景通过。','badge');
+ add(section,'p','此记录绑定当前报告与源码摘要。仅验证本项目实验样例，未在真实链执行这些业务测试。','muted');
+ let details=add(section,'details');add(details,'summary','测试记录与绑定摘要');add(details,'pre',JSON.stringify(validation,null,2));
+}catch(e){if(e.message!=='NO_LOCAL_VALIDATION')add(box,'p','本地实验记录不可用：'+e.message,'danger')}
+}
+$('files').onchange=()=>{$('scandir').value=''};
+$('scandir').onchange=()=>{$('files').value=''};
+$('scanform').onsubmit=async e=>{
+ e.preventDefault();$('scanbtn').disabled=true;
+ try{
+  const selected=$('scandir').files.length ? $('scandir').files : $('files').files;
+  const files=selected.length ? await collectScanFiles(selected) : [{path:'main.go',text:$('source').value}];
+  let recoveryMode=$('recoverymode').value,checkpointID=$('checkpointid').value.trim();
+  if(recoveryMode==='create'&&!checkpointID){checkpointID=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');$('checkpointid').value=checkpointID}
+  if(recoveryMode!=='off'&&!/^[a-f0-9]{32}$/.test(checkpointID))throw new Error('恢复编号应为32位小写十六进制字符');
+  let ai=$('ai').value,q=await api('/api/scans','POST',{project:$('project').value,version:$('version').value,parent:$('parent').value,mode:'audit',ai,files,checkpoint_id:recoveryMode==='off'?'':checkpointID,resume_checkpoint:recoveryMode==='resume'});
+  $('status').textContent='审计任务已创建，正在处理源码与报告…';
+  for(let i=0;i<720;i++){
+   await new Promise(r=>setTimeout(r,500));let job=await api('/api/scans/'+q.scan_id);
+   $('status').textContent='任务状态：'+job.state;
+   if(job.state==='FAILED')throw new Error(job.error);
+   if(job.state==='READY'){
+    await history();await show(job.report_id);
+    $('status').textContent=job.warning?'原始报告已保存；阅读版暂不可用，请重试导出。':current.ai_status==='FAILED'||current.analysis_status==='PARTIAL'?'报告已生成；存在未完成分析或证据被拒绝，请查看诊断。':'报告已生成；请复核候选与覆盖边界。';
+    return;
+   }
+  }
+  throw new Error('查询超时，请刷新历史');
+ }catch(e){$('status').textContent='未完成：'+e.message}
+ finally{$('scanbtn').disabled=false}
+};
+$('refresh').onclick=()=>history().catch(e=>$('status').textContent=e.message);
+const snapshotIgnoredDirs = new Set(['vendor','work','outputs','private','node_modules']);
+function snapshotUploadPath(f) {
+ const path = f.webkitRelativePath ? f.webkitRelativePath.split('/').slice(1).join('/') : f.name;
+ const parts = path.split('/'), name = parts.pop();
+ if (!name || parts.some(p => p.startsWith('.') || snapshotIgnoredDirs.has(p))) return null;
+ if (name.endsWith('_test.go') || !(name.endsWith('.go') || ['go.mod','go.sum','audit-policy.json'].includes(name) || path === 'go.work')) return null;
+ return path;
+}
+function snapshotEntries(files) {
+ const entries = Array.from(files, f => [f, snapshotUploadPath(f)]).filter(([,path]) => path !== null);
+ const goCount = entries.filter(([,path]) => path.endsWith('.go')).length;
+ if (!goCount) throw new Error('所选文件中没有可使用的 Go 源码');
+ let sourceBytes = 0, checksumBytes = 0;
+ for (const [file,path] of entries) {
+  if (path.split('/').pop() === 'go.sum') checksumBytes += file.size;
+  else sourceBytes += file.size;
+ }
+ if (goCount > {{.MaxFiles}} || entries.length > 256 || sourceBytes > {{.MaxSourceKiB}}*1024 || checksumBytes > {{.MaxChecksumKiB}}*1024)
+  throw new Error('源码文件数量或大小超过上限。');
+ return entries;
+}
+async function collectScanFiles(files) {
+ const entries = snapshotEntries(files);
+ const decoder = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true});
+ const result = [];
+ for (const [file,path] of entries) {
+  result.push({path,text:decoder.decode(await file.arrayBuffer())});
+ }
+ return result;
+}
+async function collectVerificationFiles(files) {
+ const entries = snapshotEntries(files);
+ const result = [];
+ for (const [file,path] of entries) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let binary = '';
+  for (let i=0; i<bytes.length; i+=8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
+  result.push({path,data_base64:btoa(binary)});
+ }
+ return result;
+}
+const verifyStatusText={
+ MATCH:'匹配',MOCK_MATCH:'匹配（模拟账本）',MISMATCH:'不匹配',NOT_PROVIDED:'未提供',
+ NOT_CHECKED:'未核验',INVALID:'无效',NOT_FOUND:'未找到存证',UNAVAILABLE:'暂不可核验',
+ DOMAIN_MISMATCH:'链或合约不匹配'
+};
+const verifyErrorText={
+ INVALID_VERIFICATION_SOURCE:'所选源码无法核验。请检查目录、路径和文件编码。',
+ SOURCE_LIMIT:'所选源码超过数量或大小上限。',
+ CHAIN_SDK_BUSY:'真实链正在处理另一项操作，请稍后重试。',
+ REAL_CHAIN_DISABLED:'当前未配置真实链核验。'
+};
+let fileVerifyEpoch=0;
+function invalidateFileVerification(message){
+ fileVerifyEpoch++;
+ $('fileverifystatus').textContent=message;
+ $('fileverifysummary').replaceChildren();
+ $('fileverifyout').textContent='';
+ $('fileverifydetails').open=false;
+ $('fileverifydetails').hidden=true;
+ $('verifybtn').disabled=false;
+ return fileVerifyEpoch;
+}
+function presentFileVerification(result){
+ let status=verifyStatusText[result.status]||'状态未知';
+ if(result.status==='MATCH'||result.status==='MOCK_MATCH') status='所选核验项'+status;
+ $('fileverifystatus').textContent='核验结果：'+status;
+ let summary=$('fileverifysummary');
+ for(const [title,key] of [['报告完整性','report_integrity'],['源码','source'],['规则与引擎','rules']]){
+  add(summary,'dt',title);
+  add(summary,'dd',verifyStatusText[result[key]]||'状态未知',result[key]==='MISMATCH'?'danger':undefined);
+ }
+ $('fileverifyout').textContent=JSON.stringify(result,null,2);
+ $('fileverifydetails').hidden=false;
+}
+for(const key of ['verifybackend','verifyfile','verifysource','verifyrules']){
+ $(key).addEventListener('change',()=>invalidateFileVerification('核验输入已更改，请重新核验。'));
+}
+$('verifybtn').onclick=async()=>{
+ const epoch=invalidateFileVerification('正在核验所选文件…');
+ const file=$('verifyfile').files[0],sources=Array.from($('verifysource').files);
+ const backend=$('verifybackend').value,rules=$('verifyrules').checked;
+ $('verifybtn').disabled=true;
+ try{
+  if(!file) throw new Error('请选择报告 JSON。');
+  if(file.size>1024*1024) throw new Error('报告 JSON 超过 1 MiB。');
+  let raw,obj;
+  try{
+   raw=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
+   obj=JSON.parse(raw);
+  }catch{throw new Error('报告必须是有效的 UTF-8 JSON。')}
+  if(!obj||typeof obj.report_id!=='string') throw new Error('所选文件没有报告 ID。');
+  const payload={report_id:obj.report_id,raw,backend,verify_current_rules:rules};
+  if(sources.length) payload.source_files=await collectVerificationFiles(sources);
+  if(new TextEncoder().encode(JSON.stringify(payload)).length>1024*1024) throw new Error('报告与源码合计超过请求大小上限。');
+  if(epoch!==fileVerifyEpoch) return;
+  const result=await api('/api/verifications','POST',payload);
+  if(epoch===fileVerifyEpoch) presentFileVerification(result);
+ }catch(e){
+  if(epoch===fileVerifyEpoch) $('fileverifystatus').textContent=verifyErrorText[e.message]||e.message;
+ }finally{
+  if(epoch===fileVerifyEpoch) $('verifybtn').disabled=false;
+ }
+};
+history().catch(e=>$('status').textContent=e.message);
+const disclosureForm = document.getElementById('disclosure-form');
+if (disclosureForm) {
+  const stages = {REGISTERED: '漏洞登记', ACKNOWLEDGED: '维护方确认', FIXED: '修复确认', DISCLOSED: '公开披露'};
+  const roles = {reporter: '报告提交者', maintainer: '维护方', disclosure_admin: '披露管理员'};
+  disclosureForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const status = document.getElementById('disclosure-status');
+    const timeline = document.getElementById('disclosure-timeline');
+    const submit = disclosureForm.querySelector('button');
+    submit.disabled = true;
+    status.textContent = '正在读取披露事件及区块回执。';
+    timeline.replaceChildren();
+    try {
+      const id = document.getElementById('disclosure-id').value.trim();
+      const result = await api('/api/disclosures/' + encodeURIComponent(id));
+      status.textContent = (stages[result.state] || result.state) + ' · ' + result.backend;
+      add(timeline, 'p', '原报告摘要 ' + result.report.report_hash);
+      add(timeline, 'p', '规则 ' + result.report.ruleset_id + ' / ' + result.report.ruleset_version + ' · ' + result.report.rule_digest);
+      const ruleStatus = {MATCH: '规则摘要一致', MISMATCH: '规则身份或摘要不一致', UNVERIFIED: '尚未核验规则'};
+      add(timeline, 'p', (ruleStatus[result.rule_status] || result.rule_status) +
+        (result.rule ? (result.rule.active ? ' · 当前启用' : ' · 当前停用') : ''));
+      const list = add(timeline, 'ol', '');
+      for (const step of result.events) {
+        const row = add(list, 'li', '');
+        add(row, 'strong', (stages[step.state] || step.state) + ' · ' + (roles[step.role] || step.role));
+        add(row, 'p', '签名账户 ' + step.subject);
+        add(row, 'p', '交易 ' + step.tx_id + ' · 交易时间 ' + step.tx_timestamp);
+        if (step.block) {
+          add(row, 'p', '区块 ' + step.block.block_height + ' · 区块时间 ' + new Date(step.block.block_timestamp * 1000).toISOString());
+        } else {
+          add(row, 'p', '区块回执待核验。');
+        }
+        add(row, 'p', '证据摘要 ' + step.evidence_digest);
+        if (step.fix_report_id) add(row, 'p', '修复报告 ' + step.fix_report_id);
+      }
+      if (result.public_brief) {
+        add(timeline, 'h3', '公开说明');
+        add(timeline, 'p', result.public_brief);
+      }
+    } catch (error) {
+      status.textContent = '查询失败 · ' + error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  const entry = new URLSearchParams(location.search);
+  const report = entry.get('report');
+  if (report && /^[a-f0-9]{32}$/.test(report)) show(report).catch(error => {
+    $('status').textContent = error.message;
+  });
+  const disclosureID = entry.get('disclosure');
+  if (disclosureID && /^[a-f0-9]{64}$/.test(disclosureID)) {
+    $('disclosure-id').value = disclosureID;
+    disclosureForm.requestSubmit();
+  }
+}
+</script></body></html>

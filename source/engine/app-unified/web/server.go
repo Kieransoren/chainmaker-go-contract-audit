@@ -1,0 +1,434 @@
+package web
+
+import (
+	"byns/audit/audit"
+	"context"
+	_ "embed"
+	"encoding/json"
+	"fmt"
+	"html/template"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
+//go:embed index.html
+var page string
+
+type Server struct {
+	Store         audit.Store
+	Work          string
+	Token         string
+	LocalModel    audit.ModelConfig
+	DeepSeekModel audit.ModelConfig
+	RealLedger    audit.Ledger
+	ChainContract string
+	mu            sync.Mutex
+	jobs          map[string]*Job
+	slots         chan struct{}
+	chainSlot     chan struct{}
+}
+type Job struct {
+	ID       string `json:"scan_id"`
+	State    string `json:"state"`
+	ReportID string `json:"report_id,omitempty"`
+	Error    string `json:"error,omitempty"`
+}
+type ScanInput struct {
+	Project string `json:"project"`
+	Version string `json:"version"`
+	Parent  string `json:"parent"`
+	Mode    string `json:"mode"`
+	AI      string `json:"ai"`
+	Files   []struct {
+		Path string `json:"path"`
+		Text string `json:"text"`
+	} `json:"files"`
+}
+
+func New(store audit.Store, work string) *Server {
+	return &Server{Store: store, Work: work, Token: audit.NewID(), jobs: map[string]*Job{}, slots: make(chan struct{}, 4), chainSlot: make(chan struct{}, 1)}
+}
+func (s *Server) EnableLocalModel(model string) error {
+	c, err := audit.LocalModelConfig(model)
+	if err != nil {
+		return err
+	}
+	s.LocalModel = c
+	return nil
+}
+func (s *Server) EnableDeepSeek(key string) error {
+	c, err := audit.DeepSeekConfig(key)
+	if err != nil {
+		return err
+	}
+	s.DeepSeekModel = c
+	return nil
+}
+func (s *Server) Handler() http.Handler { return http.HandlerFunc(s.handle) }
+func send(w http.ResponseWriter, status int, v interface{}) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(v)
+}
+func failure(w http.ResponseWriter, status int, code string) {
+	send(w, status, map[string]string{"error": code})
+}
+func decode(r *http.Request, v interface{}) error {
+	d := json.NewDecoder(r.Body)
+	d.DisallowUnknownFields()
+	if e := d.Decode(v); e != nil {
+		return e
+	}
+	var extra interface{}
+	if d.Decode(&extra) != io.EOF {
+		return fmt.Errorf("trailing JSON")
+	}
+	return nil
+}
+func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Referrer-Policy", "no-referrer")
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("X-Frame-Options", "DENY")
+	host, _, err := net.SplitHostPort(r.Host)
+	if err != nil {
+		host = r.Host
+	}
+	if host != "localhost" && host != "127.0.0.1" && host != "::1" {
+		failure(w, 403, "HOST_REJECTED")
+		return
+	}
+	if origin := r.Header.Get("Origin"); origin != "" && origin != "http://"+r.Host {
+		failure(w, 403, "ORIGIN_REJECTED")
+		return
+	}
+	if r.URL.Path == "/" && r.Method == http.MethodGet {
+		_, readinessNotice := s.startupState()
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'nonce-"+s.Token+"'; style-src 'nonce-"+s.Token+"'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		t := template.Must(template.New("page").Parse(page))
+		t.Execute(w, map[string]interface{}{"Token": s.Token, "LocalEnabled": s.LocalModel.AllowLive, "LocalModel": s.LocalModel.Model, "DeepSeekEnabled": s.DeepSeekModel.AllowLive, "ChainEnabled": s.RealLedger != nil, "ChainContract": s.ChainContract, "ReadinessNotice": readinessNotice, "MaxFiles": audit.MaxFiles, "MaxSourceKiB": audit.MaxBytes / 1024, "MaxChecksumKiB": audit.MaxChecksumBytes / 1024, "MaxGoLines": audit.MaxGoLines})
+		return
+	}
+	if r.URL.Path == "/health" && r.Method == http.MethodGet {
+		local := "disabled"
+		if s.LocalModel.AllowLive {
+			local = "local-only"
+		}
+		chain := "disabled"
+		if s.RealLedger != nil {
+			chain = "configured"
+		}
+		deepseek := "disabled"
+		if s.DeepSeekModel.AllowLive {
+			deepseek = "configured"
+		}
+		connection, _ := s.startupState()
+		send(w, 200, map[string]string{"status": "ok", "pipeline_version": audit.UnifiedVersion, "delivery_build": audit.DeliveryBuild, "engine_source_digest": audit.EngineDigest(), "workers": "4", "live_model": local, "local_model": s.LocalModel.Model, "deepseek": deepseek, "real_chain": chain, "chain_contract": s.ChainContract, "chain_startup_tcp": connection})
+		return
+	}
+	if !strings.HasPrefix(r.URL.Path, "/api/") {
+		failure(w, 404, "NOT_FOUND")
+		return
+	}
+	if r.Header.Get("X-Audit-Token") != s.Token {
+		failure(w, 403, "SESSION_REQUIRED")
+		return
+	}
+	bodyLimit := int64(1024 * 1024)
+	if r.Method == http.MethodPost && r.URL.Path == "/api/scans" {
+		bodyLimit = audit.MaxSourceRequestBytes
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, bodyLimit)
+	p := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	if r.URL.Path == "/api/scans" && r.Method == http.MethodPost {
+		s.scan(w, r)
+		return
+	}
+	if len(p) == 3 && p[1] == "scans" && r.Method == http.MethodGet {
+		s.mu.Lock()
+		j, ok := s.jobs[p[2]]
+		var copy Job
+		if ok {
+			copy = *j
+		}
+		s.mu.Unlock()
+		if !ok {
+			failure(w, 404, "NOT_FOUND")
+			return
+		}
+		send(w, 200, copy)
+		return
+	}
+	if r.URL.Path == "/api/reports" && r.Method == http.MethodGet {
+		reports, e := s.Store.List()
+		if e != nil {
+			failure(w, 500, "STORE_UNAVAILABLE")
+			return
+		}
+		send(w, 200, reports)
+		return
+	}
+	if len(p) >= 3 && p[1] == "reports" && audit.ValidID(p[2]) {
+		id := p[2]
+		report, raw, e := s.Store.Load(id)
+		if e != nil {
+			failure(w, 404, "REPORT_NOT_FOUND")
+			return
+		}
+		if len(p) == 3 && r.Method == http.MethodGet {
+			send(w, 200, report)
+			return
+		}
+		if len(p) == 4 && p[3] == "behavior-validation" && r.Method == http.MethodGet {
+			record, status, code := s.behaviorRecord(report, raw)
+			if code != "" {
+				failure(w, status, code)
+				return
+			}
+			send(w, 200, record)
+			return
+		}
+		if len(p) == 4 && p[3] == "download" && r.Method == http.MethodGet {
+			w.Header().Set("Content-Disposition", `attachment; filename="`+id+`.json"`)
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.Write(raw)
+			return
+		}
+		if len(p) == 4 && p[3] == "raw-static" && r.Method == http.MethodGet {
+			if report.Quality == nil || report.Quality.StaticOverflow == 0 {
+				failure(w, 404, "NO_STATIC_OVERFLOW")
+				return
+			}
+			dir, _ := s.Store.Dir(id)
+			raw, e := os.ReadFile(filepath.Join(dir, "raw-static-findings.json"))
+			if e != nil || audit.Hash(raw) != report.Quality.FullStaticSHA {
+				failure(w, 409, "RAW_STATIC_BINDING_FAILED")
+				return
+			}
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.Header().Set("Content-Disposition", `attachment; filename="raw-static-findings.json"`)
+			w.Write(raw)
+			return
+		}
+		if len(p) == 4 && p[3] == "origins" && r.Method == http.MethodGet {
+			send(w, 200, audit.OriginPresentations238(report))
+			return
+		}
+		if len(p) == 4 && p[3] == "markdown" && r.Method == http.MethodGet {
+			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+			w.Write([]byte(audit.Markdown(report)))
+			return
+		}
+		if len(p) == 4 && p[3] == "reviews" && r.Method == http.MethodPost {
+			var q struct {
+				FindingID string `json:"finding_id"`
+				Decision  string `json:"decision"`
+				Reason    string `json:"reason"`
+			}
+			if decode(r, &q) != nil {
+				failure(w, 400, "INVALID_JSON")
+				return
+			}
+			next, e := s.Store.Review(id, q.FindingID, q.Decision, q.Reason)
+			if e != nil {
+				failure(w, 400, "REVIEW_FAILED")
+				return
+			}
+			send(w, 201, next)
+			return
+		}
+		if len(p) == 4 && p[3] == "content-corrections" && r.Method == http.MethodPost {
+			var q audit.CorrectionRequest
+			if decode(r, &q) != nil {
+				failure(w, 400, "INVALID_CORRECTION_JSON")
+				return
+			}
+			next, e := s.Store.CorrectContent(id, q)
+			if e != nil {
+				failure(w, 400, "CONTENT_CORRECTION_REJECTED")
+				return
+			}
+			send(w, 201, next)
+			return
+		}
+		if len(p) == 4 && p[3] == "mock-anchor" && r.Method == http.MethodPost {
+			receipt, e := audit.Submit(r.Context(), s.Store, id, s.ledger())
+			if e != nil {
+				failure(w, 400, "MOCK_ANCHOR_FAILED")
+				return
+			}
+			send(w, 200, receipt)
+			return
+		}
+		if len(p) == 4 && (p[3] == "chain-anchor" || p[3] == "chain-verify") && r.Method == http.MethodPost {
+			if s.RealLedger == nil {
+				failure(w, 403, "REAL_CHAIN_DISABLED")
+				return
+			}
+			if p[3] == "chain-verify" {
+				send(w, 200, audit.Verify(r.Context(), raw, id, s.RealLedger))
+				return
+			}
+			select {
+			case s.chainSlot <- struct{}{}:
+			default:
+				failure(w, 409, "CHAIN_WRITE_BUSY")
+				return
+			}
+			defer func() { <-s.chainSlot }()
+			receipt, e := audit.Submit(r.Context(), s.Store, id, s.RealLedger)
+			if e != nil {
+				failure(w, 400, "CHAIN_ANCHOR_FAILED")
+				return
+			}
+			send(w, 200, receipt)
+			return
+		}
+		if len(p) == 4 && p[3] == "mock-verify" && r.Method == http.MethodPost {
+			send(w, 200, audit.Verify(r.Context(), raw, id, s.ledger()))
+			return
+		}
+	}
+	if r.URL.Path == "/api/verifications" && r.Method == http.MethodPost {
+		var q struct {
+			ID      string `json:"report_id"`
+			Raw     string `json:"raw"`
+			Backend string `json:"backend"`
+		}
+		if decode(r, &q) != nil {
+			failure(w, 400, "INVALID_JSON")
+			return
+		}
+		var ledger audit.Ledger = s.ledger()
+		if q.Backend == "chainmaker-sdk" {
+			if s.RealLedger == nil {
+				failure(w, 403, "REAL_CHAIN_DISABLED")
+				return
+			}
+			ledger = s.RealLedger
+		} else if q.Backend != "" && q.Backend != "mock" {
+			failure(w, 400, "UNKNOWN_BACKEND")
+			return
+		}
+		send(w, 200, audit.Verify(r.Context(), []byte(q.Raw), q.ID, ledger))
+		return
+	}
+	failure(w, 404, "NOT_FOUND")
+}
+func (s *Server) ledger() audit.MockLedger {
+	return audit.MockLedger{Path: filepath.Join(filepath.Dir(s.Store.Root), "mockchain", "ledger.json")}
+}
+func (s *Server) scan(w http.ResponseWriter, r *http.Request) {
+	var q ScanInput
+	if err := decode(r, &q); err != nil {
+		failure(w, 400, "INVALID_JSON_OR_BODY_LIMIT")
+		return
+	}
+	if len(q.Files) == 0 || len(q.Files) > audit.MaxFiles+4 || q.Project == "" || len(q.Project) > 128 || len(q.Version) > 64 {
+		failure(w, 400, "INPUT_LIMIT")
+		return
+	}
+	if q.AI != "off" && q.AI != "mock" && !(q.AI == "local" && s.LocalModel.AllowLive) && !(q.AI == "deepseek" && s.DeepSeekModel.AllowLive) {
+		failure(w, 403, "LIVE_MODEL_DISABLED")
+		return
+	}
+	if q.Mode == "" {
+		q.Mode = "audit"
+	}
+	if q.Mode != "audit" && q.Mode != "rule" && q.Mode != "llm" && q.Mode != "hybrid" && q.Mode != "assist" {
+		failure(w, 400, "INVALID_MODE")
+		return
+	}
+	if q.AI == "deepseek" && q.Mode != "assist" && q.Mode != "audit" {
+		failure(w, 400, "DEEPSEEK_ASSIST_ONLY")
+		return
+	}
+	seen := map[string]bool{}
+	var budget audit.InputBudget
+	for _, f := range q.Files {
+		key := strings.ToLower(f.Path)
+		if !audit.SafeRelative(f.Path) || seen[key] || !(strings.HasSuffix(f.Path, ".go") || f.Path == "audit-policy.json" || audit.IsModuleMetadata(f.Path) || f.Path == "go.work") {
+			failure(w, 400, "INVALID_SOURCE_PATH")
+			return
+		}
+		seen[key] = true
+		if !budget.Add(f.Path, int64(len(f.Text))) {
+			failure(w, 413, "SOURCE_LIMIT")
+			return
+		}
+	}
+	select {
+	case s.slots <- struct{}{}:
+	default:
+		failure(w, 429, "WORKER_BUSY")
+		return
+	}
+	if err := os.MkdirAll(s.Work, 0700); err != nil {
+		<-s.slots
+		failure(w, 500, "UPLOAD_UNAVAILABLE")
+		return
+	}
+	dir, err := os.MkdirTemp(s.Work, "upload-")
+	if err != nil {
+		<-s.slots
+		failure(w, 500, "UPLOAD_UNAVAILABLE")
+		return
+	}
+	for _, f := range q.Files {
+		if err = audit.AtomicWrite(filepath.Join(dir, filepath.FromSlash(f.Path)), []byte(f.Text)); err != nil {
+			os.RemoveAll(dir)
+			<-s.slots
+			failure(w, 500, "UPLOAD_FAILED")
+			return
+		}
+	}
+	id := audit.NewID()
+	s.mu.Lock()
+	s.jobs[id] = &Job{ID: id, State: "QUEUED"}
+	s.mu.Unlock()
+	go func() {
+		defer func() { os.RemoveAll(dir); <-s.slots }()
+		s.mu.Lock()
+		s.jobs[id].State = "RUNNING"
+		s.mu.Unlock()
+		ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
+		defer cancel()
+		model := audit.ModelConfig{Kind: q.AI}
+		if q.AI == "local" {
+			model = s.LocalModel
+		}
+		if q.AI == "deepseek" {
+			model = s.DeepSeekModel
+		}
+		report, e := audit.Run(ctx, s.Store, audit.Request{Path: dir, Project: q.Project, Version: q.Version, Parent: q.Parent, Mode: q.Mode, Model: model})
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if e != nil {
+			s.jobs[id].State = "FAILED"
+			s.jobs[id].Error = "INPUT_OR_ANALYSIS_FAILED"
+		} else {
+			s.jobs[id].State = "READY"
+			s.jobs[id].ReportID = report.ID
+		}
+	}()
+	send(w, 202, Job{ID: id, State: "QUEUED"})
+}
+
+func Listen(address string, s *Server) error {
+	host, _, e := net.SplitHostPort(address)
+	if e != nil {
+		return e
+	}
+	if host != "127.0.0.1" && host != "::1" {
+		return fmt.Errorf("listen address must be an explicit loopback IP")
+	}
+	server := &http.Server{Addr: address, Handler: s.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 * 1024}
+	return server.ListenAndServe()
+}

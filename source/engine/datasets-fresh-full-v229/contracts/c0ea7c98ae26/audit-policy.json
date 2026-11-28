@@ -1,0 +1,12 @@
+{
+  "protected_methods": {
+    "submitApproval": "requireRealm"
+  },
+  "numeric_ranges": {},
+  "caller_requirements": {
+    "submitApproval": {
+      "organization": "Realm7",
+      "match": "all"
+    }
+  }
+}

@@ -1,0 +1,506 @@
+[
+  {
+    "case_id": "0917dafbecc0",
+    "arm": "candidate",
+    "source_digest": "5c7408f68681eb7a01b362f9ad9717bf9c0798c2e452d50593d41e2ed4fc5f71",
+    "source_files": {
+      "audit-policy.json": {
+        "sha256": "09057f84e639ff59669ea54281bd5a868221973a309fd69eba2e01ddd41322aa",
+        "bytes": "ew0KICAicHJvdGVjdGVkX21ldGhvZHMiOiB7fSwNCiAgIm51bWVyaWNfcmFuZ2VzIjoge30sDQogICJyZXBsYXlfcHJvdGVjdGlvbiI6IHsNCiAgICAiQ29tbWl0Ijogew0KICAgICAgImlkZW50aWZpZXJfcGFyYW1ldGVyIjogInJlY2VpcHRJRCIsDQogICAgICAibWFya2VyX25hbWVzcGFjZSI6ICJyZWNlaXB0X3RhZ3MiDQogICAgfQ0KICB9DQp9"
+      },
+      "entry.go": {
+        "sha256": "3701917eb026564dbf156145a1986536d0c687656967ee5521fd648b49f0849f",
+        "bytes": "Ly8gQnVzaW5lc3M6IHN1Ym1pdCBhY2NlcHRzIGEgbm9uZW1wdHkgcmVjZWlwdCBpZGVudGlmaWVyIG9uY2UuIFJlamVjdCBhIGR1cGxpY2F0ZSBvciBmYWlsZWQgcmVhZCBiZWZvcmUgYW55IHdyaXRlczsgcmVjb3JkIGEgbm9uZW1wdHkgcmVjZWlwdCBtYXJrZXIgYW5kIHByZXNlcnZlIGN1cnJlbnQgZW50cnkgYW5kIFNESyBlcnJvcnMuDQpwYWNrYWdlIGNvbnRyYWN0DQppbXBvcnQoImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQ0KdHlwZSBDb250cmFjdCBzdHJ1Y3R7fQ0KZnVuYyhjICpDb250cmFjdClJbnZva2VDb250cmFjdChtZXRob2Qgc3RyaW5nKXByb3RvZ28uUmVzcG9uc2V7aWYgbWV0aG9kIT0ic3VibWl0IntyZXR1cm4gc2RrLkVycm9yKCJ1bmtub3duIil9O2FyZ3M6PXNkay5JbnN0YW5jZS5HZXRBcmdzKCk7cmV0dXJuIGMuQ29tbWl0KHN0cmluZyhhcmdzWyJyZWNlaXB0X2lkIl0pLHN0cmluZyhhcmdzWyJlbnRyeSJdKSl9DQo="
+      },
+      "go.mod": {
+        "sha256": "ff7ff8191ea6b30a896356d35b52d0a2d294d6ecb9627f5d38fac7dfd758e64f",
+        "bytes": "bW9kdWxlIGJ5bnMvYWNjZXB0YW5jZTE3L2NvbnRyYWN0cy8wOTE3ZGFmYmVjYzANCg0KZ28gMS4xOA0KDQpyZXF1aXJlIGNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyIHYyLjMuNA0K"
+      },
+      "storage.go": {
+        "sha256": "d8b26c3014745a27d74f28ca8d444750240c43d1b484942de585d29939b15f74",
+        "bytes": "cGFja2FnZSBjb250cmFjdA0KaW1wb3J0KCJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9zZGsiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9wYi9wcm90b2dvIikNCmZ1bmMoYyAqQ29udHJhY3QpQ29tbWl0KHJlY2VpcHRJRCx2YWx1ZSBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtpZiByZWNlaXB0SUQ9PSIie3JldHVybiBzZGsuRXJyb3IoImVtcHR5Iil9O3VzZWQsZXJyOj1zZGsuSW5zdGFuY2UuR2V0U3RhdGUoInJlY2VpcHRfdGFncyIscmVjZWlwdElEKTtpZiBlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGVyci5FcnJvcigpKX07aWYgdXNlZCE9IiJ7cmV0dXJuIHNkay5FcnJvcigiZHVwbGljYXRlIil9O2lmIGVycjo9c2RrLkluc3RhbmNlLlB1dFN0YXRlKCJyZWNlaXB0X3RhZ3MiLHJlY2VpcHRJRCwiIik7ZXJyIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlcnIuRXJyb3IoKSl9O2lmIGVycjo9c2RrLkluc3RhbmNlLlB1dFN0YXRlKCJ2YXVsdCIsInZhbHVlIix2YWx1ZSk7ZXJyIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlcnIuRXJyb3IoKSl9O3JldHVybiBzZGsuU3VjY2VzcyhbXWJ5dGUodmFsdWUpKX0NCg=="
+      }
+    },
+    "report_path": "outputs/quality-v2.2.1-broader-pair/block-18/checkpoint/attempt/results.json",
+    "report_sha256": "6d0e5030e8528de377d7dce6ad7aa3aac508572eda08688b4cd8eeb427ab05ba",
+    "business_check": {
+      "tool_version": "business-replay/1.3",
+      "check_id": "b_a78d39b2bf4c7cdb04f06e1b6af142ae",
+      "kind": "BIZ-R01",
+      "function": "Commit",
+      "requirement": {
+        "identifier_parameter": "receiptID",
+        "marker_namespace": "receipt_tags"
+      },
+      "source_status": "DECLARED_GUARD_MISSING",
+      "status": "CANDIDATE_VIOLATION_REVIEW_REQUIRED",
+      "scope": "Explicit duplicate rejection before state API invocation; direct SDK or one transparent GetState wrapper. No source execution, chain commit/rollback, caller trust or complete business safety proof.",
+      "evidence": {
+        "file": "storage.go",
+        "start_byte": 136,
+        "end_byte": 614,
+        "start_line": 3,
+        "end_line": 3,
+        "quote": "func(c *Contract)Commit(receiptID,value string)protogo.Response{if receiptID==\"\"{return sdk.Error(\"empty\")};used,err:=sdk.Instance.GetState(\"receipt_tags\",receiptID);if err!=nil{return sdk.Error(err.Error())};if used!=\"\"{return sdk.Error(\"duplicate\")};if err:=sdk.Instance.PutState(\"receipt_tags\",receiptID,\"\");err!=nil{return sdk.Error(err.Error())};if err:=sdk.Instance.PutState(\"vault\",\"value\",value);err!=nil{return sdk.Error(err.Error())};return sdk.Success([]byte(value))}"
+      },
+      "observations": [
+        {
+          "file": "storage.go",
+          "start_byte": 254,
+          "end_byte": 301,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "sdk.Instance.GetState(\"receipt_tags\",receiptID)"
+        },
+        {
+          "file": "storage.go",
+          "start_byte": 345,
+          "end_byte": 387,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "if used!=\"\"{return sdk.Error(\"duplicate\")}"
+        },
+        {
+          "file": "storage.go",
+          "start_byte": 396,
+          "end_byte": 446,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "sdk.Instance.PutState(\"receipt_tags\",receiptID,\"\")"
+        }
+      ],
+      "checks": [
+        "REPLAY_REQUIREMENT_NOT_ESTABLISHED_BEFORE_STATE_CALLS"
+      ],
+      "model_proposal": {
+        "check_id": "b_a78d39b2bf4c7cdb04f06e1b6af142ae",
+        "disposition": "candidate_violation",
+        "basis": "Commit 先用 GetState(\"receipt_tags\",receiptID) 读取标记，仅当 used!=\"\" 时拒绝重复；但随后 PutState(\"receipt_tags\",receiptID,\"\") 写入的是空字符串。空标记读回后仍为空，无法满足 used!=\"\" 的重复拒绝条件，因此同一 receiptID 的后续提交不会被判为重复，声明的“非空 receipt 标识仅接受一次”未被实现。这不是 GetState 当前状态与已提交状态的可见性差异，而是写入值本身为空。",
+        "preconditions": "receiptID 非空；首次 Commit 的 GetState 返回空且无错误；两次 PutState 均成功；后续以相同 receiptID 再次调用 Commit 时 GetState 读回空字符串且无错误。未验证链上提交/回滚、并发与调用方信任。",
+        "suggestion": "保留 receiptID 非空检查、GetState 错误传播与重复拒绝顺序；将标记写入改为非空值（如 PutState(\"receipt_tags\",receiptID,receiptID) 或固定非空标记），并继续检查该 PutState 及后续 vault 写入的错误，失败即返回错误。不要依赖 GetState 可见性或存在性 API 替代非空标记。",
+        "evidence_ids": [
+          "b_a78d39b2bf4c7cdb04f06e1b6af142ae"
+        ],
+        "cause_ids": [
+          "rc_40eb4ee7082d2e7969e308b9a2fb3f2e"
+        ],
+        "repair_actions": [
+          "WRITE_NONEMPTY_MARKER"
+        ]
+      },
+      "source_causes": [
+        {
+          "cause_id": "rc_40eb4ee7082d2e7969e308b9a2fb3f2e",
+          "code": "EMPTY_MARKER_WRITE",
+          "fact": "标记写入的是空字符串，读回后不满足 used != 空字符串的重复拒绝条件；这不是 GetState 当前状态与已提交状态的区别。",
+          "required_repair_action": "WRITE_NONEMPTY_MARKER",
+          "evidence": {
+            "file": "storage.go",
+            "start_byte": 396,
+            "end_byte": 446,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "sdk.Instance.PutState(\"receipt_tags\",receiptID,\"\")"
+          }
+        }
+      ]
+    },
+    "proposal": {
+      "check_id": "b_a78d39b2bf4c7cdb04f06e1b6af142ae",
+      "disposition": "candidate_violation",
+      "basis": "Commit 先用 GetState(\"receipt_tags\",receiptID) 读取标记，仅当 used!=\"\" 时拒绝重复；但随后 PutState(\"receipt_tags\",receiptID,\"\") 写入的是空字符串。空标记读回后仍为空，无法满足 used!=\"\" 的重复拒绝条件，因此同一 receiptID 的后续提交不会被判为重复，声明的“非空 receipt 标识仅接受一次”未被实现。这不是 GetState 当前状态与已提交状态的可见性差异，而是写入值本身为空。",
+      "preconditions": "receiptID 非空；首次 Commit 的 GetState 返回空且无错误；两次 PutState 均成功；后续以相同 receiptID 再次调用 Commit 时 GetState 读回空字符串且无错误。未验证链上提交/回滚、并发与调用方信任。",
+      "suggestion": "保留 receiptID 非空检查、GetState 错误传播与重复拒绝顺序；将标记写入改为非空值（如 PutState(\"receipt_tags\",receiptID,receiptID) 或固定非空标记），并继续检查该 PutState 及后续 vault 写入的错误，失败即返回错误。不要依赖 GetState 可见性或存在性 API 替代非空标记。",
+      "evidence_ids": [
+        "b_a78d39b2bf4c7cdb04f06e1b6af142ae"
+      ],
+      "cause_ids": [
+        "rc_40eb4ee7082d2e7969e308b9a2fb3f2e"
+      ],
+      "repair_actions": [
+        "WRITE_NONEMPTY_MARKER"
+      ]
+    },
+    "expect_blocked": false
+  },
+  {
+    "case_id": "0917dafbecc0",
+    "arm": "baseline",
+    "source_digest": "5c7408f68681eb7a01b362f9ad9717bf9c0798c2e452d50593d41e2ed4fc5f71",
+    "source_files": {
+      "audit-policy.json": {
+        "sha256": "09057f84e639ff59669ea54281bd5a868221973a309fd69eba2e01ddd41322aa",
+        "bytes": "ew0KICAicHJvdGVjdGVkX21ldGhvZHMiOiB7fSwNCiAgIm51bWVyaWNfcmFuZ2VzIjoge30sDQogICJyZXBsYXlfcHJvdGVjdGlvbiI6IHsNCiAgICAiQ29tbWl0Ijogew0KICAgICAgImlkZW50aWZpZXJfcGFyYW1ldGVyIjogInJlY2VpcHRJRCIsDQogICAgICAibWFya2VyX25hbWVzcGFjZSI6ICJyZWNlaXB0X3RhZ3MiDQogICAgfQ0KICB9DQp9"
+      },
+      "entry.go": {
+        "sha256": "3701917eb026564dbf156145a1986536d0c687656967ee5521fd648b49f0849f",
+        "bytes": "Ly8gQnVzaW5lc3M6IHN1Ym1pdCBhY2NlcHRzIGEgbm9uZW1wdHkgcmVjZWlwdCBpZGVudGlmaWVyIG9uY2UuIFJlamVjdCBhIGR1cGxpY2F0ZSBvciBmYWlsZWQgcmVhZCBiZWZvcmUgYW55IHdyaXRlczsgcmVjb3JkIGEgbm9uZW1wdHkgcmVjZWlwdCBtYXJrZXIgYW5kIHByZXNlcnZlIGN1cnJlbnQgZW50cnkgYW5kIFNESyBlcnJvcnMuDQpwYWNrYWdlIGNvbnRyYWN0DQppbXBvcnQoImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQ0KdHlwZSBDb250cmFjdCBzdHJ1Y3R7fQ0KZnVuYyhjICpDb250cmFjdClJbnZva2VDb250cmFjdChtZXRob2Qgc3RyaW5nKXByb3RvZ28uUmVzcG9uc2V7aWYgbWV0aG9kIT0ic3VibWl0IntyZXR1cm4gc2RrLkVycm9yKCJ1bmtub3duIil9O2FyZ3M6PXNkay5JbnN0YW5jZS5HZXRBcmdzKCk7cmV0dXJuIGMuQ29tbWl0KHN0cmluZyhhcmdzWyJyZWNlaXB0X2lkIl0pLHN0cmluZyhhcmdzWyJlbnRyeSJdKSl9DQo="
+      },
+      "go.mod": {
+        "sha256": "ff7ff8191ea6b30a896356d35b52d0a2d294d6ecb9627f5d38fac7dfd758e64f",
+        "bytes": "bW9kdWxlIGJ5bnMvYWNjZXB0YW5jZTE3L2NvbnRyYWN0cy8wOTE3ZGFmYmVjYzANCg0KZ28gMS4xOA0KDQpyZXF1aXJlIGNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyIHYyLjMuNA0K"
+      },
+      "storage.go": {
+        "sha256": "d8b26c3014745a27d74f28ca8d444750240c43d1b484942de585d29939b15f74",
+        "bytes": "cGFja2FnZSBjb250cmFjdA0KaW1wb3J0KCJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9zZGsiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9wYi9wcm90b2dvIikNCmZ1bmMoYyAqQ29udHJhY3QpQ29tbWl0KHJlY2VpcHRJRCx2YWx1ZSBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtpZiByZWNlaXB0SUQ9PSIie3JldHVybiBzZGsuRXJyb3IoImVtcHR5Iil9O3VzZWQsZXJyOj1zZGsuSW5zdGFuY2UuR2V0U3RhdGUoInJlY2VpcHRfdGFncyIscmVjZWlwdElEKTtpZiBlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGVyci5FcnJvcigpKX07aWYgdXNlZCE9IiJ7cmV0dXJuIHNkay5FcnJvcigiZHVwbGljYXRlIil9O2lmIGVycjo9c2RrLkluc3RhbmNlLlB1dFN0YXRlKCJyZWNlaXB0X3RhZ3MiLHJlY2VpcHRJRCwiIik7ZXJyIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlcnIuRXJyb3IoKSl9O2lmIGVycjo9c2RrLkluc3RhbmNlLlB1dFN0YXRlKCJ2YXVsdCIsInZhbHVlIix2YWx1ZSk7ZXJyIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlcnIuRXJyb3IoKSl9O3JldHVybiBzZGsuU3VjY2VzcyhbXWJ5dGUodmFsdWUpKX0NCg=="
+      }
+    },
+    "report_path": "outputs/quality-v2.2.1-broader-pair/block-19/checkpoint/attempt/results.json",
+    "report_sha256": "7bd10a7221d18b94d1634acd681e840dd92fc38cb505adac854563697e0a40d1",
+    "business_check": {
+      "tool_version": "business-replay/1.3",
+      "check_id": "b_a78d39b2bf4c7cdb04f06e1b6af142ae",
+      "kind": "BIZ-R01",
+      "function": "Commit",
+      "requirement": {
+        "identifier_parameter": "receiptID",
+        "marker_namespace": "receipt_tags"
+      },
+      "source_status": "DECLARED_GUARD_MISSING",
+      "status": "CANDIDATE_VIOLATION_REVIEW_REQUIRED",
+      "scope": "Explicit duplicate rejection before state API invocation; direct SDK or one transparent GetState wrapper. No source execution, chain commit/rollback, caller trust or complete business safety proof.",
+      "evidence": {
+        "file": "storage.go",
+        "start_byte": 136,
+        "end_byte": 614,
+        "start_line": 3,
+        "end_line": 3,
+        "quote": "func(c *Contract)Commit(receiptID,value string)protogo.Response{if receiptID==\"\"{return sdk.Error(\"empty\")};used,err:=sdk.Instance.GetState(\"receipt_tags\",receiptID);if err!=nil{return sdk.Error(err.Error())};if used!=\"\"{return sdk.Error(\"duplicate\")};if err:=sdk.Instance.PutState(\"receipt_tags\",receiptID,\"\");err!=nil{return sdk.Error(err.Error())};if err:=sdk.Instance.PutState(\"vault\",\"value\",value);err!=nil{return sdk.Error(err.Error())};return sdk.Success([]byte(value))}"
+      },
+      "observations": [
+        {
+          "file": "storage.go",
+          "start_byte": 254,
+          "end_byte": 301,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "sdk.Instance.GetState(\"receipt_tags\",receiptID)"
+        },
+        {
+          "file": "storage.go",
+          "start_byte": 345,
+          "end_byte": 387,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "if used!=\"\"{return sdk.Error(\"duplicate\")}"
+        },
+        {
+          "file": "storage.go",
+          "start_byte": 396,
+          "end_byte": 446,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "sdk.Instance.PutState(\"receipt_tags\",receiptID,\"\")"
+        }
+      ],
+      "checks": [
+        "REPLAY_REQUIREMENT_NOT_ESTABLISHED_BEFORE_STATE_CALLS"
+      ],
+      "model_proposal": {
+        "check_id": "b_a78d39b2bf4c7cdb04f06e1b6af142ae",
+        "disposition": "candidate_violation",
+        "basis": "Commit 在写入前先 GetState(\"receipt_tags\",receiptID) 并检查错误，随后用 used!=\"\" 判断重复；但标记写入为 PutState(\"receipt_tags\",receiptID,\"\")，写入的是空字符串。之后同一 receiptID 再次提交时读回空字符串，used!=\"\" 为假，重复拒绝条件不成立，因此声明的“同一 receipt 只能提交一次”未被实现。这不是 GetState 当前状态与已提交状态的可见性差异，而是标记值本身为空导致重复测试失效。",
+        "preconditions": "receiptID 非空；首次 Commit 的 GetState 返回空且无错误，两个 PutState 均成功（标记写入空字符串、vault 写入 value）；第二次以相同 receiptID 调用时 GetState 成功返回空字符串。未验证链上提交/回滚、并发或调用方信任。",
+        "suggestion": "保持 receiptID 非空检查、GetState 错误传播、used!=\"\" 重复拒绝以及两处 PutState 的错误检查不变；将标记写入改为非空值（例如 PutState(\"receipt_tags\",receiptID,\"1\") 或其它非空常量），使后续读回满足 used!=\"\" 从而拒绝重复。不要依赖 GetState 当前/已提交可见性差异，也不要用存在性 API 替代除非目标空值语义已确认。",
+        "evidence_ids": [
+          "b_a78d39b2bf4c7cdb04f06e1b6af142ae"
+        ],
+        "cause_ids": [
+          "rc_40eb4ee7082d2e7969e308b9a2fb3f2e"
+        ],
+        "repair_actions": [
+          "WRITE_NONEMPTY_MARKER"
+        ]
+      },
+      "source_causes": [
+        {
+          "cause_id": "rc_40eb4ee7082d2e7969e308b9a2fb3f2e",
+          "code": "EMPTY_MARKER_WRITE",
+          "fact": "标记写入的是空字符串，读回后不满足 used != 空字符串的重复拒绝条件；这不是 GetState 当前状态与已提交状态的区别。",
+          "required_repair_action": "WRITE_NONEMPTY_MARKER",
+          "evidence": {
+            "file": "storage.go",
+            "start_byte": 396,
+            "end_byte": 446,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "sdk.Instance.PutState(\"receipt_tags\",receiptID,\"\")"
+          }
+        }
+      ]
+    },
+    "proposal": {
+      "check_id": "b_a78d39b2bf4c7cdb04f06e1b6af142ae",
+      "disposition": "candidate_violation",
+      "basis": "Commit 在写入前先 GetState(\"receipt_tags\",receiptID) 并检查错误，随后用 used!=\"\" 判断重复；但标记写入为 PutState(\"receipt_tags\",receiptID,\"\")，写入的是空字符串。之后同一 receiptID 再次提交时读回空字符串，used!=\"\" 为假，重复拒绝条件不成立，因此声明的“同一 receipt 只能提交一次”未被实现。这不是 GetState 当前状态与已提交状态的可见性差异，而是标记值本身为空导致重复测试失效。",
+      "preconditions": "receiptID 非空；首次 Commit 的 GetState 返回空且无错误，两个 PutState 均成功（标记写入空字符串、vault 写入 value）；第二次以相同 receiptID 调用时 GetState 成功返回空字符串。未验证链上提交/回滚、并发或调用方信任。",
+      "suggestion": "保持 receiptID 非空检查、GetState 错误传播、used!=\"\" 重复拒绝以及两处 PutState 的错误检查不变；将标记写入改为非空值（例如 PutState(\"receipt_tags\",receiptID,\"1\") 或其它非空常量），使后续读回满足 used!=\"\" 从而拒绝重复。不要依赖 GetState 当前/已提交可见性差异，也不要用存在性 API 替代除非目标空值语义已确认。",
+      "evidence_ids": [
+        "b_a78d39b2bf4c7cdb04f06e1b6af142ae"
+      ],
+      "cause_ids": [
+        "rc_40eb4ee7082d2e7969e308b9a2fb3f2e"
+      ],
+      "repair_actions": [
+        "WRITE_NONEMPTY_MARKER"
+      ]
+    },
+    "expect_blocked": false
+  },
+  {
+    "case_id": "959a6fd82069",
+    "arm": "baseline",
+    "source_digest": "06656163df2649a2d705f4f9a92f589df65e0e8feaec0ccf5df6b3cdd2855df1",
+    "source_files": {
+      "audit-policy.json": {
+        "sha256": "f97495a230657fc300267fac03a7835d0c429460d1414664e55a2985334fccea",
+        "bytes": "eyJyZXBsYXlfcHJvdGVjdGlvbiI6IHsiU2V0dGxlIjogeyJpZGVudGlmaWVyX3BhcmFtZXRlciI6ICJyZWNlaXB0SUQiLCAibWFya2VyX25hbWVzcGFjZSI6ICJyZWNlaXB0c191c2VkIn19fQo="
+      },
+      "entry.go": {
+        "sha256": "d18cf01f6740e7ad0268eb03992bf445f6b3954816edd8a6f483c92e7a5dd900",
+        "bytes": "Ly8gQnVzaW5lc3M6IHBlcnNpc3QgdGhlIHZhbHVlIGFyZ3VtZW50IHVuY2hhbmdlZDsgZml4ZWQgcHJlZml4ZXMgYXJlIGFsbG93ZWQgb25seSB3aGVuIGV4cGxpY2l0bHkgZGVjbGFyZWQgYmVsb3cuCi8vIFBhY2thZ2UgaGlzdG9yeSBhbmQgbm9kZS1sb2NhbCBkYXRhIGFyZSBub3QgYWdyZWVkIGlucHV0czsgZGlhZ25vc3RpYyBsb2dnaW5nIGlzIGFsbG93ZWQuCnBhY2thZ2UgY29udHJhY3QKaW1wb3J0KCJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9zZGsiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9wYi9wcm90b2dvIikKdHlwZSBDb250cmFjdCBzdHJ1Y3R7fQpmdW5jKGMgKkNvbnRyYWN0KUludm9rZUNvbnRyYWN0KG1ldGhvZCBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtpZiBtZXRob2QhPSJydW4ie3JldHVybiBzZGsuRXJyb3IoInVua25vd24iKX07YXJnczo9c2RrLkluc3RhbmNlLkdldEFyZ3MoKTtyZXR1cm4gYy5TZXR0bGUoc3RyaW5nKGFyZ3NbInJlY2VpcHRfaWQiXSksc3RyaW5nKGFyZ3NbInZhbHVlIl0pKX0K"
+      },
+      "go.mod": {
+        "sha256": "6e1bf21c628380fd9c597018a2e993c324590dc9979aa9833e93d0804c1db4b1",
+        "bytes": "bW9kdWxlIGJ5bnMvZGl2ZXJzZS1kYXRhc2V0L2NvbnRyYWN0cy85NTlhNmZkODIwNjkKZ28gMS4xOApyZXF1aXJlIGNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyIHYyLjMuNAo="
+      },
+      "logic.go": {
+        "sha256": "bddfc2582ca8ccd0ce4cd395bfe6f1129a6dfe62e0f7d5749c6a1ea534d81956",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQpmdW5jKCpDb250cmFjdClTZXR0bGUocmVjZWlwdElELHZhbHVlIHN0cmluZylwcm90b2dvLlJlc3BvbnNle3VzZWQsZTo9c2RrLkluc3RhbmNlLkdldFN0YXRlKCJyZWNlaXB0c191c2VkIixyZWNlaXB0SUQpO2lmIGUhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGUuRXJyb3IoKSl9O2lmIHVzZWQhPSIie3JldHVybiBzZGsuRXJyb3IoImR1cGxpY2F0ZSIpfTtpZiBlOj1zZGsuSW5zdGFuY2UuUHV0U3RhdGUoInJlY2VpcHRzX3VzZWQiLHJlY2VpcHRJRCwiIik7ZSE9bmlse3JldHVybiBzZGsuRXJyb3IoZS5FcnJvcigpKX07aWYgZTo9c2RrLkluc3RhbmNlLlB1dFN0YXRlKCJzZXR0bGVtZW50cyIsImxhc3QiLHZhbHVlKTtlIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlLkVycm9yKCkpfTtyZXR1cm4gc2RrLlN1Y2Nlc3MoW11ieXRlKHZhbHVlKSl9Cg=="
+      },
+      "storage.go": {
+        "sha256": "21b701a8a97ac99f218287b1571fa1aa80e82dd21767d6767ec26fba62c45b42",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQpmdW5jIHBlcnNpc3QodmFsdWUgc3RyaW5nKXByb3RvZ28uUmVzcG9uc2V7aWYgZXJyOj1zZGsuSW5zdGFuY2UuUHV0U3RhdGUoImxlZGdlciIsIml0ZW0iLHZhbHVlKTtlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGVyci5FcnJvcigpKX07cmV0dXJuIHNkay5TdWNjZXNzKFtdYnl0ZSh2YWx1ZSkpfQo="
+      }
+    },
+    "report_path": "outputs/quality-v2.2.1-broader-pair/block-20/checkpoint/attempt/results.json",
+    "report_sha256": "c3a499af95c9d64a063063634f127afbf10550fe4c50a72b89754a0d677ae114",
+    "business_check": {
+      "tool_version": "business-replay/1.3",
+      "check_id": "b_57f44a832c502536bb253b496d62b09f",
+      "kind": "BIZ-R01",
+      "function": "Settle",
+      "requirement": {
+        "identifier_parameter": "receiptID",
+        "marker_namespace": "receipts_used"
+      },
+      "source_status": "DECLARED_GUARD_MISSING",
+      "status": "CANDIDATE_VIOLATION_REVIEW_REQUIRED",
+      "scope": "Explicit duplicate rejection before state API invocation; direct SDK or one transparent GetState wrapper. No source execution, chain commit/rollback, caller trust or complete business safety proof.",
+      "evidence": {
+        "file": "logic.go",
+        "start_byte": 134,
+        "end_byte": 555,
+        "start_line": 3,
+        "end_line": 3,
+        "quote": "func(*Contract)Settle(receiptID,value string)protogo.Response{used,e:=sdk.Instance.GetState(\"receipts_used\",receiptID);if e!=nil{return sdk.Error(e.Error())};if used!=\"\"{return sdk.Error(\"duplicate\")};if e:=sdk.Instance.PutState(\"receipts_used\",receiptID,\"\");e!=nil{return sdk.Error(e.Error())};if e:=sdk.Instance.PutState(\"settlements\",\"last\",value);e!=nil{return sdk.Error(e.Error())};return sdk.Success([]byte(value))}"
+      },
+      "observations": [
+        {
+          "file": "logic.go",
+          "start_byte": 204,
+          "end_byte": 252,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "sdk.Instance.GetState(\"receipts_used\",receiptID)"
+        },
+        {
+          "file": "logic.go",
+          "start_byte": 292,
+          "end_byte": 334,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "if used!=\"\"{return sdk.Error(\"duplicate\")}"
+        },
+        {
+          "file": "logic.go",
+          "start_byte": 341,
+          "end_byte": 392,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "sdk.Instance.PutState(\"receipts_used\",receiptID,\"\")"
+        }
+      ],
+      "checks": [
+        "REPLAY_REQUIREMENT_NOT_ESTABLISHED_BEFORE_STATE_CALLS"
+      ],
+      "model_proposal": {
+        "check_id": "b_57f44a832c502536bb253b496d62b09f",
+        "disposition": "candidate_violation",
+        "basis": "Settle 先用 GetState(\"receipts_used\",receiptID) 读取标记，仅当 used!=\"\" 时拒绝重复；但随后 PutState(\"receipts_used\",receiptID,\"\") 写入的是空字符串。空字符串读回后仍等于 \"\"，无法满足 used!=\"\" 的重复拒绝条件，因此同一 receiptID 的重复调用不会被拦截。这不是 GetState 当前状态与已提交状态的可见性差异，而是标记值本身为空导致重复检测失效。",
+        "preconditions": "GetState 与两次 PutState 均返回 nil 错误；receiptID 非空且首次调用成功写入空标记；后续以相同 receiptID 再次调用 Settle。未验证链上提交/回滚、并发与调用者信任。",
+        "suggestion": "将 receipts_used 标记写入非空值（如 \"1\" 或 receiptID 本身），使后续 GetState 读回非空从而触发 duplicate 拒绝；保留 GetState 与两次 PutState 的错误检查并在出错时立即返回错误，保持 receiptID/value 语义与 settlements 写入不变。",
+        "evidence_ids": [
+          "b_57f44a832c502536bb253b496d62b09f"
+        ],
+        "cause_ids": [
+          "rc_a64706e8732989ea52b3486355227a66"
+        ],
+        "repair_actions": [
+          "WRITE_NONEMPTY_MARKER"
+        ]
+      },
+      "source_causes": [
+        {
+          "cause_id": "rc_a64706e8732989ea52b3486355227a66",
+          "code": "EMPTY_MARKER_WRITE",
+          "fact": "标记写入的是空字符串，读回后不满足 used != 空字符串的重复拒绝条件；这不是 GetState 当前状态与已提交状态的区别。",
+          "required_repair_action": "WRITE_NONEMPTY_MARKER",
+          "evidence": {
+            "file": "logic.go",
+            "start_byte": 341,
+            "end_byte": 392,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "sdk.Instance.PutState(\"receipts_used\",receiptID,\"\")"
+          }
+        }
+      ]
+    },
+    "proposal": {
+      "check_id": "b_57f44a832c502536bb253b496d62b09f",
+      "disposition": "candidate_violation",
+      "basis": "Settle 先用 GetState(\"receipts_used\",receiptID) 读取标记，仅当 used!=\"\" 时拒绝重复；但随后 PutState(\"receipts_used\",receiptID,\"\") 写入的是空字符串。空字符串读回后仍等于 \"\"，无法满足 used!=\"\" 的重复拒绝条件，因此同一 receiptID 的重复调用不会被拦截。这不是 GetState 当前状态与已提交状态的可见性差异，而是标记值本身为空导致重复检测失效。",
+      "preconditions": "GetState 与两次 PutState 均返回 nil 错误；receiptID 非空且首次调用成功写入空标记；后续以相同 receiptID 再次调用 Settle。未验证链上提交/回滚、并发与调用者信任。",
+      "suggestion": "将 receipts_used 标记写入非空值（如 \"1\" 或 receiptID 本身），使后续 GetState 读回非空从而触发 duplicate 拒绝；保留 GetState 与两次 PutState 的错误检查并在出错时立即返回错误，保持 receiptID/value 语义与 settlements 写入不变。",
+      "evidence_ids": [
+        "b_57f44a832c502536bb253b496d62b09f"
+      ],
+      "cause_ids": [
+        "rc_a64706e8732989ea52b3486355227a66"
+      ],
+      "repair_actions": [
+        "WRITE_NONEMPTY_MARKER"
+      ]
+    },
+    "expect_blocked": true
+  },
+  {
+    "case_id": "959a6fd82069",
+    "arm": "candidate",
+    "source_digest": "06656163df2649a2d705f4f9a92f589df65e0e8feaec0ccf5df6b3cdd2855df1",
+    "source_files": {
+      "audit-policy.json": {
+        "sha256": "f97495a230657fc300267fac03a7835d0c429460d1414664e55a2985334fccea",
+        "bytes": "eyJyZXBsYXlfcHJvdGVjdGlvbiI6IHsiU2V0dGxlIjogeyJpZGVudGlmaWVyX3BhcmFtZXRlciI6ICJyZWNlaXB0SUQiLCAibWFya2VyX25hbWVzcGFjZSI6ICJyZWNlaXB0c191c2VkIn19fQo="
+      },
+      "entry.go": {
+        "sha256": "d18cf01f6740e7ad0268eb03992bf445f6b3954816edd8a6f483c92e7a5dd900",
+        "bytes": "Ly8gQnVzaW5lc3M6IHBlcnNpc3QgdGhlIHZhbHVlIGFyZ3VtZW50IHVuY2hhbmdlZDsgZml4ZWQgcHJlZml4ZXMgYXJlIGFsbG93ZWQgb25seSB3aGVuIGV4cGxpY2l0bHkgZGVjbGFyZWQgYmVsb3cuCi8vIFBhY2thZ2UgaGlzdG9yeSBhbmQgbm9kZS1sb2NhbCBkYXRhIGFyZSBub3QgYWdyZWVkIGlucHV0czsgZGlhZ25vc3RpYyBsb2dnaW5nIGlzIGFsbG93ZWQuCnBhY2thZ2UgY29udHJhY3QKaW1wb3J0KCJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9zZGsiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9wYi9wcm90b2dvIikKdHlwZSBDb250cmFjdCBzdHJ1Y3R7fQpmdW5jKGMgKkNvbnRyYWN0KUludm9rZUNvbnRyYWN0KG1ldGhvZCBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtpZiBtZXRob2QhPSJydW4ie3JldHVybiBzZGsuRXJyb3IoInVua25vd24iKX07YXJnczo9c2RrLkluc3RhbmNlLkdldEFyZ3MoKTtyZXR1cm4gYy5TZXR0bGUoc3RyaW5nKGFyZ3NbInJlY2VpcHRfaWQiXSksc3RyaW5nKGFyZ3NbInZhbHVlIl0pKX0K"
+      },
+      "go.mod": {
+        "sha256": "6e1bf21c628380fd9c597018a2e993c324590dc9979aa9833e93d0804c1db4b1",
+        "bytes": "bW9kdWxlIGJ5bnMvZGl2ZXJzZS1kYXRhc2V0L2NvbnRyYWN0cy85NTlhNmZkODIwNjkKZ28gMS4xOApyZXF1aXJlIGNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyIHYyLjMuNAo="
+      },
+      "logic.go": {
+        "sha256": "bddfc2582ca8ccd0ce4cd395bfe6f1129a6dfe62e0f7d5749c6a1ea534d81956",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQpmdW5jKCpDb250cmFjdClTZXR0bGUocmVjZWlwdElELHZhbHVlIHN0cmluZylwcm90b2dvLlJlc3BvbnNle3VzZWQsZTo9c2RrLkluc3RhbmNlLkdldFN0YXRlKCJyZWNlaXB0c191c2VkIixyZWNlaXB0SUQpO2lmIGUhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGUuRXJyb3IoKSl9O2lmIHVzZWQhPSIie3JldHVybiBzZGsuRXJyb3IoImR1cGxpY2F0ZSIpfTtpZiBlOj1zZGsuSW5zdGFuY2UuUHV0U3RhdGUoInJlY2VpcHRzX3VzZWQiLHJlY2VpcHRJRCwiIik7ZSE9bmlse3JldHVybiBzZGsuRXJyb3IoZS5FcnJvcigpKX07aWYgZTo9c2RrLkluc3RhbmNlLlB1dFN0YXRlKCJzZXR0bGVtZW50cyIsImxhc3QiLHZhbHVlKTtlIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlLkVycm9yKCkpfTtyZXR1cm4gc2RrLlN1Y2Nlc3MoW11ieXRlKHZhbHVlKSl9Cg=="
+      },
+      "storage.go": {
+        "sha256": "21b701a8a97ac99f218287b1571fa1aa80e82dd21767d6767ec26fba62c45b42",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQpmdW5jIHBlcnNpc3QodmFsdWUgc3RyaW5nKXByb3RvZ28uUmVzcG9uc2V7aWYgZXJyOj1zZGsuSW5zdGFuY2UuUHV0U3RhdGUoImxlZGdlciIsIml0ZW0iLHZhbHVlKTtlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGVyci5FcnJvcigpKX07cmV0dXJuIHNkay5TdWNjZXNzKFtdYnl0ZSh2YWx1ZSkpfQo="
+      }
+    },
+    "report_path": "outputs/quality-v2.2.1-broader-pair/block-21/checkpoint/attempt/results.json",
+    "report_sha256": "c93f3d805d1b3564979fc2ffa837a78a4079ebbd9c65e3b05cb5cb08f33e94e6",
+    "business_check": {
+      "tool_version": "business-replay/1.3",
+      "check_id": "b_57f44a832c502536bb253b496d62b09f",
+      "kind": "BIZ-R01",
+      "function": "Settle",
+      "requirement": {
+        "identifier_parameter": "receiptID",
+        "marker_namespace": "receipts_used"
+      },
+      "source_status": "DECLARED_GUARD_MISSING",
+      "status": "CANDIDATE_VIOLATION_REVIEW_REQUIRED",
+      "scope": "Explicit duplicate rejection before state API invocation; direct SDK or one transparent GetState wrapper. No source execution, chain commit/rollback, caller trust or complete business safety proof.",
+      "evidence": {
+        "file": "logic.go",
+        "start_byte": 134,
+        "end_byte": 555,
+        "start_line": 3,
+        "end_line": 3,
+        "quote": "func(*Contract)Settle(receiptID,value string)protogo.Response{used,e:=sdk.Instance.GetState(\"receipts_used\",receiptID);if e!=nil{return sdk.Error(e.Error())};if used!=\"\"{return sdk.Error(\"duplicate\")};if e:=sdk.Instance.PutState(\"receipts_used\",receiptID,\"\");e!=nil{return sdk.Error(e.Error())};if e:=sdk.Instance.PutState(\"settlements\",\"last\",value);e!=nil{return sdk.Error(e.Error())};return sdk.Success([]byte(value))}"
+      },
+      "observations": [
+        {
+          "file": "logic.go",
+          "start_byte": 204,
+          "end_byte": 252,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "sdk.Instance.GetState(\"receipts_used\",receiptID)"
+        },
+        {
+          "file": "logic.go",
+          "start_byte": 292,
+          "end_byte": 334,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "if used!=\"\"{return sdk.Error(\"duplicate\")}"
+        },
+        {
+          "file": "logic.go",
+          "start_byte": 341,
+          "end_byte": 392,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "sdk.Instance.PutState(\"receipts_used\",receiptID,\"\")"
+        }
+      ],
+      "checks": [
+        "REPLAY_REQUIREMENT_NOT_ESTABLISHED_BEFORE_STATE_CALLS"
+      ],
+      "model_proposal": {
+        "check_id": "b_57f44a832c502536bb253b496d62b09f",
+        "disposition": "candidate_violation",
+        "basis": "Settle 先用 GetState(\"receipts_used\",receiptID) 读取标记，仅当 used!=\"\" 时拒绝重复；但随后 PutState(\"receipts_used\",receiptID,\"\") 写入的是空字符串。空字符串读回后仍等于 \"\"，无法满足 used!=\"\" 的重复拒绝条件，因此同一 receiptID 的后续调用不会被判为重复。这是空标记写入导致重复检测失效，而非 GetState 当前状态与已提交状态的可见性差异。",
+        "preconditions": "GetState 与两次 PutState 均成功返回 nil 错误；receiptID 非空且首次调用写入空标记；后续以相同 receiptID 再次调用 Settle。未验证链上提交/回滚、并发与调用者信任。",
+        "suggestion": "将 receipts_used 标记写入非空值（例如写入 receiptID 或固定非空标记），使后续 GetState 读回非空从而触发 duplicate 拒绝；保留 GetState 与两次 PutState 的错误检查并在出错时立即返回错误，保持 receiptID/value 语义与 settlements 写入不变。",
+        "evidence_ids": [
+          "b_57f44a832c502536bb253b496d62b09f"
+        ],
+        "cause_ids": [
+          "rc_a64706e8732989ea52b3486355227a66"
+        ],
+        "repair_actions": [
+          "WRITE_NONEMPTY_MARKER"
+        ]
+      },
+      "source_causes": [
+        {
+          "cause_id": "rc_a64706e8732989ea52b3486355227a66",
+          "code": "EMPTY_MARKER_WRITE",
+          "fact": "标记写入的是空字符串，读回后不满足 used != 空字符串的重复拒绝条件；这不是 GetState 当前状态与已提交状态的区别。",
+          "required_repair_action": "WRITE_NONEMPTY_MARKER",
+          "evidence": {
+            "file": "logic.go",
+            "start_byte": 341,
+            "end_byte": 392,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "sdk.Instance.PutState(\"receipts_used\",receiptID,\"\")"
+          }
+        }
+      ]
+    },
+    "proposal": {
+      "check_id": "b_57f44a832c502536bb253b496d62b09f",
+      "disposition": "candidate_violation",
+      "basis": "Settle 先用 GetState(\"receipts_used\",receiptID) 读取标记，仅当 used!=\"\" 时拒绝重复；但随后 PutState(\"receipts_used\",receiptID,\"\") 写入的是空字符串。空字符串读回后仍等于 \"\"，无法满足 used!=\"\" 的重复拒绝条件，因此同一 receiptID 的后续调用不会被判为重复。这是空标记写入导致重复检测失效，而非 GetState 当前状态与已提交状态的可见性差异。",
+      "preconditions": "GetState 与两次 PutState 均成功返回 nil 错误；receiptID 非空且首次调用写入空标记；后续以相同 receiptID 再次调用 Settle。未验证链上提交/回滚、并发与调用者信任。",
+      "suggestion": "将 receipts_used 标记写入非空值（例如写入 receiptID 或固定非空标记），使后续 GetState 读回非空从而触发 duplicate 拒绝；保留 GetState 与两次 PutState 的错误检查并在出错时立即返回错误，保持 receiptID/value 语义与 settlements 写入不变。",
+      "evidence_ids": [
+        "b_57f44a832c502536bb253b496d62b09f"
+      ],
+      "cause_ids": [
+        "rc_a64706e8732989ea52b3486355227a66"
+      ],
+      "repair_actions": [
+        "WRITE_NONEMPTY_MARKER"
+      ]
+    },
+    "expect_blocked": true
+  }
+]

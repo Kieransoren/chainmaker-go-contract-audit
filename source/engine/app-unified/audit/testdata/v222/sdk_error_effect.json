@@ -1,0 +1,96 @@
+[
+  {
+    "arm": "baseline",
+    "case_id": "e0a584b0233f",
+    "report_id": "0762f99566d392f1fb9a814f33d84569",
+    "report_path": "outputs/quality-v2.2.1-broader-pair/block-02/checkpoint/attempt/results.json",
+    "report_sha256": "37895c3e293e1883bb617af9b98c89d3d4234eba89340a2a293e26098a8261f9",
+    "source_path": "datasets-transfer-v15/contracts/e0a584b0233f",
+    "source_digest": "3675c9919aba633a1b8774e23c95c00ed2056e5f6ce68da1ae2c59ca8229750c",
+    "source_files": {
+      "entry.go": {
+        "sha256": "8ea6de1ec8795d6c6c1c06bb6218569ff35c67c6227f9b778c411f68aca5fd4d",
+        "bytes": "Ly8gQnVzaW5lc3M6IHRyYW5zZmVyIGV4YWN0bHkgdGhlIHN1cHBsaWVkIGFtb3VudCBiZXR3ZWVuIGRpZmZlcmVudCBhY2NvdW50cywgY29uc2VydmluZyB0aGUgc3VtIG92ZXIgdW5pcXVlIGxlZGdlciBrZXlzLgovLyBBbW91bnQgaXMgbm9ubmVnYXRpdmU7IHplcm8gaXMgYWxsb3dlZC4gUmVqZWN0IG5lZ2F0aXZlIGluaXRpYWwgYmFsYW5jZXMuIFJlamVjdCBpZGVudGl0eS1vZi1hY2NvdW50LCBwYXJzZS9yZWFkIGVycm9ycyBhbmQgaW52YWxpZCBhbW91bnRzIGJlZm9yZSBzdGF0ZSB3cml0ZXM7IHByb3BhZ2F0ZSBldmVyeSB3cml0ZSBlcnJvci4KcGFja2FnZSBjb250cmFjdAppbXBvcnQoImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQp0eXBlIENvbnRyYWN0IHN0cnVjdHt9CmZ1bmMoKkNvbnRyYWN0KUludm9rZUNvbnRyYWN0KG1ldGhvZCBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtpZiBtZXRob2QhPSJtb3ZlIntyZXR1cm4gc2RrLkVycm9yKCJ1bmtub3duIil9O3JldHVybiBNb3ZlKCl9Cg=="
+      },
+      "go.mod": {
+        "sha256": "cbbdcb4657707781876885189daa6ed1b313177f551b5a0674d7d84fd87381c7",
+        "bytes": "bW9kdWxlIGJ5bnMvdHJhbnNmZXItZGF0YXNldC9jb250cmFjdHMvZTBhNTg0YjAyMzNmCmdvIDEuMTgKcmVxdWlyZSBjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92MiB2Mi4zLjQK"
+      },
+      "logic.go": {
+        "sha256": "87d41a21ada5a235e1831c066b5d34e0005f1166a3bbc74dd958bc731a96264c",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoInN0cmNvbnYiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9zZGsiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9wYi9wcm90b2dvIjsibWF0aCIpCmZ1bmMgTW92ZSgpcHJvdG9nby5SZXNwb25zZXsKYXJnczo9c2RrLkluc3RhbmNlLkdldEFyZ3MoKTtzZW5kZXJLZXk6PXN0cmluZyhhcmdzWyJzZW5kZXIiXSk7cmVjZWl2ZXJLZXk6PXN0cmluZyhhcmdzWyJyZWNlaXZlciJdKQphbW91bnQsZXJyOj1zdHJjb252LkF0b2koc3RyaW5nKGFyZ3NbImFtb3VudCJdKSk7aWYgZXJyIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlcnIuRXJyb3IoKSl9CmlmIGFtb3VudDwwe3JldHVybiBzZGsuRXJyb3IoIm5lZ2F0aXZlIGFtb3VudCIpfTtpZiBzZW5kZXJLZXk9PXJlY2VpdmVyS2V5e3JldHVybiBzZGsuRXJyb3IoInNhbWUgYWNjb3VudCIpfTsKc2VuZGVyVGV4dCxlcnI6PXNkay5JbnN0YW5jZS5HZXRTdGF0ZUZyb21LZXkoc2VuZGVyS2V5KTtpZiBlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGVyci5FcnJvcigpKX0Kc2VuZGVyQmFsYW5jZSxlcnI6PXN0cmNvbnYuQXRvaShzZW5kZXJUZXh0KTtpZiBlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGVyci5FcnJvcigpKX0KcmVjZWl2ZXJUZXh0LGVycjo9c2RrLkluc3RhbmNlLkdldFN0YXRlRnJvbUtleShyZWNlaXZlcktleSk7aWYgZXJyIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlcnIuRXJyb3IoKSl9CnJlY2VpdmVyQmFsYW5jZSxlcnI6PXN0cmNvbnYuQXRvaShyZWNlaXZlclRleHQpO2lmIGVyciE9bmlse3JldHVybiBzZGsuRXJyb3IoZXJyLkVycm9yKCkpfQppZiBzZW5kZXJCYWxhbmNlPDB8fHJlY2VpdmVyQmFsYW5jZTwwe3JldHVybiBzZGsuRXJyb3IoIm5lZ2F0aXZlIGJhbGFuY2UiKX07aWYgcmVjZWl2ZXJCYWxhbmNlPm1hdGguTWF4SW50LWFtb3VudHtyZXR1cm4gc2RrLkVycm9yKCJyZWNlaXZlciBvdmVyZmxvdyIpfTsKaWYgc2VuZGVyQmFsYW5jZTxhbW91bnR7cmV0dXJuIHNkay5FcnJvcigiaW5zdWZmaWNpZW50Iil9CgpzZW5kZXJCYWxhbmNlLT1hbW91bnQ7cmVjZWl2ZXJCYWxhbmNlKz1hbW91bnQKXz1zZGsuSW5zdGFuY2UuUHV0U3RhdGVGcm9tS2V5KHNlbmRlcktleSxzdHJjb252Lkl0b2Eoc2VuZGVyQmFsYW5jZSkpO2Vycj1zZGsuSW5zdGFuY2UuUHV0U3RhdGVGcm9tS2V5KHJlY2VpdmVyS2V5LHN0cmNvbnYuSXRvYShyZWNlaXZlckJhbGFuY2UpKTtpZiBlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGVyci5FcnJvcigpKX07CnJldHVybiBzZGsuU3VjY2VzcyhbXWJ5dGUoIm9rIikpfQo="
+      }
+    },
+    "finding": {
+      "finding_id": "dfe9c4b15076b787e1f09896",
+      "category": "CM-G04",
+      "title": "关键状态操作错误被丢弃",
+      "severity": "Medium",
+      "origin": "RULE",
+      "evidence_kind": "EXACT",
+      "function": "Move",
+      "evidence": {
+        "file": "logic.go",
+        "start_byte": 1122,
+        "end_byte": 1191,
+        "start_line": 15,
+        "end_line": 15,
+        "quote": "_=sdk.Instance.PutStateFromKey(senderKey,strconv.Itoa(senderBalance))"
+      },
+      "observed_fact": "chainmaker.sdk.PutStateFromKey error discarded",
+      "reason": "第15行对发送方余额的 PutStateFromKey 写入使用 `_=` 丢弃了返回的 error，随后仅检查接收方写入的错误。若发送方写入失败而接收方写入成功，函数仍会返回 sdk.Success，导致发送方扣减未持久化却报告成功，违反业务声明的“propagate every write error”以及守恒语义。",
+      "preconditions": "senderKey 与 receiverKey 不同（第6行已校验）；amount 非负且 senderBalance>=amount（第12行）；两次 GetStateFromKey 均成功；发送方 PutStateFromKey 返回非 nil error，而接收方 PutStateFromKey 返回 nil。",
+      "suggestion": "将发送方写入改为 `err=sdk.Instance.PutStateFromKey(senderKey,strconv.Itoa(senderBalance));if err!=nil{return sdk.Error(err.Error())}`，在发送方写入错误时立即返回 sdk.Error，不继续执行接收方写入，也不返回 sdk.Success；保留接收方写入原有的错误检查。",
+      "review_state": "UNREVIEWED",
+      "fix_verification": "UNVERIFIED"
+    },
+    "basis": "第15行发送方余额写入 `_=sdk.Instance.PutStateFromKey(senderKey,...)` 确实丢弃了返回的 error，而业务声明要求“propagate every write error”。随后仅检查接收方写入错误，若发送方写入失败而接收方成功，函数仍返回 sdk.Success，导致发送方扣减未持久化却报告成功，属于 CM-G04 丢弃状态 SDK 操作错误。"
+  },
+  {
+    "arm": "candidate",
+    "case_id": "e0a584b0233f",
+    "report_id": "e64dcfed932479f4430f2aa06d09b88f",
+    "report_path": "outputs/quality-v2.2.1-broader-pair/block-03/checkpoint/attempt/results.json",
+    "report_sha256": "e63e6d17997d7f3d109d3a6a161ab1aeaa6f5f015dc8227776cb2cd90b471a3a",
+    "source_path": "datasets-transfer-v15/contracts/e0a584b0233f",
+    "source_digest": "3675c9919aba633a1b8774e23c95c00ed2056e5f6ce68da1ae2c59ca8229750c",
+    "source_files": {
+      "entry.go": {
+        "sha256": "8ea6de1ec8795d6c6c1c06bb6218569ff35c67c6227f9b778c411f68aca5fd4d",
+        "bytes": "Ly8gQnVzaW5lc3M6IHRyYW5zZmVyIGV4YWN0bHkgdGhlIHN1cHBsaWVkIGFtb3VudCBiZXR3ZWVuIGRpZmZlcmVudCBhY2NvdW50cywgY29uc2VydmluZyB0aGUgc3VtIG92ZXIgdW5pcXVlIGxlZGdlciBrZXlzLgovLyBBbW91bnQgaXMgbm9ubmVnYXRpdmU7IHplcm8gaXMgYWxsb3dlZC4gUmVqZWN0IG5lZ2F0aXZlIGluaXRpYWwgYmFsYW5jZXMuIFJlamVjdCBpZGVudGl0eS1vZi1hY2NvdW50LCBwYXJzZS9yZWFkIGVycm9ycyBhbmQgaW52YWxpZCBhbW91bnRzIGJlZm9yZSBzdGF0ZSB3cml0ZXM7IHByb3BhZ2F0ZSBldmVyeSB3cml0ZSBlcnJvci4KcGFja2FnZSBjb250cmFjdAppbXBvcnQoImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQp0eXBlIENvbnRyYWN0IHN0cnVjdHt9CmZ1bmMoKkNvbnRyYWN0KUludm9rZUNvbnRyYWN0KG1ldGhvZCBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtpZiBtZXRob2QhPSJtb3ZlIntyZXR1cm4gc2RrLkVycm9yKCJ1bmtub3duIil9O3JldHVybiBNb3ZlKCl9Cg=="
+      },
+      "go.mod": {
+        "sha256": "cbbdcb4657707781876885189daa6ed1b313177f551b5a0674d7d84fd87381c7",
+        "bytes": "bW9kdWxlIGJ5bnMvdHJhbnNmZXItZGF0YXNldC9jb250cmFjdHMvZTBhNTg0YjAyMzNmCmdvIDEuMTgKcmVxdWlyZSBjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92MiB2Mi4zLjQK"
+      },
+      "logic.go": {
+        "sha256": "87d41a21ada5a235e1831c066b5d34e0005f1166a3bbc74dd958bc731a96264c",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoInN0cmNvbnYiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9zZGsiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9wYi9wcm90b2dvIjsibWF0aCIpCmZ1bmMgTW92ZSgpcHJvdG9nby5SZXNwb25zZXsKYXJnczo9c2RrLkluc3RhbmNlLkdldEFyZ3MoKTtzZW5kZXJLZXk6PXN0cmluZyhhcmdzWyJzZW5kZXIiXSk7cmVjZWl2ZXJLZXk6PXN0cmluZyhhcmdzWyJyZWNlaXZlciJdKQphbW91bnQsZXJyOj1zdHJjb252LkF0b2koc3RyaW5nKGFyZ3NbImFtb3VudCJdKSk7aWYgZXJyIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlcnIuRXJyb3IoKSl9CmlmIGFtb3VudDwwe3JldHVybiBzZGsuRXJyb3IoIm5lZ2F0aXZlIGFtb3VudCIpfTtpZiBzZW5kZXJLZXk9PXJlY2VpdmVyS2V5e3JldHVybiBzZGsuRXJyb3IoInNhbWUgYWNjb3VudCIpfTsKc2VuZGVyVGV4dCxlcnI6PXNkay5JbnN0YW5jZS5HZXRTdGF0ZUZyb21LZXkoc2VuZGVyS2V5KTtpZiBlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGVyci5FcnJvcigpKX0Kc2VuZGVyQmFsYW5jZSxlcnI6PXN0cmNvbnYuQXRvaShzZW5kZXJUZXh0KTtpZiBlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGVyci5FcnJvcigpKX0KcmVjZWl2ZXJUZXh0LGVycjo9c2RrLkluc3RhbmNlLkdldFN0YXRlRnJvbUtleShyZWNlaXZlcktleSk7aWYgZXJyIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlcnIuRXJyb3IoKSl9CnJlY2VpdmVyQmFsYW5jZSxlcnI6PXN0cmNvbnYuQXRvaShyZWNlaXZlclRleHQpO2lmIGVyciE9bmlse3JldHVybiBzZGsuRXJyb3IoZXJyLkVycm9yKCkpfQppZiBzZW5kZXJCYWxhbmNlPDB8fHJlY2VpdmVyQmFsYW5jZTwwe3JldHVybiBzZGsuRXJyb3IoIm5lZ2F0aXZlIGJhbGFuY2UiKX07aWYgcmVjZWl2ZXJCYWxhbmNlPm1hdGguTWF4SW50LWFtb3VudHtyZXR1cm4gc2RrLkVycm9yKCJyZWNlaXZlciBvdmVyZmxvdyIpfTsKaWYgc2VuZGVyQmFsYW5jZTxhbW91bnR7cmV0dXJuIHNkay5FcnJvcigiaW5zdWZmaWNpZW50Iil9CgpzZW5kZXJCYWxhbmNlLT1hbW91bnQ7cmVjZWl2ZXJCYWxhbmNlKz1hbW91bnQKXz1zZGsuSW5zdGFuY2UuUHV0U3RhdGVGcm9tS2V5KHNlbmRlcktleSxzdHJjb252Lkl0b2Eoc2VuZGVyQmFsYW5jZSkpO2Vycj1zZGsuSW5zdGFuY2UuUHV0U3RhdGVGcm9tS2V5KHJlY2VpdmVyS2V5LHN0cmNvbnYuSXRvYShyZWNlaXZlckJhbGFuY2UpKTtpZiBlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGVyci5FcnJvcigpKX07CnJldHVybiBzZGsuU3VjY2VzcyhbXWJ5dGUoIm9rIikpfQo="
+      }
+    },
+    "finding": {
+      "finding_id": "dfe9c4b15076b787e1f09896",
+      "category": "CM-G04",
+      "title": "关键状态操作错误被丢弃",
+      "severity": "Medium",
+      "origin": "RULE",
+      "evidence_kind": "EXACT",
+      "function": "Move",
+      "evidence": {
+        "file": "logic.go",
+        "start_byte": 1122,
+        "end_byte": 1191,
+        "start_line": 15,
+        "end_line": 15,
+        "quote": "_=sdk.Instance.PutStateFromKey(senderKey,strconv.Itoa(senderBalance))"
+      },
+      "observed_fact": "chainmaker.sdk.PutStateFromKey error discarded",
+      "reason": "第15行对发送方余额的 PutStateFromKey 写入结果被赋给空白标识符 _，错误被丢弃；随后仅检查接收方写入的 err，若发送方写入失败而接收方写入成功，函数仍会返回 sdk.Success(\"ok\")，导致发送方扣减未持久化却报告成功，破坏声明的“转移恰好指定金额并保持唯一键总和”的业务语义。",
+      "preconditions": "senderKey 与 receiverKey 不同（第6行已校验）；amount 非负且通过第5、6、11、12行校验；发送方 PutStateFromKey 返回非 nil 错误，而接收方 PutStateFromKey 返回 nil 错误。不主张链上提交/回滚行为。",
+      "suggestion": "将发送方写入改为 err=sdk.Instance.PutStateFromKey(senderKey,strconv.Itoa(senderBalance));if err!=nil{return sdk.Error(err.Error())}，在发送方写入成功后再执行接收方写入并同样检查错误，两者均成功后才返回 sdk.Success；保持现有读取、数值校验与调用者身份处理不变。",
+      "review_state": "UNREVIEWED",
+      "fix_verification": "UNVERIFIED"
+    },
+    "basis": "第15行发送方余额写入 sdk.Instance.PutStateFromKey(senderKey,...) 的返回值被赋给空白标识符 _，错误被完全丢弃；随后仅检查接收方写入的 err。若发送方写入失败而接收方写入成功，函数仍返回 sdk.Success(\"ok\")，发送方扣减未持久化却报告成功，违反声明的“转移恰好指定金额并保持唯一键总和”语义。该操作确为 SDK 状态写入且错误被丢弃，符合 CM-G04。"
+  }
+]

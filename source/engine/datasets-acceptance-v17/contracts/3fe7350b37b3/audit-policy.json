@@ -1,0 +1,10 @@
+{
+  "protected_methods": {},
+  "numeric_ranges": {},
+  "replay_protection": {
+    "Commit": {
+      "identifier_parameter": "receiptID",
+      "marker_namespace": "receipt_tags"
+    }
+  }
+}

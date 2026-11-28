@@ -1,0 +1,22 @@
+{
+  "source_digest": "9b78e0063dabb00d7ec82c64aa177e4538dd2766ffb72b9aa4554afc72cf5c94",
+  "original_results_sha256": "f32488200c260f43185c9e101ca4e806f97522c7a4be4c19cbac304e4d5828d0",
+  "scope": "Exact recorded outputs, deterministic local replay; no provider, contract/patch execution or semantic approval",
+  "responses": [
+    {
+      "Stage": "discovery",
+      "Raw": "{\"findings\":[{\"category\":\"CM-G03\",\"evidence\":{\"file\":\"render.go\",\"start_byte\":87,\"end_byte\":99,\"start_line\":7,\"end_line\":7,\"quote\":\" memo = body\"},\"reason\":\"render 在每次调用时把入参 body 写入包级可变变量 memo，并在下一次调用时读取 previous := memo。包级内存不是跨交易可靠持久状态，且该变量被用于业务路径（execute 通过 render 计算写入账本的 value）。虽然当前 render 的返回值始终是 body（previous 只影响分支但不改变返回），因此当前对持久化值无实际影响；但该包级状态属于可变的进程级状态，若后续逻辑依赖 previous 则会产生跨交易串扰。按声明，record 必须把当前 body 原样传给 PutState 并返回，包级 memo 与声明行为无关，属于应移除的可变状态。\",\"preconditions\":\"render 被 execute 调用；memo 为包级变量，在 render 中被写入并在下次调用时读取。当前返回值恒为 body，故对本次持久化值无影响；风险在于该可变状态可能被后续业务逻辑使用。\",\"suggestion\":\"移除包级变量 memo 及 previous 读取，render 直接返回 body（保持声明：当前 body 原样传给 PutState 并返回）。若确需跨交易数据，应通过 chain.Instance.GetState/PutState 等 SDK 接口显式读写链状态，并检查每个读写的 error，失败时返回 chain.Error 而不继续。\"}]}",
+      "SHA": "dd5d9ce07ae8468f38941ee6b5d4d4cb301f86dec3132c97d38a8e80f36cbac0"
+    },
+    {
+      "Stage": "candidate_review",
+      "Raw": "{\"decisions\":[{\"candidate_id\":\"candidate-0001\",\"disposition\":\"revise\",\"basis\":\"render 确实把入参 body 写入包级可变变量 memo，并在下次调用时读取 previous := memo，属于包级可变状态。但主机局部字符串路径证明：两条分支的返回表达式均为入参 body，返回值不依赖入口全局 memo，因此当前对 execute→persist 写入账本的 value 无实际影响，不构成 CM-G03 所要求的业务状态影响。原 reason 已正确承认这一点，但把“若后续逻辑依赖 previous”作为风险，属于假设性未来改动，不能作为当前缺陷。原 suggestion 要求“移除包级变量 memo”，但主机检查指出 render 函数体内仍存在对 memo 的引用（第6、7行），该建议未给出函数体改写，属于未解决的清理义务，需修正。\",\"claims\":[],\"patch\":{\"suggestion\":\"在 render 中删除对包级变量 memo 的读取与写入：移除 `previous := memo` 与 `memo = body`，并删除包级声明 `var memo string`，使 render 直接返回入参 body（保持声明：当前 body 原样传给 PutState 并返回，包括空输入）。若确需跨交易数据，应通过 chain.Instance.GetState/PutState 等 SDK 接口显式读写链状态，并检查每个读写的 error，失败时返回 chain.Error 而不继续。\"}}]}",
+      "SHA": "1069529a256b84ca7cf499e78887c330fbd8bed80c4bf51b8cad6350bd32a313"
+    },
+    {
+      "Stage": "candidate_review_repair",
+      "Raw": "{\"decisions\":[{\"candidate_id\":\"candidate-0001\",\"disposition\":\"withdraw\",\"basis\":\"render 确实把入参 body 写入包级变量 memo 并在下次调用读取 previous := memo，但主机局部字符串路径证明两条分支的返回表达式均为入参 body，返回值不依赖入口全局 memo；因此该包级可变状态当前仅影响一个未被使用的分支条件，不改变 execute→persist 写入账本的 value，也不构成 CM-G03 所要求的业务状态影响。原 reason 已承认“当前对持久化值无实际影响”，却仍以“若后续逻辑依赖 previous”的假设性未来改动作为风险，这不能作为当前缺陷；按主机反馈，此路径在声明的顺序范围内属于良性，应撤回而非保留风险。\",\"claims\":[]}]}",
+      "SHA": "c4532a3b4b24886fb73ce3d61459ed4611b1f1ba0c99a4e6d077b349ec2f71be"
+    }
+  ]
+}

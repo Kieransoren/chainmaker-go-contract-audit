@@ -1,0 +1,9 @@
+{
+  "protected_methods": {},
+  "numeric_ranges": {
+    "tokens": {
+      "min": 400,
+      "max": 90000
+    }
+  }
+}

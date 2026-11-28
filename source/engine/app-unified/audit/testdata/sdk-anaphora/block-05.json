@@ -1,0 +1,2358 @@
+{
+  "caller_tools_disabled_for_evaluation": false,
+  "http_delegated_attempts": 4,
+  "label_input": false,
+  "mode": "agent",
+  "provider_metadata_write_errors": 0,
+  "real_chain_writes": 0,
+  "request_budget": {
+    "entries": {
+      "1": {
+        "case_id": "3ce93904b17c",
+        "request_sha256": "9ce98bd09cce954149b4626454a494fc75cc1a743151f0efd5206c736dad922f",
+        "status": "SETTLED_KNOWN_ESTIMATE",
+        "known_estimated_usd": 0.0017699999999999999,
+        "input_tokens": 4660,
+        "output_tokens": 310
+      },
+      "2": {
+        "case_id": "bbaebd5b6c0b",
+        "request_sha256": "6c82404c390a9ddcc4a30e1209344c7921bdb2d88148fcf1670124c613c7359f",
+        "status": "SETTLED_KNOWN_ESTIMATE",
+        "known_estimated_usd": 0.0013610999999999999,
+        "input_tokens": 4513,
+        "output_tokens": 6
+      },
+      "3": {
+        "case_id": "3ce93904b17c",
+        "request_sha256": "272dd8e2295183fa8616e0f578d44ef5f7ebc54c9c46f2195591d475c8d97bbc",
+        "status": "SETTLED_KNOWN_ESTIMATE",
+        "known_estimated_usd": 0.0023685,
+        "input_tokens": 6995,
+        "output_tokens": 225
+      },
+      "4": {
+        "case_id": "3ce93904b17c",
+        "request_sha256": "b9362c5a9e8883801ba47e44cbd65b4e97f8dd07d213dd27a1a3195f50c32a2c",
+        "status": "SETTLED_KNOWN_ESTIMATE",
+        "known_estimated_usd": 0.0029511,
+        "input_tokens": 8937,
+        "output_tokens": 225
+      }
+    },
+    "fixed_rate_budget_usd": 0.4678547,
+    "held_reservation_usd": 0,
+    "known_estimated_usd": 0.008450699999999998,
+    "max_requests": 8,
+    "policy": "reserve-then-observe/no-automatic-retry/1.0",
+    "price_source": "Historical fixed input0.30/output1.20 USD per million; estimate only, not current invoice.",
+    "reservation_per_request_usd": 0.02,
+    "send_intents": 4,
+    "stopped_reason": "",
+    "unknown_requests": 0
+  },
+  "resources": {
+    "model": {
+      "active": 0,
+      "queued": 0,
+      "peak_active": 2,
+      "peak_queued": 0,
+      "acquired": 4,
+      "released": 4,
+      "queue_rejected": 0,
+      "cancelled_while_queued": 0,
+      "closed_rejected": 0,
+      "queue_wait_samples": 0,
+      "queue_wait_ns": 0,
+      "max_queue_wait_ns": 0,
+      "lease_hold_ns": 8543502872,
+      "max_lease_hold_ns": 2911544638
+    }
+  },
+  "semantic_status": "UNREVIEWED",
+  "tasks": [
+    {
+      "case_id": "bbaebd5b6c0b",
+      "end_to_end_ms": 1746,
+      "enqueued_offset_ms": 0,
+      "findings": [],
+      "queue_ms": 0,
+      "report": {
+        "report_id": "a9c1889f73ff858ed3141ed31f420945",
+        "schema_version": "1.0",
+        "report_revision": 1,
+        "project_name": "bbaebd5b6c0b",
+        "business_version": "new-structure-evaluation",
+        "generated_at": "2026-11-14T03:39:45.52275599Z",
+        "engine_version": "unified-audit-v2.4.4",
+        "engine_source_digest": "b3bc2e23527d4c21ca2b5f84cba90f514676e7800455ac6954acc9432d8e23e6",
+        "delivery_build": "unified-audit-v2.4.4-delivery-r09",
+        "ruleset_id": "chainmaker-go",
+        "ruleset_version": "0.3.0",
+        "rule_digest": "7463978178ef3b4c0df46d15803b68040efc5ebe2bc43fc23c541c339e4cb6b9",
+        "prompt_digest": "ca9c884897a3186205005ddf8d7ee7e71fc78b0e7614f76caec3ddc3719c720e",
+        "source_digest": "9ca5f66e68eb5882a2a050c8cdd0cfacc168f7a2b6b259fbbfc8da6eeda3951f",
+        "source_manifest": {
+          "version": "source-manifest/1.0",
+          "files": [
+            {
+              "path": "audit-policy.json",
+              "size": 54,
+              "sha256": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0"
+            },
+            {
+              "path": "entry.go",
+              "size": 520,
+              "sha256": "f3f24a629379659a792418f53b96b791a70fc724737399d157d56b3661caa39e"
+            },
+            {
+              "path": "go.mod",
+              "size": 103,
+              "sha256": "8273df259c28aa2a027da170109a8784fea1e592c112103fad23259ebec08bda"
+            },
+            {
+              "path": "service.go",
+              "size": 525,
+              "sha256": "07297825bb93f6a946b2d82942355a5ed9c52ac59c81462e794ed4dd45ecc365"
+            },
+            {
+              "path": "storage.go",
+              "size": 319,
+              "sha256": "b289dc491872dbf047bf49e987b2c106a8d57a530ee50d89521e507a8fada209"
+            },
+            {
+              "path": "visits.go",
+              "size": 115,
+              "sha256": "05a06d84cc7ef37cbd2fdcdb58a9221a7eda97fdb890874dbe122e693dfe4b5f"
+            }
+          ]
+        },
+        "mode": "audit",
+        "ai_status": "OK",
+        "analysis_status": "PATTERN_SCAN_COMPLETE",
+        "gate": "REVIEW_REQUIRED",
+        "coverage": [
+          {
+            "category": "CM-G01",
+            "status": "EXECUTED",
+            "note": "AST patterns only; no general control/data-flow proof"
+          },
+          {
+            "category": "CM-G02",
+            "status": "EXECUTED",
+            "note": "AST patterns only; no general control/data-flow proof"
+          },
+          {
+            "category": "CM-G03",
+            "status": "EXECUTED",
+            "note": "AST patterns only; no general control/data-flow proof"
+          },
+          {
+            "category": "CM-G04",
+            "status": "EXECUTED",
+            "note": "AST patterns only; no general control/data-flow proof"
+          },
+          {
+            "category": "CM-G05",
+            "status": "EXECUTED",
+            "note": "AST patterns only; no general control/data-flow proof"
+          },
+          {
+            "category": "CM-G06",
+            "status": "NEEDS_POLICY",
+            "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+          }
+        ],
+        "findings": [],
+        "alerts": [],
+        "diagnostics": [],
+        "review_snapshot": [],
+        "model_usage": {
+          "model_transport": {
+            "version": "model-http-lifecycle/1.0",
+            "phase": "complete",
+            "request_attempted": true,
+            "http_status": 200,
+            "response_bytes_read": 480,
+            "headers_ms": 542,
+            "body_read_ms": 853,
+            "cleanup_ms": 31,
+            "http_ms": 1427,
+            "body_close_completed": true,
+            "body_close_owner": "MODEL_HTTP_HELPER",
+            "body_close_failed": false,
+            "automatic_retry": false
+          },
+          "provider": "deepseek-official",
+          "model": "deepseek-flash",
+          "input_tokens": 4513,
+          "output_tokens": 6,
+          "requests": 1,
+          "latency_ms": 1427,
+          "cost_estimate_cny": 0,
+          "cost_known": false,
+          "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+          "cost_estimate_usd": 0.0013610999999999999,
+          "cost_known_usd": true
+        },
+        "stage_ms": {
+          "candidate_review": 0,
+          "discovery": 1480,
+          "quality_gate": 0,
+          "snapshot": 37,
+          "static": 0,
+          "workflow_before_save": 1541
+        },
+        "quality": {
+          "source_closed_value_flows": {
+            "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+            "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+            "policy": "closed-source-value-flow/1.2",
+            "source_digest": "9ca5f66e68eb5882a2a050c8cdd0cfacc168f7a2b6b259fbbfc8da6eeda3951f",
+            "business_policy_digest": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+            "witnesses": []
+          },
+          "source_native_transfer_stages": {
+            "version": "native-transfer-stages/1.0",
+            "source_digest": "9ca5f66e68eb5882a2a050c8cdd0cfacc168f7a2b6b259fbbfc8da6eeda3951f",
+            "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+            "traces": [],
+            "unsupported_functions": [
+              {
+                "function": "InitContract",
+                "function_evidence": {
+                  "file": "entry.go",
+                  "start_byte": 196,
+                  "end_byte": 270,
+                  "start_line": 5,
+                  "end_line": 5,
+                  "quote": "func(c *Contract)InitContract()protogo.Response{return chain.Success(nil)}"
+                },
+                "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+              },
+              {
+                "function": "UpgradeContract",
+                "function_evidence": {
+                  "file": "entry.go",
+                  "start_byte": 271,
+                  "end_byte": 348,
+                  "start_line": 6,
+                  "end_line": 6,
+                  "quote": "func(c *Contract)UpgradeContract()protogo.Response{return chain.Success(nil)}"
+                },
+                "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+              },
+              {
+                "function": "InvokeContract",
+                "function_evidence": {
+                  "file": "entry.go",
+                  "start_byte": 349,
+                  "end_byte": 519,
+                  "start_line": 7,
+                  "end_line": 7,
+                  "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{switch method{case \"record\":return execute(chain.Instance.GetArgs());default:return chain.Error(\"method\")}}"
+                },
+                "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+              },
+              {
+                "function": "execute",
+                "function_evidence": {
+                  "file": "service.go",
+                  "start_byte": 369,
+                  "end_byte": 524,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "func execute(args map[string][]byte)protogo.Response{chain.Instance.Infof(\"visit=%d\",nextVisit());return persist(string(args[\"key\"]),string(args[\"body\"]))}"
+                },
+                "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+              },
+              {
+                "function": "persist",
+                "function_evidence": {
+                  "file": "storage.go",
+                  "start_byte": 140,
+                  "end_byte": 318,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                },
+                "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+              }
+            ]
+          },
+          "source_sdk_success_paths": {
+            "version": "source-sdk-success-path/1.0",
+            "source_digest": "9ca5f66e68eb5882a2a050c8cdd0cfacc168f7a2b6b259fbbfc8da6eeda3951f",
+            "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+            "paths": [
+              {
+                "version": "source-sdk-success-path/1.0",
+                "path_id": "sp_44e98353ae8deed75c7a74280fdcb9d9",
+                "source_digest": "9ca5f66e68eb5882a2a050c8cdd0cfacc168f7a2b6b259fbbfc8da6eeda3951f",
+                "function": "persist",
+                "function_evidence": {
+                  "file": "storage.go",
+                  "start_byte": 140,
+                  "end_byte": 318,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                },
+                "sdk_operations": [
+                  {
+                    "operation_id": "sdk_1",
+                    "sdk_method": "PutState",
+                    "caller_call": {
+                      "file": "storage.go",
+                      "start_byte": 195,
+                      "end_byte": 239,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "chain.Instance.PutState(\"records\",key,value)"
+                    },
+                    "sdk_call": {
+                      "file": "storage.go",
+                      "start_byte": 195,
+                      "end_byte": 239,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "chain.Instance.PutState(\"records\",key,value)"
+                    },
+                    "helper_error_mode": "DIRECT_SDK_ERROR",
+                    "caller_binds_returned_error": true
+                  }
+                ],
+                "continuation_guards": [
+                  {
+                    "kind": "SDK_ERROR_MUST_BE_NIL",
+                    "guard": {
+                      "file": "storage.go",
+                      "start_byte": 187,
+                      "end_byte": 281,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())}"
+                    },
+                    "required_to_continue": "sdk_1.error == nil",
+                    "operation_id": "sdk_1"
+                  }
+                ],
+                "success_requires_nil_sdk_errors": [
+                  "sdk_1"
+                ],
+                "success_does_not_check_sdk_errors": [],
+                "success_return": {
+                  "file": "storage.go",
+                  "start_byte": 282,
+                  "end_byte": 317,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "return chain.Success([]byte(value))"
+                },
+                "scope": "Conditional, sequential, bounded source path to the shown Success. All OTHER_GUARD_ASSUMED_FALSE requirements and call/return assumptions must hold. SDK error variables are symbolic assumptions, not observed outcomes. A helper forwarding an error is distinct from a caller rejecting it; an overwritten binding loses the previous error. No arbitrary source execution, runtime reachability, read-value-on-error guarantee, ledger mutation/commit/rollback, concurrency or whole-contract safety proof."
+              }
+            ],
+            "unsupported_functions": [
+              {
+                "function": "Contract.InitContract",
+                "function_evidence": {
+                  "file": "entry.go",
+                  "start_byte": 196,
+                  "end_byte": 270,
+                  "start_line": 5,
+                  "end_line": 5,
+                  "quote": "func(c *Contract)InitContract()protogo.Response{return chain.Success(nil)}"
+                },
+                "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+              },
+              {
+                "function": "Contract.UpgradeContract",
+                "function_evidence": {
+                  "file": "entry.go",
+                  "start_byte": 271,
+                  "end_byte": 348,
+                  "start_line": 6,
+                  "end_line": 6,
+                  "quote": "func(c *Contract)UpgradeContract()protogo.Response{return chain.Success(nil)}"
+                },
+                "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+              },
+              {
+                "function": "Contract.InvokeContract",
+                "function_evidence": {
+                  "file": "entry.go",
+                  "start_byte": 349,
+                  "end_byte": 519,
+                  "start_line": 7,
+                  "end_line": 7,
+                  "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{switch method{case \"record\":return execute(chain.Instance.GetArgs());default:return chain.Error(\"method\")}}"
+                },
+                "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+              },
+              {
+                "function": "execute",
+                "function_evidence": {
+                  "file": "service.go",
+                  "start_byte": 369,
+                  "end_byte": 524,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "func execute(args map[string][]byte)protogo.Response{chain.Instance.Infof(\"visit=%d\",nextVisit());return persist(string(args[\"key\"]),string(args[\"body\"]))}"
+                },
+                "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+              }
+            ]
+          },
+          "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+          "version": "unified-audit-v2.4.4",
+          "execution": "COMPLETE",
+          "semantics": "UNREVIEWED",
+          "fix_verification": "NOT_TESTED",
+          "stages": [
+            {
+              "name": "snapshot",
+              "status": "COMPLETE",
+              "duration_ms": 37
+            },
+            {
+              "name": "static",
+              "status": "COMPLETE",
+              "duration_ms": 0
+            },
+            {
+              "name": "discovery",
+              "status": "COMPLETE",
+              "duration_ms": 1480
+            },
+            {
+              "name": "candidate_review",
+              "status": "COMPLETE",
+              "duration_ms": 0
+            },
+            {
+              "name": "quality_gate",
+              "status": "COMPLETE",
+              "duration_ms": 0
+            },
+            {
+              "name": "save",
+              "status": "REPORT_JSON_COMMIT_MARKER",
+              "duration_ms": -1
+            }
+          ],
+          "candidates": [],
+          "calls": [
+            {
+              "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+              "stage": "discovery",
+              "usage": {
+                "model_transport": {
+                  "version": "model-http-lifecycle/1.0",
+                  "phase": "complete",
+                  "request_attempted": true,
+                  "http_status": 200,
+                  "response_bytes_read": 480,
+                  "headers_ms": 542,
+                  "body_read_ms": 853,
+                  "cleanup_ms": 31,
+                  "http_ms": 1427,
+                  "body_close_completed": true,
+                  "body_close_owner": "MODEL_HTTP_HELPER",
+                  "body_close_failed": false,
+                  "automatic_retry": false
+                },
+                "provider": "deepseek-official",
+                "model": "deepseek-flash",
+                "input_tokens": 4513,
+                "output_tokens": 6,
+                "requests": 1,
+                "latency_ms": 1427,
+                "cost_estimate_cny": 0,
+                "cost_known": false,
+                "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+                "cost_estimate_usd": 0.0013610999999999999,
+                "cost_known_usd": true
+              },
+              "raw_output": "{\"findings\":[]}",
+              "request_sha256": "6c82404c390a9ddcc4a30e1209344c7921bdb2d88148fcf1670124c613c7359f"
+            }
+          ],
+          "sdk": {
+            "declared_version": "v2.3.4",
+            "status": "DECLARED_VERSION_MATCH",
+            "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+            "methods": {
+              "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+              "Debugf": "Debugf(format string, a ...interface{})",
+              "DelState": "DelState(key, field string) error",
+              "DelStateFromKey": "DelStateFromKey(key string) error",
+              "EmitEvent": "EmitEvent(topic string, data []string)",
+              "Errorf": "Errorf(format string, a ...interface{})",
+              "GetArgs": "GetArgs() map[string][]byte",
+              "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+              "GetBlockHeight": "GetBlockHeight() (int, error)",
+              "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+              "GetCreatorPk": "GetCreatorPk() (string, error)",
+              "GetCreatorRole": "GetCreatorRole() (string, error)",
+              "GetSenderAddr": "GetSenderAddr() (string, error)",
+              "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+              "GetSenderPk": "GetSenderPk() (string, error)",
+              "GetSenderRole": "GetSenderRole() (string, error)",
+              "GetState": "GetState(key, field string) (string, error)",
+              "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+              "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+              "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+              "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+              "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+              "GetTxId": "GetTxId() (string, error)",
+              "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+              "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+              "Infof": "Infof(format string, a ...interface{})",
+              "Log": "Log(message string)",
+              "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+              "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+              "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+              "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+              "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+              "Origin": "Origin() (string, error)",
+              "PutState": "PutState(key, field string, value string) error",
+              "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+              "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+              "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+              "Sender": "Sender() (string, error)",
+              "Warnf": "Warnf(format string, a ...interface{})"
+            }
+          },
+          "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+          "source_executed": false,
+          "source_observations": [],
+          "source_facts": {
+            "policy_version": "source-facts/1.5.0",
+            "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation",
+            "numeric": [],
+            "assignment_orders": [],
+            "checked_state_writes": [
+              {
+                "file": "storage.go",
+                "start_byte": 195,
+                "end_byte": 239,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "chain.Instance.PutState(\"records\",key,value)"
+              }
+            ],
+            "unproved_state_writes": []
+          },
+          "audit_scope": [
+            {
+              "dimension": "six_source_risk_categories",
+              "status": "HEURISTIC_REVIEW",
+              "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+            },
+            {
+              "dimension": "arithmetic_and_statement_claims",
+              "status": "BOUNDED_SOURCE_SUBSET",
+              "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+            },
+            {
+              "dimension": "business_replay",
+              "status": "NOT_DECLARED",
+              "note": "未声明防重放业务规则，不能推定所有方法允许重复或都需要防重放"
+            },
+            {
+              "dimension": "transfer_arithmetic",
+              "status": "NOT_ESTABLISHED",
+              "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+            },
+            {
+              "dimension": "financial_conservation",
+              "status": "NOT_AUTOMATICALLY_VERIFIED",
+              "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+            },
+            {
+              "dimension": "state_machine_transitions",
+              "status": "NOT_AUTOMATICALLY_VERIFIED",
+              "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+            },
+            {
+              "dimension": "cross_contract_atomicity",
+              "status": "NOT_AUTOMATICALLY_VERIFIED",
+              "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+            },
+            {
+              "dimension": "upgrade_and_migration",
+              "status": "NOT_AUTOMATICALLY_VERIFIED",
+              "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+            },
+            {
+              "dimension": "privacy_and_cryptography",
+              "status": "NOT_AUTOMATICALLY_VERIFIED",
+              "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+            },
+            {
+              "dimension": "availability_and_resource_exhaustion",
+              "status": "NOT_AUTOMATICALLY_VERIFIED",
+              "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+            },
+            {
+              "dimension": "source_stated_return_contract",
+              "status": "NOT_ESTABLISHED",
+              "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+            }
+          ]
+        }
+      },
+      "service_ms": 1745,
+      "status": "COMPLETE",
+      "total_ms": 1745,
+      "usage": {
+        "model_transport": {
+          "version": "model-http-lifecycle/1.0",
+          "phase": "complete",
+          "request_attempted": true,
+          "http_status": 200,
+          "response_bytes_read": 480,
+          "headers_ms": 542,
+          "body_read_ms": 853,
+          "cleanup_ms": 31,
+          "http_ms": 1427,
+          "body_close_completed": true,
+          "body_close_owner": "MODEL_HTTP_HELPER",
+          "body_close_failed": false,
+          "automatic_retry": false
+        },
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "input_tokens": 4513,
+        "output_tokens": 6,
+        "requests": 1,
+        "latency_ms": 1427,
+        "cost_estimate_cny": 0,
+        "cost_known": false,
+        "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+        "cost_estimate_usd": 0.0013610999999999999,
+        "cost_known_usd": true
+      },
+      "worker_end_offset_ms": 1746,
+      "worker_start_offset_ms": 0
+    },
+    {
+      "case_id": "3ce93904b17c",
+      "end_to_end_ms": 7379,
+      "enqueued_offset_ms": 0,
+      "findings": [
+        {
+          "finding_id": "6c221848b81505b09ffaa5d5",
+          "category": "CM-G03",
+          "title": "包级可变状态写入",
+          "severity": "Medium",
+          "origin": "RULE",
+          "evidence_kind": "EXACT",
+          "function": "decorate",
+          "evidence": {
+            "file": "decorate.go",
+            "start_byte": 119,
+            "end_byte": 134,
+            "start_line": 4,
+            "end_line": 4,
+            "quote": "shard.last=body"
+          },
+          "observed_fact": "function writes package variable",
+          "reason": "decorate 读取并写入包级可变变量 shard.last，并把上一次调用残留的 old 拼接到本次 body 前作为持久化值。该值随后经 persist 写入链状态并作为成功响应返回。包级内存不是跨交易可靠持久状态，且其内容取决于同一进程内先前调用历史，导致持久化/返回的业务值不再等于声明的“逐字节保存本次 body”。",
+          "preconditions": "同一合约进程内先有一次 record 调用使 shard.last 非空（old != \"\"），随后再次调用 record；第二次调用时 decorate 返回 old+\":\"+body，persist 将该拼接值写入 records/key 并返回。",
+          "suggestion": "按声明行为修复：decorate 不应读写包级变量，直接返回本次 body（含空输入），使 persist 持久化并返回本次输入原值。若确需跨交易保留历史，应改为显式读写链状态并检查 GetState/PutState 错误，且这属于改变已声明行为的独立业务决策，需另行批准。",
+          "review_state": "UNREVIEWED",
+          "fix_verification": "UNVERIFIED"
+        }
+      ],
+      "queue_ms": 0,
+      "report": {
+        "report_id": "436cd420054ce4e917409370225b6e8a",
+        "schema_version": "1.0",
+        "report_revision": 1,
+        "project_name": "3ce93904b17c",
+        "business_version": "new-structure-evaluation",
+        "generated_at": "2026-11-14T03:39:45.522760604Z",
+        "engine_version": "unified-audit-v2.4.4",
+        "engine_source_digest": "b3bc2e23527d4c21ca2b5f84cba90f514676e7800455ac6954acc9432d8e23e6",
+        "delivery_build": "unified-audit-v2.4.4-delivery-r09",
+        "ruleset_id": "chainmaker-go",
+        "ruleset_version": "0.3.0",
+        "rule_digest": "7463978178ef3b4c0df46d15803b68040efc5ebe2bc43fc23c541c339e4cb6b9",
+        "prompt_digest": "ca9c884897a3186205005ddf8d7ee7e71fc78b0e7614f76caec3ddc3719c720e",
+        "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+        "source_manifest": {
+          "version": "source-manifest/1.0",
+          "files": [
+            {
+              "path": "audit-policy.json",
+              "size": 54,
+              "sha256": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0"
+            },
+            {
+              "path": "decorate.go",
+              "size": 180,
+              "sha256": "a90d67c88fe59b70e4304f10ab8c69299d9eef9a0390c3114392a5f45b45b4b2"
+            },
+            {
+              "path": "entry.go",
+              "size": 520,
+              "sha256": "f3f24a629379659a792418f53b96b791a70fc724737399d157d56b3661caa39e"
+            },
+            {
+              "path": "go.mod",
+              "size": 103,
+              "sha256": "affe30d00ebc095164e10fc8643f2d03cd43fc10ca5ce7ad181076bcc805ebc1"
+            },
+            {
+              "path": "service.go",
+              "size": 434,
+              "sha256": "4c3714c7e47787ef65201dedc226ad46e0933e93cc0140b811d31ad6a80f0bcf"
+            },
+            {
+              "path": "storage.go",
+              "size": 319,
+              "sha256": "b289dc491872dbf047bf49e987b2c106a8d57a530ee50d89521e507a8fada209"
+            }
+          ]
+        },
+        "mode": "audit",
+        "ai_status": "OK",
+        "analysis_status": "PARTIAL",
+        "gate": "REVIEW_REQUIRED",
+        "coverage": [
+          {
+            "category": "CM-G01",
+            "status": "EXECUTED",
+            "note": "AST patterns only; no general control/data-flow proof"
+          },
+          {
+            "category": "CM-G02",
+            "status": "EXECUTED",
+            "note": "AST patterns only; no general control/data-flow proof"
+          },
+          {
+            "category": "CM-G03",
+            "status": "EXECUTED",
+            "note": "AST patterns only; no general control/data-flow proof"
+          },
+          {
+            "category": "CM-G04",
+            "status": "EXECUTED",
+            "note": "AST patterns only; no general control/data-flow proof"
+          },
+          {
+            "category": "CM-G05",
+            "status": "EXECUTED",
+            "note": "AST patterns only; no general control/data-flow proof"
+          },
+          {
+            "category": "CM-G06",
+            "status": "NEEDS_POLICY",
+            "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+          }
+        ],
+        "findings": [
+          {
+            "finding_id": "6c221848b81505b09ffaa5d5",
+            "category": "CM-G03",
+            "title": "包级可变状态写入",
+            "severity": "Medium",
+            "origin": "RULE",
+            "evidence_kind": "EXACT",
+            "function": "decorate",
+            "evidence": {
+              "file": "decorate.go",
+              "start_byte": 119,
+              "end_byte": 134,
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "shard.last=body"
+            },
+            "observed_fact": "function writes package variable",
+            "reason": "decorate 读取并写入包级可变变量 shard.last，并把上一次调用残留的 old 拼接到本次 body 前作为持久化值。该值随后经 persist 写入链状态并作为成功响应返回。包级内存不是跨交易可靠持久状态，且其内容取决于同一进程内先前调用历史，导致持久化/返回的业务值不再等于声明的“逐字节保存本次 body”。",
+            "preconditions": "同一合约进程内先有一次 record 调用使 shard.last 非空（old != \"\"），随后再次调用 record；第二次调用时 decorate 返回 old+\":\"+body，persist 将该拼接值写入 records/key 并返回。",
+            "suggestion": "按声明行为修复：decorate 不应读写包级变量，直接返回本次 body（含空输入），使 persist 持久化并返回本次输入原值。若确需跨交易保留历史，应改为显式读写链状态并检查 GetState/PutState 错误，且这属于改变已声明行为的独立业务决策，需另行批准。",
+            "review_state": "UNREVIEWED",
+            "fix_verification": "UNVERIFIED"
+          }
+        ],
+        "alerts": [
+          {
+            "alert_id": "436cd420054ce4e917409370225b6e8a-6c221848b81505b09ffaa5d5",
+            "finding_id": "6c221848b81505b09ffaa5d5",
+            "priority": "P2",
+            "status": "UNREVIEWED"
+          }
+        ],
+        "diagnostics": [
+          {
+            "stage": "quality",
+            "code": "CANDIDATE_UNRESOLVED",
+            "message": "candidate-0001: SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED, SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED"
+          }
+        ],
+        "review_snapshot": [],
+        "model_usage": {
+          "provider": "deepseek-official",
+          "model": "deepseek-flash",
+          "input_tokens": 20592,
+          "output_tokens": 760,
+          "requests": 3,
+          "latency_ms": 6980,
+          "cost_estimate_cny": 0,
+          "cost_known": false,
+          "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+          "cost_estimate_usd": 0.0070896,
+          "cost_known_usd": true
+        },
+        "stage_ms": {
+          "candidate_review": 4167,
+          "discovery": 2912,
+          "quality_gate": 0,
+          "snapshot": 37,
+          "static": 0,
+          "workflow_before_save": 7140
+        },
+        "quality": {
+          "source_closed_value_flows": {
+            "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+            "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+            "policy": "closed-source-value-flow/1.2",
+            "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+            "business_policy_digest": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+            "witnesses": []
+          },
+          "source_native_transfer_stages": {
+            "version": "native-transfer-stages/1.0",
+            "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+            "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+            "traces": [],
+            "unsupported_functions": [
+              {
+                "function": "InitContract",
+                "function_evidence": {
+                  "file": "entry.go",
+                  "start_byte": 196,
+                  "end_byte": 270,
+                  "start_line": 5,
+                  "end_line": 5,
+                  "quote": "func(c *Contract)InitContract()protogo.Response{return chain.Success(nil)}"
+                },
+                "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+              },
+              {
+                "function": "UpgradeContract",
+                "function_evidence": {
+                  "file": "entry.go",
+                  "start_byte": 271,
+                  "end_byte": 348,
+                  "start_line": 6,
+                  "end_line": 6,
+                  "quote": "func(c *Contract)UpgradeContract()protogo.Response{return chain.Success(nil)}"
+                },
+                "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+              },
+              {
+                "function": "InvokeContract",
+                "function_evidence": {
+                  "file": "entry.go",
+                  "start_byte": 349,
+                  "end_byte": 519,
+                  "start_line": 7,
+                  "end_line": 7,
+                  "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{switch method{case \"record\":return execute(chain.Instance.GetArgs());default:return chain.Error(\"method\")}}"
+                },
+                "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+              },
+              {
+                "function": "execute",
+                "function_evidence": {
+                  "file": "service.go",
+                  "start_byte": 312,
+                  "end_byte": 433,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "func execute(args map[string][]byte)protogo.Response{return persist(string(args[\"key\"]),decorate(string(args[\"body\"]))) }"
+                },
+                "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+              },
+              {
+                "function": "persist",
+                "function_evidence": {
+                  "file": "storage.go",
+                  "start_byte": 140,
+                  "end_byte": 318,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                },
+                "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+              }
+            ]
+          },
+          "source_sdk_success_paths": {
+            "version": "source-sdk-success-path/1.0",
+            "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+            "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+            "paths": [
+              {
+                "version": "source-sdk-success-path/1.0",
+                "path_id": "sp_27f46869564423730409c55a6c073da5",
+                "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                "function": "persist",
+                "function_evidence": {
+                  "file": "storage.go",
+                  "start_byte": 140,
+                  "end_byte": 318,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                },
+                "sdk_operations": [
+                  {
+                    "operation_id": "sdk_1",
+                    "sdk_method": "PutState",
+                    "caller_call": {
+                      "file": "storage.go",
+                      "start_byte": 195,
+                      "end_byte": 239,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "chain.Instance.PutState(\"records\",key,value)"
+                    },
+                    "sdk_call": {
+                      "file": "storage.go",
+                      "start_byte": 195,
+                      "end_byte": 239,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "chain.Instance.PutState(\"records\",key,value)"
+                    },
+                    "helper_error_mode": "DIRECT_SDK_ERROR",
+                    "caller_binds_returned_error": true
+                  }
+                ],
+                "continuation_guards": [
+                  {
+                    "kind": "SDK_ERROR_MUST_BE_NIL",
+                    "guard": {
+                      "file": "storage.go",
+                      "start_byte": 187,
+                      "end_byte": 281,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())}"
+                    },
+                    "required_to_continue": "sdk_1.error == nil",
+                    "operation_id": "sdk_1"
+                  }
+                ],
+                "success_requires_nil_sdk_errors": [
+                  "sdk_1"
+                ],
+                "success_does_not_check_sdk_errors": [],
+                "success_return": {
+                  "file": "storage.go",
+                  "start_byte": 282,
+                  "end_byte": 317,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "return chain.Success([]byte(value))"
+                },
+                "scope": "Conditional, sequential, bounded source path to the shown Success. All OTHER_GUARD_ASSUMED_FALSE requirements and call/return assumptions must hold. SDK error variables are symbolic assumptions, not observed outcomes. A helper forwarding an error is distinct from a caller rejecting it; an overwritten binding loses the previous error. No arbitrary source execution, runtime reachability, read-value-on-error guarantee, ledger mutation/commit/rollback, concurrency or whole-contract safety proof."
+              }
+            ],
+            "unsupported_functions": [
+              {
+                "function": "Contract.InitContract",
+                "function_evidence": {
+                  "file": "entry.go",
+                  "start_byte": 196,
+                  "end_byte": 270,
+                  "start_line": 5,
+                  "end_line": 5,
+                  "quote": "func(c *Contract)InitContract()protogo.Response{return chain.Success(nil)}"
+                },
+                "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+              },
+              {
+                "function": "Contract.UpgradeContract",
+                "function_evidence": {
+                  "file": "entry.go",
+                  "start_byte": 271,
+                  "end_byte": 348,
+                  "start_line": 6,
+                  "end_line": 6,
+                  "quote": "func(c *Contract)UpgradeContract()protogo.Response{return chain.Success(nil)}"
+                },
+                "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+              },
+              {
+                "function": "Contract.InvokeContract",
+                "function_evidence": {
+                  "file": "entry.go",
+                  "start_byte": 349,
+                  "end_byte": 519,
+                  "start_line": 7,
+                  "end_line": 7,
+                  "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{switch method{case \"record\":return execute(chain.Instance.GetArgs());default:return chain.Error(\"method\")}}"
+                },
+                "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+              },
+              {
+                "function": "execute",
+                "function_evidence": {
+                  "file": "service.go",
+                  "start_byte": 312,
+                  "end_byte": 433,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "func execute(args map[string][]byte)protogo.Response{return persist(string(args[\"key\"]),decorate(string(args[\"body\"]))) }"
+                },
+                "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+              }
+            ]
+          },
+          "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+          "initial_review_field_plans": {
+            "candidate-0001": {
+              "host_source_sdk_effect_dependencies": [
+                {
+                  "actor": "HOST_SOURCE_EFFECT_DEPENDENCY_REVIEWER",
+                  "policy": "source-necessary-sdk-success-path/1.0",
+                  "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                  "effect_field": "reason",
+                  "effect_start_byte": 136,
+                  "effect_end_byte": 196,
+                  "effect_quote": "该值随后经 persist 写入链状态并作为成功响应",
+                  "check": "SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED",
+                  "source_dependency": {
+                    "source_necessary_success_path": {
+                      "policy": "source-necessary-sdk-success-path/1.0",
+                      "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                      "finding_owner": {
+                        "file": "decorate.go",
+                        "start_byte": 70,
+                        "end_byte": 179,
+                        "start_line": 4,
+                        "end_line": 4,
+                        "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                      },
+                      "response_functions": [
+                        {
+                          "file": "service.go",
+                          "start_byte": 312,
+                          "end_byte": 433,
+                          "start_line": 4,
+                          "end_line": 4,
+                          "quote": "func execute(args map[string][]byte)protogo.Response{return persist(string(args[\"key\"]),decorate(string(args[\"body\"]))) }"
+                        },
+                        {
+                          "file": "storage.go",
+                          "start_byte": 140,
+                          "end_byte": 318,
+                          "start_line": 3,
+                          "end_line": 3,
+                          "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                        }
+                      ],
+                      "ordinary_call_edges": [
+                        {
+                          "file": "service.go",
+                          "start_byte": 400,
+                          "end_byte": 430,
+                          "start_line": 4,
+                          "end_line": 4,
+                          "quote": "decorate(string(args[\"body\"]))"
+                        },
+                        {
+                          "file": "service.go",
+                          "start_byte": 372,
+                          "end_byte": 431,
+                          "start_line": 4,
+                          "end_line": 4,
+                          "quote": "persist(string(args[\"key\"]),decorate(string(args[\"body\"])))"
+                        }
+                      ],
+                      "scope": "Bounded necessary nil-error condition on the shown canonical Success path, possibly through unique ordinary response delegation. Prefix/argument/helper completion is assumed. Not helper purity, payload value-flow, whole-program typing, prefix reachability, actual SDK effects, persistence/commit/rollback or whole-finding/advice proof."
+                    },
+                    "dependency_id": "sd_ec1d2d54a31d79c0102baf285b1d384b",
+                    "actor": "HOST_NECESSARY_SDK_PATH_VERIFIER",
+                    "policy": "source-necessary-sdk-success-path/1.0",
+                    "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                    "sdk_reference_status": "DECLARED_VERSION_MATCH",
+                    "sdk_reference_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+                    "helper": "decorate",
+                    "caller": "persist",
+                    "sdk_method": "PutState",
+                    "source_sdk_aliases": [
+                      "chain"
+                    ],
+                    "helper_evidence": {
+                      "file": "decorate.go",
+                      "start_byte": 70,
+                      "end_byte": 179,
+                      "start_line": 4,
+                      "end_line": 4,
+                      "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                    },
+                    "caller_evidence": {
+                      "file": "storage.go",
+                      "start_byte": 140,
+                      "end_byte": 318,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                    },
+                    "write_evidence": {
+                      "file": "storage.go",
+                      "start_byte": 195,
+                      "end_byte": 239,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "chain.Instance.PutState(\"records\",key,value)"
+                    },
+                    "error_guard": {
+                      "file": "storage.go",
+                      "start_byte": 187,
+                      "end_byte": 281,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())}"
+                    },
+                    "success_return": {
+                      "file": "storage.go",
+                      "start_byte": 282,
+                      "end_byte": 317,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "return chain.Success([]byte(value))"
+                    },
+                    "required_source_assumption": "The shown SDK call returns error==nil before the shown Success can be reached, assuming all other shown path steps complete normally.",
+                    "scope": "Bounded necessary nil-error condition on the shown canonical Success path, possibly through unique ordinary response delegation. Prefix/argument/helper completion is assumed. Not helper purity, payload value-flow, whole-program typing, prefix reachability, actual SDK effects, persistence/commit/rollback or whole-finding/advice proof."
+                  },
+                  "scope": "The final model effect wording needs the actual checked write's nil-error assumption in its preconditions. A write attempt/candidate is distinct. This is a conditional source dependency, not a performed transaction, a statement that errors imply no application, or whole-prose/fix approval."
+                }
+              ],
+              "field_failures": [
+                {
+                  "field": "preconditions",
+                  "check": "SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED",
+                  "current_proposed_text": "同一合约进程内先有一次 record 调用使 shard.last 非空（old != \"\"），随后再次调用 record；第二次调用时 decorate 返回 old+\":\"+body，persist 将该拼接值写入 records/key 并返回。"
+                }
+              ],
+              "required_patch_fields": [
+                "preconditions"
+              ]
+            }
+          },
+          "review_repair": {
+            "message_bytes203": 37097,
+            "pretty_message_bytes203": 43748,
+            "field_plans": {
+              "candidate-0001": {
+                "host_source_sdk_effect_dependencies": [
+                  {
+                    "actor": "HOST_SOURCE_EFFECT_DEPENDENCY_REVIEWER",
+                    "policy": "source-necessary-sdk-success-path/1.0",
+                    "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                    "effect_field": "reason",
+                    "effect_start_byte": 136,
+                    "effect_end_byte": 196,
+                    "effect_quote": "该值随后经 persist 写入链状态并作为成功响应",
+                    "check": "SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED",
+                    "source_dependency": {
+                      "source_necessary_success_path": {
+                        "policy": "source-necessary-sdk-success-path/1.0",
+                        "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                        "finding_owner": {
+                          "file": "decorate.go",
+                          "start_byte": 70,
+                          "end_byte": 179,
+                          "start_line": 4,
+                          "end_line": 4,
+                          "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                        },
+                        "response_functions": [
+                          {
+                            "file": "service.go",
+                            "start_byte": 312,
+                            "end_byte": 433,
+                            "start_line": 4,
+                            "end_line": 4,
+                            "quote": "func execute(args map[string][]byte)protogo.Response{return persist(string(args[\"key\"]),decorate(string(args[\"body\"]))) }"
+                          },
+                          {
+                            "file": "storage.go",
+                            "start_byte": 140,
+                            "end_byte": 318,
+                            "start_line": 3,
+                            "end_line": 3,
+                            "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                          }
+                        ],
+                        "ordinary_call_edges": [
+                          {
+                            "file": "service.go",
+                            "start_byte": 400,
+                            "end_byte": 430,
+                            "start_line": 4,
+                            "end_line": 4,
+                            "quote": "decorate(string(args[\"body\"]))"
+                          },
+                          {
+                            "file": "service.go",
+                            "start_byte": 372,
+                            "end_byte": 431,
+                            "start_line": 4,
+                            "end_line": 4,
+                            "quote": "persist(string(args[\"key\"]),decorate(string(args[\"body\"])))"
+                          }
+                        ],
+                        "scope": "Bounded necessary nil-error condition on the shown canonical Success path, possibly through unique ordinary response delegation. Prefix/argument/helper completion is assumed. Not helper purity, payload value-flow, whole-program typing, prefix reachability, actual SDK effects, persistence/commit/rollback or whole-finding/advice proof."
+                      },
+                      "dependency_id": "sd_ec1d2d54a31d79c0102baf285b1d384b",
+                      "actor": "HOST_NECESSARY_SDK_PATH_VERIFIER",
+                      "policy": "source-necessary-sdk-success-path/1.0",
+                      "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                      "sdk_reference_status": "DECLARED_VERSION_MATCH",
+                      "sdk_reference_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+                      "helper": "decorate",
+                      "caller": "persist",
+                      "sdk_method": "PutState",
+                      "source_sdk_aliases": [
+                        "chain"
+                      ],
+                      "helper_evidence": {
+                        "file": "decorate.go",
+                        "start_byte": 70,
+                        "end_byte": 179,
+                        "start_line": 4,
+                        "end_line": 4,
+                        "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                      },
+                      "caller_evidence": {
+                        "file": "storage.go",
+                        "start_byte": 140,
+                        "end_byte": 318,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                      },
+                      "write_evidence": {
+                        "file": "storage.go",
+                        "start_byte": 195,
+                        "end_byte": 239,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "chain.Instance.PutState(\"records\",key,value)"
+                      },
+                      "error_guard": {
+                        "file": "storage.go",
+                        "start_byte": 187,
+                        "end_byte": 281,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())}"
+                      },
+                      "success_return": {
+                        "file": "storage.go",
+                        "start_byte": 282,
+                        "end_byte": 317,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "return chain.Success([]byte(value))"
+                      },
+                      "required_source_assumption": "The shown SDK call returns error==nil before the shown Success can be reached, assuming all other shown path steps complete normally.",
+                      "scope": "Bounded necessary nil-error condition on the shown canonical Success path, possibly through unique ordinary response delegation. Prefix/argument/helper completion is assumed. Not helper purity, payload value-flow, whole-program typing, prefix reachability, actual SDK effects, persistence/commit/rollback or whole-finding/advice proof."
+                    },
+                    "scope": "The final model effect wording needs the actual checked write's nil-error assumption in its preconditions. A write attempt/candidate is distinct. This is a conditional source dependency, not a performed transaction, a statement that errors imply no application, or whole-prose/fix approval."
+                  },
+                  {
+                    "actor": "HOST_SOURCE_EFFECT_DEPENDENCY_REVIEWER",
+                    "policy": "source-necessary-sdk-success-path/1.0",
+                    "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                    "effect_field": "basis",
+                    "effect_start_byte": 109,
+                    "effect_end_byte": 183,
+                    "effect_quote": "拼接值经 persist 的 PutState 写入 records/key 并作为成功响应",
+                    "check": "SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED",
+                    "source_dependency": {
+                      "source_necessary_success_path": {
+                        "policy": "source-necessary-sdk-success-path/1.0",
+                        "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                        "finding_owner": {
+                          "file": "decorate.go",
+                          "start_byte": 70,
+                          "end_byte": 179,
+                          "start_line": 4,
+                          "end_line": 4,
+                          "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                        },
+                        "response_functions": [
+                          {
+                            "file": "service.go",
+                            "start_byte": 312,
+                            "end_byte": 433,
+                            "start_line": 4,
+                            "end_line": 4,
+                            "quote": "func execute(args map[string][]byte)protogo.Response{return persist(string(args[\"key\"]),decorate(string(args[\"body\"]))) }"
+                          },
+                          {
+                            "file": "storage.go",
+                            "start_byte": 140,
+                            "end_byte": 318,
+                            "start_line": 3,
+                            "end_line": 3,
+                            "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                          }
+                        ],
+                        "ordinary_call_edges": [
+                          {
+                            "file": "service.go",
+                            "start_byte": 400,
+                            "end_byte": 430,
+                            "start_line": 4,
+                            "end_line": 4,
+                            "quote": "decorate(string(args[\"body\"]))"
+                          },
+                          {
+                            "file": "service.go",
+                            "start_byte": 372,
+                            "end_byte": 431,
+                            "start_line": 4,
+                            "end_line": 4,
+                            "quote": "persist(string(args[\"key\"]),decorate(string(args[\"body\"])))"
+                          }
+                        ],
+                        "scope": "Bounded necessary nil-error condition on the shown canonical Success path, possibly through unique ordinary response delegation. Prefix/argument/helper completion is assumed. Not helper purity, payload value-flow, whole-program typing, prefix reachability, actual SDK effects, persistence/commit/rollback or whole-finding/advice proof."
+                      },
+                      "dependency_id": "sd_ec1d2d54a31d79c0102baf285b1d384b",
+                      "actor": "HOST_NECESSARY_SDK_PATH_VERIFIER",
+                      "policy": "source-necessary-sdk-success-path/1.0",
+                      "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                      "sdk_reference_status": "DECLARED_VERSION_MATCH",
+                      "sdk_reference_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+                      "helper": "decorate",
+                      "caller": "persist",
+                      "sdk_method": "PutState",
+                      "source_sdk_aliases": [
+                        "chain"
+                      ],
+                      "helper_evidence": {
+                        "file": "decorate.go",
+                        "start_byte": 70,
+                        "end_byte": 179,
+                        "start_line": 4,
+                        "end_line": 4,
+                        "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                      },
+                      "caller_evidence": {
+                        "file": "storage.go",
+                        "start_byte": 140,
+                        "end_byte": 318,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                      },
+                      "write_evidence": {
+                        "file": "storage.go",
+                        "start_byte": 195,
+                        "end_byte": 239,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "chain.Instance.PutState(\"records\",key,value)"
+                      },
+                      "error_guard": {
+                        "file": "storage.go",
+                        "start_byte": 187,
+                        "end_byte": 281,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())}"
+                      },
+                      "success_return": {
+                        "file": "storage.go",
+                        "start_byte": 282,
+                        "end_byte": 317,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "return chain.Success([]byte(value))"
+                      },
+                      "required_source_assumption": "The shown SDK call returns error==nil before the shown Success can be reached, assuming all other shown path steps complete normally.",
+                      "scope": "Bounded necessary nil-error condition on the shown canonical Success path, possibly through unique ordinary response delegation. Prefix/argument/helper completion is assumed. Not helper purity, payload value-flow, whole-program typing, prefix reachability, actual SDK effects, persistence/commit/rollback or whole-finding/advice proof."
+                    },
+                    "scope": "The final model effect wording needs the actual checked write's nil-error assumption in its preconditions. A write attempt/candidate is distinct. This is a conditional source dependency, not a performed transaction, a statement that errors imply no application, or whole-prose/fix approval."
+                  }
+                ],
+                "field_failures": [
+                  {
+                    "field": "preconditions",
+                    "check": "SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED",
+                    "current_proposed_text": "同一合约进程内先有一次 record 调用使 shard.last 非空（old != \"\"），随后再次调用 record；第二次调用时 decorate 返回 old+\":\"+body，persist 调用 chain.Instance.PutState(\"records\",key,value) 且该调用返回 nil 错误（否则返回 chain.Error 而不返回成功），随后返回 chain.Success([]byte(value))。"
+                  }
+                ],
+                "required_patch_fields": [
+                  "preconditions"
+                ]
+              }
+            },
+            "policy": "source-review-correction/1.0; max_extra_requests=1",
+            "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+            "initial_output": {
+              "decisions": [
+                {
+                  "candidate_id": "candidate-0001",
+                  "disposition": "revise",
+                  "basis": "decorate 读写包级可变变量 shard.last，将上一次调用残留的 old 拼接到本次 body 前，该拼接值经 persist 的 PutState 写入 records/key 并作为成功响应返回，违反 service.go 声明的“逐字节保存本次 body（含空输入）”行为，属于 CM-G03 包级可变状态影响业务值。原 preconditions 未说明 persist 中 PutState 返回 nil 错误这一成功路径前提，需补充该条件。",
+                  "patch": {
+                    "preconditions": "同一合约进程内先有一次 record 调用使 shard.last 非空（old != \"\"），随后再次调用 record；第二次调用时 decorate 返回 old+\":\"+body，persist 调用 chain.Instance.PutState(\"records\",key,value) 且该调用返回 nil 错误（否则返回 chain.Error 而不返回成功），随后返回 chain.Success([]byte(value))。"
+                  }
+                }
+              ]
+            },
+            "initial_candidates": [
+              {
+                "host_source_sdk_effect_dependencies": [
+                  {
+                    "actor": "HOST_SOURCE_EFFECT_DEPENDENCY_REVIEWER",
+                    "policy": "source-necessary-sdk-success-path/1.0",
+                    "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                    "effect_field": "reason",
+                    "effect_start_byte": 136,
+                    "effect_end_byte": 196,
+                    "effect_quote": "该值随后经 persist 写入链状态并作为成功响应",
+                    "check": "SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED",
+                    "source_dependency": {
+                      "source_necessary_success_path": {
+                        "policy": "source-necessary-sdk-success-path/1.0",
+                        "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                        "finding_owner": {
+                          "file": "decorate.go",
+                          "start_byte": 70,
+                          "end_byte": 179,
+                          "start_line": 4,
+                          "end_line": 4,
+                          "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                        },
+                        "response_functions": [
+                          {
+                            "file": "service.go",
+                            "start_byte": 312,
+                            "end_byte": 433,
+                            "start_line": 4,
+                            "end_line": 4,
+                            "quote": "func execute(args map[string][]byte)protogo.Response{return persist(string(args[\"key\"]),decorate(string(args[\"body\"]))) }"
+                          },
+                          {
+                            "file": "storage.go",
+                            "start_byte": 140,
+                            "end_byte": 318,
+                            "start_line": 3,
+                            "end_line": 3,
+                            "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                          }
+                        ],
+                        "ordinary_call_edges": [
+                          {
+                            "file": "service.go",
+                            "start_byte": 400,
+                            "end_byte": 430,
+                            "start_line": 4,
+                            "end_line": 4,
+                            "quote": "decorate(string(args[\"body\"]))"
+                          },
+                          {
+                            "file": "service.go",
+                            "start_byte": 372,
+                            "end_byte": 431,
+                            "start_line": 4,
+                            "end_line": 4,
+                            "quote": "persist(string(args[\"key\"]),decorate(string(args[\"body\"])))"
+                          }
+                        ],
+                        "scope": "Bounded necessary nil-error condition on the shown canonical Success path, possibly through unique ordinary response delegation. Prefix/argument/helper completion is assumed. Not helper purity, payload value-flow, whole-program typing, prefix reachability, actual SDK effects, persistence/commit/rollback or whole-finding/advice proof."
+                      },
+                      "dependency_id": "sd_ec1d2d54a31d79c0102baf285b1d384b",
+                      "actor": "HOST_NECESSARY_SDK_PATH_VERIFIER",
+                      "policy": "source-necessary-sdk-success-path/1.0",
+                      "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                      "sdk_reference_status": "DECLARED_VERSION_MATCH",
+                      "sdk_reference_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+                      "helper": "decorate",
+                      "caller": "persist",
+                      "sdk_method": "PutState",
+                      "source_sdk_aliases": [
+                        "chain"
+                      ],
+                      "helper_evidence": {
+                        "file": "decorate.go",
+                        "start_byte": 70,
+                        "end_byte": 179,
+                        "start_line": 4,
+                        "end_line": 4,
+                        "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                      },
+                      "caller_evidence": {
+                        "file": "storage.go",
+                        "start_byte": 140,
+                        "end_byte": 318,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                      },
+                      "write_evidence": {
+                        "file": "storage.go",
+                        "start_byte": 195,
+                        "end_byte": 239,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "chain.Instance.PutState(\"records\",key,value)"
+                      },
+                      "error_guard": {
+                        "file": "storage.go",
+                        "start_byte": 187,
+                        "end_byte": 281,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())}"
+                      },
+                      "success_return": {
+                        "file": "storage.go",
+                        "start_byte": 282,
+                        "end_byte": 317,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "return chain.Success([]byte(value))"
+                      },
+                      "required_source_assumption": "The shown SDK call returns error==nil before the shown Success can be reached, assuming all other shown path steps complete normally.",
+                      "scope": "Bounded necessary nil-error condition on the shown canonical Success path, possibly through unique ordinary response delegation. Prefix/argument/helper completion is assumed. Not helper purity, payload value-flow, whole-program typing, prefix reachability, actual SDK effects, persistence/commit/rollback or whole-finding/advice proof."
+                    },
+                    "scope": "The final model effect wording needs the actual checked write's nil-error assumption in its preconditions. A write attempt/candidate is distinct. This is a conditional source dependency, not a performed transaction, a statement that errors imply no application, or whole-prose/fix approval."
+                  },
+                  {
+                    "actor": "HOST_SOURCE_EFFECT_DEPENDENCY_REVIEWER",
+                    "policy": "source-necessary-sdk-success-path/1.0",
+                    "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                    "effect_field": "basis",
+                    "effect_start_byte": 109,
+                    "effect_end_byte": 183,
+                    "effect_quote": "拼接值经 persist 的 PutState 写入 records/key 并作为成功响应",
+                    "check": "SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED",
+                    "source_dependency": {
+                      "source_necessary_success_path": {
+                        "policy": "source-necessary-sdk-success-path/1.0",
+                        "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                        "finding_owner": {
+                          "file": "decorate.go",
+                          "start_byte": 70,
+                          "end_byte": 179,
+                          "start_line": 4,
+                          "end_line": 4,
+                          "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                        },
+                        "response_functions": [
+                          {
+                            "file": "service.go",
+                            "start_byte": 312,
+                            "end_byte": 433,
+                            "start_line": 4,
+                            "end_line": 4,
+                            "quote": "func execute(args map[string][]byte)protogo.Response{return persist(string(args[\"key\"]),decorate(string(args[\"body\"]))) }"
+                          },
+                          {
+                            "file": "storage.go",
+                            "start_byte": 140,
+                            "end_byte": 318,
+                            "start_line": 3,
+                            "end_line": 3,
+                            "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                          }
+                        ],
+                        "ordinary_call_edges": [
+                          {
+                            "file": "service.go",
+                            "start_byte": 400,
+                            "end_byte": 430,
+                            "start_line": 4,
+                            "end_line": 4,
+                            "quote": "decorate(string(args[\"body\"]))"
+                          },
+                          {
+                            "file": "service.go",
+                            "start_byte": 372,
+                            "end_byte": 431,
+                            "start_line": 4,
+                            "end_line": 4,
+                            "quote": "persist(string(args[\"key\"]),decorate(string(args[\"body\"])))"
+                          }
+                        ],
+                        "scope": "Bounded necessary nil-error condition on the shown canonical Success path, possibly through unique ordinary response delegation. Prefix/argument/helper completion is assumed. Not helper purity, payload value-flow, whole-program typing, prefix reachability, actual SDK effects, persistence/commit/rollback or whole-finding/advice proof."
+                      },
+                      "dependency_id": "sd_ec1d2d54a31d79c0102baf285b1d384b",
+                      "actor": "HOST_NECESSARY_SDK_PATH_VERIFIER",
+                      "policy": "source-necessary-sdk-success-path/1.0",
+                      "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                      "sdk_reference_status": "DECLARED_VERSION_MATCH",
+                      "sdk_reference_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+                      "helper": "decorate",
+                      "caller": "persist",
+                      "sdk_method": "PutState",
+                      "source_sdk_aliases": [
+                        "chain"
+                      ],
+                      "helper_evidence": {
+                        "file": "decorate.go",
+                        "start_byte": 70,
+                        "end_byte": 179,
+                        "start_line": 4,
+                        "end_line": 4,
+                        "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                      },
+                      "caller_evidence": {
+                        "file": "storage.go",
+                        "start_byte": 140,
+                        "end_byte": 318,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                      },
+                      "write_evidence": {
+                        "file": "storage.go",
+                        "start_byte": 195,
+                        "end_byte": 239,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "chain.Instance.PutState(\"records\",key,value)"
+                      },
+                      "error_guard": {
+                        "file": "storage.go",
+                        "start_byte": 187,
+                        "end_byte": 281,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())}"
+                      },
+                      "success_return": {
+                        "file": "storage.go",
+                        "start_byte": 282,
+                        "end_byte": 317,
+                        "start_line": 3,
+                        "end_line": 3,
+                        "quote": "return chain.Success([]byte(value))"
+                      },
+                      "required_source_assumption": "The shown SDK call returns error==nil before the shown Success can be reached, assuming all other shown path steps complete normally.",
+                      "scope": "Bounded necessary nil-error condition on the shown canonical Success path, possibly through unique ordinary response delegation. Prefix/argument/helper completion is assumed. Not helper purity, payload value-flow, whole-program typing, prefix reachability, actual SDK effects, persistence/commit/rollback or whole-finding/advice proof."
+                    },
+                    "scope": "The final model effect wording needs the actual checked write's nil-error assumption in its preconditions. A write attempt/candidate is distinct. This is a conditional source dependency, not a performed transaction, a statement that errors imply no application, or whole-prose/fix approval."
+                  }
+                ],
+                "candidate_id": "candidate-0001",
+                "original": {
+                  "finding_id": "6c221848b81505b09ffaa5d5",
+                  "category": "CM-G03",
+                  "title": "包级可变状态写入",
+                  "severity": "Medium",
+                  "origin": "RULE",
+                  "evidence_kind": "EXACT",
+                  "function": "decorate",
+                  "evidence": {
+                    "file": "decorate.go",
+                    "start_byte": 119,
+                    "end_byte": 134,
+                    "start_line": 4,
+                    "end_line": 4,
+                    "quote": "shard.last=body"
+                  },
+                  "observed_fact": "function writes package variable",
+                  "reason": "包级内存不能作为跨交易可靠持久状态。",
+                  "preconditions": "核查该变量是否影响业务；仅只读声明和空结构单例不在此规则内。",
+                  "suggestion": "使用局部变量，跨交易数据明确读写链状态。",
+                  "review_state": "UNREVIEWED",
+                  "fix_verification": "UNVERIFIED",
+                  "model_explanation": {
+                    "category": "CM-G03",
+                    "evidence": {
+                      "file": "decorate.go",
+                      "start_byte": 70,
+                      "end_byte": 179,
+                      "start_line": 4,
+                      "end_line": 4,
+                      "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                    },
+                    "reason": "decorate 读取并写入包级可变变量 shard.last，并把上一次调用残留的 old 拼接到本次 body 前作为持久化值。该值随后经 persist 写入链状态并作为成功响应返回。包级内存不是跨交易可靠持久状态，且其内容取决于同一进程内先前调用历史，导致持久化/返回的业务值不再等于声明的“逐字节保存本次 body”。",
+                    "preconditions": "同一合约进程内先有一次 record 调用使 shard.last 非空（old != \"\"），随后再次调用 record；第二次调用时 decorate 返回 old+\":\"+body，persist 将该拼接值写入 records/key 并返回。",
+                    "suggestion": "按声明行为修复：decorate 不应读写包级变量，直接返回本次 body（含空输入），使 persist 持久化并返回本次输入原值。若确需跨交易保留历史，应改为显式读写链状态并检查 GetState/PutState 错误，且这属于改变已声明行为的独立业务决策，需另行批准。"
+                  }
+                },
+                "draft": {
+                  "finding_id": "6c221848b81505b09ffaa5d5",
+                  "category": "CM-G03",
+                  "title": "包级可变状态写入",
+                  "severity": "Medium",
+                  "origin": "RULE",
+                  "evidence_kind": "EXACT",
+                  "function": "decorate",
+                  "evidence": {
+                    "file": "decorate.go",
+                    "start_byte": 119,
+                    "end_byte": 134,
+                    "start_line": 4,
+                    "end_line": 4,
+                    "quote": "shard.last=body"
+                  },
+                  "observed_fact": "function writes package variable",
+                  "reason": "decorate 读取并写入包级可变变量 shard.last，并把上一次调用残留的 old 拼接到本次 body 前作为持久化值。该值随后经 persist 写入链状态并作为成功响应返回。包级内存不是跨交易可靠持久状态，且其内容取决于同一进程内先前调用历史，导致持久化/返回的业务值不再等于声明的“逐字节保存本次 body”。",
+                  "preconditions": "同一合约进程内先有一次 record 调用使 shard.last 非空（old != \"\"），随后再次调用 record；第二次调用时 decorate 返回 old+\":\"+body，persist 将该拼接值写入 records/key 并返回。",
+                  "suggestion": "按声明行为修复：decorate 不应读写包级变量，直接返回本次 body（含空输入），使 persist 持久化并返回本次输入原值。若确需跨交易保留历史，应改为显式读写链状态并检查 GetState/PutState 错误，且这属于改变已声明行为的独立业务决策，需另行批准。",
+                  "review_state": "UNREVIEWED",
+                  "fix_verification": "UNVERIFIED"
+                },
+                "disposition": "unresolved",
+                "basis": "decorate 读写包级可变变量 shard.last，将上一次调用残留的 old 拼接到本次 body 前，该拼接值经 persist 的 PutState 写入 records/key 并作为成功响应返回，违反 service.go 声明的“逐字节保存本次 body（含空输入）”行为，属于 CM-G03 包级可变状态影响业务值。原 preconditions 未说明 persist 中 PutState 返回 nil 错误这一成功路径前提，需补充该条件。",
+                "checks": [
+                  "SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED",
+                  "SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED"
+                ],
+                "initial_checks": [
+                  "SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED"
+                ],
+                "model_proposal": {
+                  "candidate_id": "candidate-0001",
+                  "disposition": "revise",
+                  "basis": "decorate 读写包级可变变量 shard.last，将上一次调用残留的 old 拼接到本次 body 前，该拼接值经 persist 的 PutState 写入 records/key 并作为成功响应返回，违反 service.go 声明的“逐字节保存本次 body（含空输入）”行为，属于 CM-G03 包级可变状态影响业务值。原 preconditions 未说明 persist 中 PutState 返回 nil 错误这一成功路径前提，需补充该条件。",
+                  "patch": {
+                    "preconditions": "同一合约进程内先有一次 record 调用使 shard.last 非空（old != \"\"），随后再次调用 record；第二次调用时 decorate 返回 old+\":\"+body，persist 调用 chain.Instance.PutState(\"records\",key,value) 且该调用返回 nil 错误（否则返回 chain.Error 而不返回成功），随后返回 chain.Success([]byte(value))。"
+                  }
+                },
+                "claims_status": "NOT_APPLICABLE",
+                "transfer_claims_status": "NOT_APPLICABLE"
+              }
+            ],
+            "candidate_ids": [
+              "candidate-0001"
+            ],
+            "repair_output": {
+              "decisions": [
+                {
+                  "candidate_id": "candidate-0001",
+                  "disposition": "revise",
+                  "basis": "decorate 读写包级可变变量 shard.last，将上一次调用残留的 old 拼接到本次 body 前；该拼接值经 persist 的 PutState 写入 records/key 并作为成功响应返回，违反 service.go 声明的“逐字节保存本次 body（含空输入）”行为，属于 CM-G03 包级可变状态影响业务值。原 preconditions 未说明 persist 中 PutState 返回 nil 错误这一成功路径前提，需补充该条件。",
+                  "patch": {
+                    "preconditions": "同一合约进程内先有一次 record 调用使 shard.last 非空（old != \"\"），随后再次调用 record；第二次调用时 decorate 返回 old+\":\"+body，persist 调用 chain.Instance.PutState(\"records\",key,value) 且该调用返回 nil 错误（否则返回 chain.Error 而不返回成功），随后返回 chain.Success([]byte(value))。"
+                  }
+                }
+              ]
+            },
+            "status": "STILL_UNRESOLVED",
+            "error": "candidate-0001: SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED,SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED",
+            "duration_ms": 2260,
+            "calls_added": 1
+          },
+          "version": "unified-audit-v2.4.4",
+          "execution": "PARTIAL",
+          "semantics": "UNREVIEWED",
+          "fix_verification": "NOT_TESTED",
+          "stages": [
+            {
+              "name": "snapshot",
+              "status": "COMPLETE",
+              "duration_ms": 37
+            },
+            {
+              "name": "static",
+              "status": "COMPLETE",
+              "duration_ms": 0
+            },
+            {
+              "name": "discovery",
+              "status": "COMPLETE",
+              "duration_ms": 2912
+            },
+            {
+              "name": "candidate_review",
+              "status": "COMPLETE",
+              "duration_ms": 4167
+            },
+            {
+              "name": "quality_gate",
+              "status": "COMPLETE",
+              "duration_ms": 0
+            },
+            {
+              "name": "save",
+              "status": "REPORT_JSON_COMMIT_MARKER",
+              "duration_ms": -1
+            }
+          ],
+          "candidates": [
+            {
+              "host_source_sdk_effect_dependencies": [
+                {
+                  "actor": "HOST_SOURCE_EFFECT_DEPENDENCY_REVIEWER",
+                  "policy": "source-necessary-sdk-success-path/1.0",
+                  "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                  "effect_field": "reason",
+                  "effect_start_byte": 136,
+                  "effect_end_byte": 196,
+                  "effect_quote": "该值随后经 persist 写入链状态并作为成功响应",
+                  "check": "SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED",
+                  "source_dependency": {
+                    "source_necessary_success_path": {
+                      "policy": "source-necessary-sdk-success-path/1.0",
+                      "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                      "finding_owner": {
+                        "file": "decorate.go",
+                        "start_byte": 70,
+                        "end_byte": 179,
+                        "start_line": 4,
+                        "end_line": 4,
+                        "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                      },
+                      "response_functions": [
+                        {
+                          "file": "service.go",
+                          "start_byte": 312,
+                          "end_byte": 433,
+                          "start_line": 4,
+                          "end_line": 4,
+                          "quote": "func execute(args map[string][]byte)protogo.Response{return persist(string(args[\"key\"]),decorate(string(args[\"body\"]))) }"
+                        },
+                        {
+                          "file": "storage.go",
+                          "start_byte": 140,
+                          "end_byte": 318,
+                          "start_line": 3,
+                          "end_line": 3,
+                          "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                        }
+                      ],
+                      "ordinary_call_edges": [
+                        {
+                          "file": "service.go",
+                          "start_byte": 400,
+                          "end_byte": 430,
+                          "start_line": 4,
+                          "end_line": 4,
+                          "quote": "decorate(string(args[\"body\"]))"
+                        },
+                        {
+                          "file": "service.go",
+                          "start_byte": 372,
+                          "end_byte": 431,
+                          "start_line": 4,
+                          "end_line": 4,
+                          "quote": "persist(string(args[\"key\"]),decorate(string(args[\"body\"])))"
+                        }
+                      ],
+                      "scope": "Bounded necessary nil-error condition on the shown canonical Success path, possibly through unique ordinary response delegation. Prefix/argument/helper completion is assumed. Not helper purity, payload value-flow, whole-program typing, prefix reachability, actual SDK effects, persistence/commit/rollback or whole-finding/advice proof."
+                    },
+                    "dependency_id": "sd_ec1d2d54a31d79c0102baf285b1d384b",
+                    "actor": "HOST_NECESSARY_SDK_PATH_VERIFIER",
+                    "policy": "source-necessary-sdk-success-path/1.0",
+                    "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                    "sdk_reference_status": "DECLARED_VERSION_MATCH",
+                    "sdk_reference_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+                    "helper": "decorate",
+                    "caller": "persist",
+                    "sdk_method": "PutState",
+                    "source_sdk_aliases": [
+                      "chain"
+                    ],
+                    "helper_evidence": {
+                      "file": "decorate.go",
+                      "start_byte": 70,
+                      "end_byte": 179,
+                      "start_line": 4,
+                      "end_line": 4,
+                      "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                    },
+                    "caller_evidence": {
+                      "file": "storage.go",
+                      "start_byte": 140,
+                      "end_byte": 318,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                    },
+                    "write_evidence": {
+                      "file": "storage.go",
+                      "start_byte": 195,
+                      "end_byte": 239,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "chain.Instance.PutState(\"records\",key,value)"
+                    },
+                    "error_guard": {
+                      "file": "storage.go",
+                      "start_byte": 187,
+                      "end_byte": 281,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())}"
+                    },
+                    "success_return": {
+                      "file": "storage.go",
+                      "start_byte": 282,
+                      "end_byte": 317,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "return chain.Success([]byte(value))"
+                    },
+                    "required_source_assumption": "The shown SDK call returns error==nil before the shown Success can be reached, assuming all other shown path steps complete normally.",
+                    "scope": "Bounded necessary nil-error condition on the shown canonical Success path, possibly through unique ordinary response delegation. Prefix/argument/helper completion is assumed. Not helper purity, payload value-flow, whole-program typing, prefix reachability, actual SDK effects, persistence/commit/rollback or whole-finding/advice proof."
+                  },
+                  "scope": "The final model effect wording needs the actual checked write's nil-error assumption in its preconditions. A write attempt/candidate is distinct. This is a conditional source dependency, not a performed transaction, a statement that errors imply no application, or whole-prose/fix approval."
+                },
+                {
+                  "actor": "HOST_SOURCE_EFFECT_DEPENDENCY_REVIEWER",
+                  "policy": "source-necessary-sdk-success-path/1.0",
+                  "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                  "effect_field": "basis",
+                  "effect_start_byte": 109,
+                  "effect_end_byte": 183,
+                  "effect_quote": "拼接值经 persist 的 PutState 写入 records/key 并作为成功响应",
+                  "check": "SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED",
+                  "source_dependency": {
+                    "source_necessary_success_path": {
+                      "policy": "source-necessary-sdk-success-path/1.0",
+                      "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                      "finding_owner": {
+                        "file": "decorate.go",
+                        "start_byte": 70,
+                        "end_byte": 179,
+                        "start_line": 4,
+                        "end_line": 4,
+                        "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                      },
+                      "response_functions": [
+                        {
+                          "file": "service.go",
+                          "start_byte": 312,
+                          "end_byte": 433,
+                          "start_line": 4,
+                          "end_line": 4,
+                          "quote": "func execute(args map[string][]byte)protogo.Response{return persist(string(args[\"key\"]),decorate(string(args[\"body\"]))) }"
+                        },
+                        {
+                          "file": "storage.go",
+                          "start_byte": 140,
+                          "end_byte": 318,
+                          "start_line": 3,
+                          "end_line": 3,
+                          "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                        }
+                      ],
+                      "ordinary_call_edges": [
+                        {
+                          "file": "service.go",
+                          "start_byte": 400,
+                          "end_byte": 430,
+                          "start_line": 4,
+                          "end_line": 4,
+                          "quote": "decorate(string(args[\"body\"]))"
+                        },
+                        {
+                          "file": "service.go",
+                          "start_byte": 372,
+                          "end_byte": 431,
+                          "start_line": 4,
+                          "end_line": 4,
+                          "quote": "persist(string(args[\"key\"]),decorate(string(args[\"body\"])))"
+                        }
+                      ],
+                      "scope": "Bounded necessary nil-error condition on the shown canonical Success path, possibly through unique ordinary response delegation. Prefix/argument/helper completion is assumed. Not helper purity, payload value-flow, whole-program typing, prefix reachability, actual SDK effects, persistence/commit/rollback or whole-finding/advice proof."
+                    },
+                    "dependency_id": "sd_ec1d2d54a31d79c0102baf285b1d384b",
+                    "actor": "HOST_NECESSARY_SDK_PATH_VERIFIER",
+                    "policy": "source-necessary-sdk-success-path/1.0",
+                    "source_digest": "c86638ca15b6a0abcdc957ff60a6b353a89c00ccf41faf7cae18d4192846bb92",
+                    "sdk_reference_status": "DECLARED_VERSION_MATCH",
+                    "sdk_reference_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+                    "helper": "decorate",
+                    "caller": "persist",
+                    "sdk_method": "PutState",
+                    "source_sdk_aliases": [
+                      "chain"
+                    ],
+                    "helper_evidence": {
+                      "file": "decorate.go",
+                      "start_byte": 70,
+                      "end_byte": 179,
+                      "start_line": 4,
+                      "end_line": 4,
+                      "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                    },
+                    "caller_evidence": {
+                      "file": "storage.go",
+                      "start_byte": 140,
+                      "end_byte": 318,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "func persist(key,value string)protogo.Response{if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+                    },
+                    "write_evidence": {
+                      "file": "storage.go",
+                      "start_byte": 195,
+                      "end_byte": 239,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "chain.Instance.PutState(\"records\",key,value)"
+                    },
+                    "error_guard": {
+                      "file": "storage.go",
+                      "start_byte": 187,
+                      "end_byte": 281,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "if err:=chain.Instance.PutState(\"records\",key,value);err!=nil{return chain.Error(err.Error())}"
+                    },
+                    "success_return": {
+                      "file": "storage.go",
+                      "start_byte": 282,
+                      "end_byte": 317,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "return chain.Success([]byte(value))"
+                    },
+                    "required_source_assumption": "The shown SDK call returns error==nil before the shown Success can be reached, assuming all other shown path steps complete normally.",
+                    "scope": "Bounded necessary nil-error condition on the shown canonical Success path, possibly through unique ordinary response delegation. Prefix/argument/helper completion is assumed. Not helper purity, payload value-flow, whole-program typing, prefix reachability, actual SDK effects, persistence/commit/rollback or whole-finding/advice proof."
+                  },
+                  "scope": "The final model effect wording needs the actual checked write's nil-error assumption in its preconditions. A write attempt/candidate is distinct. This is a conditional source dependency, not a performed transaction, a statement that errors imply no application, or whole-prose/fix approval."
+                }
+              ],
+              "candidate_id": "candidate-0001",
+              "original": {
+                "finding_id": "6c221848b81505b09ffaa5d5",
+                "category": "CM-G03",
+                "title": "包级可变状态写入",
+                "severity": "Medium",
+                "origin": "RULE",
+                "evidence_kind": "EXACT",
+                "function": "decorate",
+                "evidence": {
+                  "file": "decorate.go",
+                  "start_byte": 119,
+                  "end_byte": 134,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "shard.last=body"
+                },
+                "observed_fact": "function writes package variable",
+                "reason": "包级内存不能作为跨交易可靠持久状态。",
+                "preconditions": "核查该变量是否影响业务；仅只读声明和空结构单例不在此规则内。",
+                "suggestion": "使用局部变量，跨交易数据明确读写链状态。",
+                "review_state": "UNREVIEWED",
+                "fix_verification": "UNVERIFIED",
+                "model_explanation": {
+                  "category": "CM-G03",
+                  "evidence": {
+                    "file": "decorate.go",
+                    "start_byte": 70,
+                    "end_byte": 179,
+                    "start_line": 4,
+                    "end_line": 4,
+                    "quote": "func decorate(body string)string{old:=shard.last;shard.last=body;if old==\"\"{return body};return old+\":\"+body}"
+                  },
+                  "reason": "decorate 读取并写入包级可变变量 shard.last，并把上一次调用残留的 old 拼接到本次 body 前作为持久化值。该值随后经 persist 写入链状态并作为成功响应返回。包级内存不是跨交易可靠持久状态，且其内容取决于同一进程内先前调用历史，导致持久化/返回的业务值不再等于声明的“逐字节保存本次 body”。",
+                  "preconditions": "同一合约进程内先有一次 record 调用使 shard.last 非空（old != \"\"），随后再次调用 record；第二次调用时 decorate 返回 old+\":\"+body，persist 将该拼接值写入 records/key 并返回。",
+                  "suggestion": "按声明行为修复：decorate 不应读写包级变量，直接返回本次 body（含空输入），使 persist 持久化并返回本次输入原值。若确需跨交易保留历史，应改为显式读写链状态并检查 GetState/PutState 错误，且这属于改变已声明行为的独立业务决策，需另行批准。"
+                }
+              },
+              "draft": {
+                "finding_id": "6c221848b81505b09ffaa5d5",
+                "category": "CM-G03",
+                "title": "包级可变状态写入",
+                "severity": "Medium",
+                "origin": "RULE",
+                "evidence_kind": "EXACT",
+                "function": "decorate",
+                "evidence": {
+                  "file": "decorate.go",
+                  "start_byte": 119,
+                  "end_byte": 134,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "shard.last=body"
+                },
+                "observed_fact": "function writes package variable",
+                "reason": "decorate 读取并写入包级可变变量 shard.last，并把上一次调用残留的 old 拼接到本次 body 前作为持久化值。该值随后经 persist 写入链状态并作为成功响应返回。包级内存不是跨交易可靠持久状态，且其内容取决于同一进程内先前调用历史，导致持久化/返回的业务值不再等于声明的“逐字节保存本次 body”。",
+                "preconditions": "同一合约进程内先有一次 record 调用使 shard.last 非空（old != \"\"），随后再次调用 record；第二次调用时 decorate 返回 old+\":\"+body，persist 将该拼接值写入 records/key 并返回。",
+                "suggestion": "按声明行为修复：decorate 不应读写包级变量，直接返回本次 body（含空输入），使 persist 持久化并返回本次输入原值。若确需跨交易保留历史，应改为显式读写链状态并检查 GetState/PutState 错误，且这属于改变已声明行为的独立业务决策，需另行批准。",
+                "review_state": "UNREVIEWED",
+                "fix_verification": "UNVERIFIED"
+              },
+              "disposition": "unresolved",
+              "basis": "decorate 读写包级可变变量 shard.last，将上一次调用残留的 old 拼接到本次 body 前，该拼接值经 persist 的 PutState 写入 records/key 并作为成功响应返回，违反 service.go 声明的“逐字节保存本次 body（含空输入）”行为，属于 CM-G03 包级可变状态影响业务值。原 preconditions 未说明 persist 中 PutState 返回 nil 错误这一成功路径前提，需补充该条件。",
+              "checks": [
+                "SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED",
+                "SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED"
+              ],
+              "initial_checks": [
+                "SOURCE_EFFECT_SDK_SUCCESS_PRECONDITION_UNSPECIFIED"
+              ],
+              "model_proposal": {
+                "candidate_id": "candidate-0001",
+                "disposition": "revise",
+                "basis": "decorate 读写包级可变变量 shard.last，将上一次调用残留的 old 拼接到本次 body 前，该拼接值经 persist 的 PutState 写入 records/key 并作为成功响应返回，违反 service.go 声明的“逐字节保存本次 body（含空输入）”行为，属于 CM-G03 包级可变状态影响业务值。原 preconditions 未说明 persist 中 PutState 返回 nil 错误这一成功路径前提，需补充该条件。",
+                "patch": {
+                  "preconditions": "同一合约进程内先有一次 record 调用使 shard.last 非空（old != \"\"），随后再次调用 record；第二次调用时 decorate 返回 old+\":\"+body，persist 调用 chain.Instance.PutState(\"records\",key,value) 且该调用返回 nil 错误（否则返回 chain.Error 而不返回成功），随后返回 chain.Success([]byte(value))。"
+                }
+              },
+              "claims_status": "NOT_APPLICABLE",
+              "transfer_claims_status": "NOT_APPLICABLE"
+            }
+          ],
+          "calls": [
+            {
+              "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+              "stage": "discovery",
+              "usage": {
+                "model_transport": {
+                  "version": "model-http-lifecycle/1.0",
+                  "phase": "complete",
+                  "request_attempted": true,
+                  "http_status": 200,
+                  "response_bytes_read": 1769,
+                  "headers_ms": 519,
+                  "body_read_ms": 2325,
+                  "cleanup_ms": 38,
+                  "http_ms": 2884,
+                  "body_close_completed": true,
+                  "body_close_owner": "MODEL_HTTP_HELPER",
+                  "body_close_failed": false,
+                  "automatic_retry": false
+                },
+                "provider": "deepseek-official",
+                "model": "deepseek-flash",
+                "input_tokens": 4660,
+                "output_tokens": 310,
+                "requests": 1,
+                "latency_ms": 2884,
+                "cost_estimate_cny": 0,
+                "cost_known": false,
+                "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+                "cost_estimate_usd": 0.00177,
+                "cost_known_usd": true
+              },
+              "raw_output": "{\"findings\":[{\"category\":\"CM-G03\",\"evidence\":{\"file\":\"decorate.go\",\"start_byte\":70,\"end_byte\":179,\"start_line\":4,\"end_line\":4,\"quote\":\"func decorate(body string)string{old:=shard.last;shard.last=body;if old==\\\"\\\"{return body};return old+\\\":\\\"+body}\"},\"reason\":\"decorate 读取并写入包级可变变量 shard.last，并把上一次调用残留的 old 拼接到本次 body 前作为持久化值。该值随后经 persist 写入链状态并作为成功响应返回。包级内存不是跨交易可靠持久状态，且其内容取决于同一进程内先前调用历史，导致持久化/返回的业务值不再等于声明的“逐字节保存本次 body”。\",\"preconditions\":\"同一合约进程内先有一次 record 调用使 shard.last 非空（old != \\\"\\\"），随后再次调用 record；第二次调用时 decorate 返回 old+\\\":\\\"+body，persist 将该拼接值写入 records/key 并返回。\",\"suggestion\":\"按声明行为修复：decorate 不应读写包级变量，直接返回本次 body（含空输入），使 persist 持久化并返回本次输入原值。若确需跨交易保留历史，应改为显式读写链状态并检查 GetState/PutState 错误，且这属于改变已声明行为的独立业务决策，需另行批准。\"}]}",
+              "request_sha256": "9ce98bd09cce954149b4626454a494fc75cc1a743151f0efd5206c736dad922f"
+            },
+            {
+              "prompt_sha256": "7992c30744fdf1172627666985bce3c340b190bd3ebfb9124cf3c78056feb4dd",
+              "stage": "candidate_review",
+              "usage": {
+                "model_transport": {
+                  "version": "model-http-lifecycle/1.0",
+                  "phase": "complete",
+                  "request_attempted": true,
+                  "http_status": 200,
+                  "response_bytes_read": 1421,
+                  "headers_ms": 176,
+                  "body_read_ms": 1655,
+                  "cleanup_ms": 33,
+                  "http_ms": 1866,
+                  "body_close_completed": true,
+                  "body_close_owner": "MODEL_HTTP_HELPER",
+                  "body_close_failed": false,
+                  "automatic_retry": false
+                },
+                "provider": "deepseek-official",
+                "model": "deepseek-flash",
+                "input_tokens": 6995,
+                "output_tokens": 225,
+                "requests": 1,
+                "latency_ms": 1866,
+                "cost_estimate_cny": 0,
+                "cost_known": false,
+                "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+                "cost_estimate_usd": 0.0023685,
+                "cost_known_usd": true
+              },
+              "raw_output": "{\"decisions\":[{\"candidate_id\":\"candidate-0001\",\"disposition\":\"revise\",\"basis\":\"decorate 读写包级可变变量 shard.last，将上一次调用残留的 old 拼接到本次 body 前，该拼接值经 persist 的 PutState 写入 records/key 并作为成功响应返回，违反 service.go 声明的“逐字节保存本次 body（含空输入）”行为，属于 CM-G03 包级可变状态影响业务值。原 preconditions 未说明 persist 中 PutState 返回 nil 错误这一成功路径前提，需补充该条件。\",\"claims\":[],\"patch\":{\"preconditions\":\"同一合约进程内先有一次 record 调用使 shard.last 非空（old != \\\"\\\"），随后再次调用 record；第二次调用时 decorate 返回 old+\\\":\\\"+body，persist 调用 chain.Instance.PutState(\\\"records\\\",key,value) 且该调用返回 nil 错误（否则返回 chain.Error 而不返回成功），随后返回 chain.Success([]byte(value))。\"}}]}",
+              "request_sha256": "272dd8e2295183fa8616e0f578d44ef5f7ebc54c9c46f2195591d475c8d97bbc"
+            },
+            {
+              "prompt_sha256": "b2e7a6777f7cd19506715d905899da80a0a631648fb9b85157b26fd3ad5e533c",
+              "stage": "candidate_review_repair",
+              "usage": {
+                "model_transport": {
+                  "version": "model-http-lifecycle/1.0",
+                  "phase": "complete",
+                  "request_attempted": true,
+                  "http_status": 200,
+                  "response_bytes_read": 1421,
+                  "headers_ms": 718,
+                  "body_read_ms": 1468,
+                  "cleanup_ms": 42,
+                  "http_ms": 2230,
+                  "body_close_completed": true,
+                  "body_close_owner": "MODEL_HTTP_HELPER",
+                  "body_close_failed": false,
+                  "automatic_retry": false
+                },
+                "provider": "deepseek-official",
+                "model": "deepseek-flash",
+                "input_tokens": 8937,
+                "output_tokens": 225,
+                "requests": 1,
+                "latency_ms": 2230,
+                "cost_estimate_cny": 0,
+                "cost_known": false,
+                "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+                "cost_estimate_usd": 0.0029511,
+                "cost_known_usd": true
+              },
+              "raw_output": "{\"decisions\":[{\"candidate_id\":\"candidate-0001\",\"disposition\":\"revise\",\"basis\":\"decorate 读写包级可变变量 shard.last，将上一次调用残留的 old 拼接到本次 body 前；该拼接值经 persist 的 PutState 写入 records/key 并作为成功响应返回，违反 service.go 声明的“逐字节保存本次 body（含空输入）”行为，属于 CM-G03 包级可变状态影响业务值。原 preconditions 未说明 persist 中 PutState 返回 nil 错误这一成功路径前提，需补充该条件。\",\"claims\":[],\"patch\":{\"preconditions\":\"同一合约进程内先有一次 record 调用使 shard.last 非空（old != \\\"\\\"），随后再次调用 record；第二次调用时 decorate 返回 old+\\\":\\\"+body，persist 调用 chain.Instance.PutState(\\\"records\\\",key,value) 且该调用返回 nil 错误（否则返回 chain.Error 而不返回成功），随后返回 chain.Success([]byte(value))。\"}}]}",
+              "request_sha256": "b9362c5a9e8883801ba47e44cbd65b4e97f8dd07d213dd27a1a3195f50c32a2c"
+            }
+          ],
+          "sdk": {
+            "declared_version": "v2.3.4",
+            "status": "DECLARED_VERSION_MATCH",
+            "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+            "methods": {
+              "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+              "Debugf": "Debugf(format string, a ...interface{})",
+              "DelState": "DelState(key, field string) error",
+              "DelStateFromKey": "DelStateFromKey(key string) error",
+              "EmitEvent": "EmitEvent(topic string, data []string)",
+              "Errorf": "Errorf(format string, a ...interface{})",
+              "GetArgs": "GetArgs() map[string][]byte",
+              "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+              "GetBlockHeight": "GetBlockHeight() (int, error)",
+              "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+              "GetCreatorPk": "GetCreatorPk() (string, error)",
+              "GetCreatorRole": "GetCreatorRole() (string, error)",
+              "GetSenderAddr": "GetSenderAddr() (string, error)",
+              "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+              "GetSenderPk": "GetSenderPk() (string, error)",
+              "GetSenderRole": "GetSenderRole() (string, error)",
+              "GetState": "GetState(key, field string) (string, error)",
+              "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+              "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+              "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+              "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+              "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+              "GetTxId": "GetTxId() (string, error)",
+              "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+              "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+              "Infof": "Infof(format string, a ...interface{})",
+              "Log": "Log(message string)",
+              "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+              "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+              "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+              "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+              "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+              "Origin": "Origin() (string, error)",
+              "PutState": "PutState(key, field string, value string) error",
+              "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+              "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+              "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+              "Sender": "Sender() (string, error)",
+              "Warnf": "Warnf(format string, a ...interface{})"
+            }
+          },
+          "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+          "source_executed": false,
+          "source_observations": [],
+          "source_facts": {
+            "policy_version": "source-facts/1.5.0",
+            "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation",
+            "numeric": [],
+            "assignment_orders": [],
+            "checked_state_writes": [
+              {
+                "file": "storage.go",
+                "start_byte": 195,
+                "end_byte": 239,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "chain.Instance.PutState(\"records\",key,value)"
+              }
+            ],
+            "unproved_state_writes": []
+          },
+          "audit_scope": [
+            {
+              "dimension": "six_source_risk_categories",
+              "status": "HEURISTIC_REVIEW",
+              "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+            },
+            {
+              "dimension": "arithmetic_and_statement_claims",
+              "status": "BOUNDED_SOURCE_SUBSET",
+              "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+            },
+            {
+              "dimension": "business_replay",
+              "status": "NOT_DECLARED",
+              "note": "未声明防重放业务规则，不能推定所有方法允许重复或都需要防重放"
+            },
+            {
+              "dimension": "transfer_arithmetic",
+              "status": "NOT_ESTABLISHED",
+              "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+            },
+            {
+              "dimension": "financial_conservation",
+              "status": "NOT_AUTOMATICALLY_VERIFIED",
+              "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+            },
+            {
+              "dimension": "state_machine_transitions",
+              "status": "NOT_AUTOMATICALLY_VERIFIED",
+              "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+            },
+            {
+              "dimension": "cross_contract_atomicity",
+              "status": "NOT_AUTOMATICALLY_VERIFIED",
+              "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+            },
+            {
+              "dimension": "upgrade_and_migration",
+              "status": "NOT_AUTOMATICALLY_VERIFIED",
+              "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+            },
+            {
+              "dimension": "privacy_and_cryptography",
+              "status": "NOT_AUTOMATICALLY_VERIFIED",
+              "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+            },
+            {
+              "dimension": "availability_and_resource_exhaustion",
+              "status": "NOT_AUTOMATICALLY_VERIFIED",
+              "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+            },
+            {
+              "dimension": "source_stated_return_contract",
+              "status": "NOT_ESTABLISHED",
+              "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+            }
+          ]
+        }
+      },
+      "service_ms": 7379,
+      "status": "PARTIAL",
+      "total_ms": 7379,
+      "usage": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "input_tokens": 20592,
+        "output_tokens": 760,
+        "requests": 3,
+        "latency_ms": 6980,
+        "cost_estimate_cny": 0,
+        "cost_known": false,
+        "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+        "cost_estimate_usd": 0.0070896,
+        "cost_known_usd": true
+      },
+      "worker_end_offset_ms": 7379,
+      "worker_start_offset_ms": 0
+    }
+  ],
+  "wall_ms": 7379,
+  "workers": 4
+}

@@ -1,0 +1,488 @@
+{
+  "report_id": "b35b2bedef4b66b78356176116a27644",
+  "schema_version": "1.0",
+  "report_revision": 1,
+  "project_name": "5203c2984777",
+  "business_version": "new-structure-evaluation",
+  "generated_at": "2026-11-08T13:53:04.411102549Z",
+  "engine_version": "unified-audit-v2.4.4",
+  "engine_source_digest": "fc2ae9f2dcb96bef27ea644d2ac93407bdd5b8674eb0005258f7b22b0e7e99fd",
+  "delivery_build": "unified-audit-v2.4.4-delivery-r07-r04",
+  "ruleset_id": "chainmaker-go",
+  "ruleset_version": "0.3.0",
+  "rule_digest": "7463978178ef3b4c0df46d15803b68040efc5ebe2bc43fc23c541c339e4cb6b9",
+  "prompt_digest": "ca9c884897a3186205005ddf8d7ee7e71fc78b0e7614f76caec3ddc3719c720e",
+  "source_digest": "74ca3f50a765968d440a27821d343e91edb6e9a50a644d0262d1ed846983ac9c",
+  "source_manifest": {
+    "version": "source-manifest/1.0",
+    "files": [
+      {
+        "path": "audit-policy.json",
+        "size": 54,
+        "sha256": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0"
+      },
+      {
+        "path": "core.go",
+        "size": 276,
+        "sha256": "8135831e74d92e20620fd168e90b15d0e2111644597fd56f339644178ddfc1ca"
+      },
+      {
+        "path": "entry.go",
+        "size": 837,
+        "sha256": "ac85359de1376908a55fd322be54d0c66c209a2d0b11a9c02c8710f9e2486241"
+      },
+      {
+        "path": "go.mod",
+        "size": 101,
+        "sha256": "9058d4b4bcce829d7de2e6e9c6dafe6786dce6985cfde370d5a422749ef31997"
+      },
+      {
+        "path": "handler.go",
+        "size": 1115,
+        "sha256": "17440867893427f24a482d89d4546696b63103d33bd30d0777eecaed2065f74a"
+      }
+    ]
+  },
+  "mode": "audit",
+  "ai_status": "OK",
+  "analysis_status": "PATTERN_SCAN_COMPLETE",
+  "gate": "REVIEW_REQUIRED",
+  "coverage": [
+    {
+      "category": "CM-G01",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G02",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G03",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G04",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G05",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G06",
+      "status": "NEEDS_POLICY",
+      "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+    }
+  ],
+  "findings": [],
+  "alerts": [],
+  "diagnostics": [],
+  "review_snapshot": [],
+  "model_usage": {
+    "model_transport": {
+      "version": "model-http-lifecycle/1.0",
+      "phase": "complete",
+      "request_attempted": true,
+      "http_status": 200,
+      "response_bytes_read": 481,
+      "headers_ms": 711,
+      "body_read_ms": 603,
+      "cleanup_ms": 30,
+      "http_ms": 1346,
+      "body_close_completed": true,
+      "body_close_owner": "MODEL_HTTP_HELPER",
+      "body_close_failed": false,
+      "automatic_retry": false
+    },
+    "provider": "deepseek-official",
+    "model": "deepseek-flash",
+    "input_tokens": 5354,
+    "output_tokens": 6,
+    "requests": 1,
+    "latency_ms": 1346,
+    "cost_estimate_cny": 0,
+    "cost_known": false,
+    "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+    "cost_estimate_usd": 0.0016134,
+    "cost_known_usd": true
+  },
+  "stage_ms": {
+    "candidate_review": 0,
+    "discovery": 1407,
+    "quality_gate": 0,
+    "snapshot": 35,
+    "static": 0,
+    "workflow_before_save": 1469
+  },
+  "quality": {
+    "source_closed_value_flows": {
+      "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+      "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+      "policy": "closed-source-value-flow/1.2",
+      "source_digest": "74ca3f50a765968d440a27821d343e91edb6e9a50a644d0262d1ed846983ac9c",
+      "business_policy_digest": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+      "witnesses": []
+    },
+    "source_native_transfer_stages": {
+      "version": "native-transfer-stages/1.0",
+      "source_digest": "74ca3f50a765968d440a27821d343e91edb6e9a50a644d0262d1ed846983ac9c",
+      "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+      "traces": [],
+      "unsupported_functions": [
+        {
+          "function": "InvokeContract",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 527,
+            "end_byte": 656,
+            "start_line": 5,
+            "end_line": 5,
+            "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"submit\"{return chain.Error(\"method\")};return submit()}"
+          },
+          "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+        },
+        {
+          "function": "publish",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 657,
+            "end_byte": 836,
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "func publish(value string)protogo.Response{if err:=chain.Instance.PutState(\"receipt\",\"latest\",value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+          },
+          "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+        },
+        {
+          "function": "submit",
+          "function_evidence": {
+            "file": "handler.go",
+            "start_byte": 150,
+            "end_byte": 1114,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func submit()protogo.Response{args:=chain.Instance.GetArgs();from,to:=string(args[\"from\"]),string(args[\"to\"]);if from==\"\"||to==\"\"||from==to{return chain.Error(\"accounts\")};x,err:=chain.Instance.GetState(\"balances\",from);if err!=nil{return chain.Error(err.Error())};y,err:=chain.Instance.GetState(\"balances\",to);if err!=nil{return chain.Error(err.Error())};a,err:=strconv.ParseInt(x,10,64);if err!=nil{return chain.Error(err.Error())};b,err:=strconv.ParseInt(y,10,64);if err!=nil{return chain.Error(err.Error())};amount,err:=strconv.ParseInt(string(args[\"amount\"]),10,64);if err!=nil{return chain.Error(err.Error())};left,right,err:=Core(a,b,amount);if err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"balances\",from,strconv.FormatInt(left,10));err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"balances\",to,strconv.FormatInt(right,10));err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(\"ok\"))}"
+          },
+          "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+        }
+      ]
+    },
+    "source_sdk_success_paths": {
+      "version": "source-sdk-success-path/1.0",
+      "source_digest": "74ca3f50a765968d440a27821d343e91edb6e9a50a644d0262d1ed846983ac9c",
+      "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+      "paths": [
+        {
+          "version": "source-sdk-success-path/1.0",
+          "path_id": "sp_0d7d300c8b65976ff9790535445127b4",
+          "source_digest": "74ca3f50a765968d440a27821d343e91edb6e9a50a644d0262d1ed846983ac9c",
+          "function": "publish",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 657,
+            "end_byte": 836,
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "func publish(value string)protogo.Response{if err:=chain.Instance.PutState(\"receipt\",\"latest\",value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+          },
+          "sdk_operations": [
+            {
+              "operation_id": "sdk_1",
+              "sdk_method": "PutState",
+              "caller_call": {
+                "file": "entry.go",
+                "start_byte": 708,
+                "end_byte": 757,
+                "start_line": 6,
+                "end_line": 6,
+                "quote": "chain.Instance.PutState(\"receipt\",\"latest\",value)"
+              },
+              "sdk_call": {
+                "file": "entry.go",
+                "start_byte": 708,
+                "end_byte": 757,
+                "start_line": 6,
+                "end_line": 6,
+                "quote": "chain.Instance.PutState(\"receipt\",\"latest\",value)"
+              },
+              "helper_error_mode": "DIRECT_SDK_ERROR",
+              "caller_binds_returned_error": true
+            }
+          ],
+          "continuation_guards": [
+            {
+              "kind": "SDK_ERROR_MUST_BE_NIL",
+              "guard": {
+                "file": "entry.go",
+                "start_byte": 700,
+                "end_byte": 799,
+                "start_line": 6,
+                "end_line": 6,
+                "quote": "if err:=chain.Instance.PutState(\"receipt\",\"latest\",value);err!=nil{return chain.Error(err.Error())}"
+              },
+              "required_to_continue": "sdk_1.error == nil",
+              "operation_id": "sdk_1"
+            }
+          ],
+          "success_requires_nil_sdk_errors": [
+            "sdk_1"
+          ],
+          "success_does_not_check_sdk_errors": [],
+          "success_return": {
+            "file": "entry.go",
+            "start_byte": 800,
+            "end_byte": 835,
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "return chain.Success([]byte(value))"
+          },
+          "scope": "Conditional, sequential, bounded source path to the shown Success. All OTHER_GUARD_ASSUMED_FALSE requirements and call/return assumptions must hold. SDK error variables are symbolic assumptions, not observed outcomes. A helper forwarding an error is distinct from a caller rejecting it; an overwritten binding loses the previous error. No arbitrary source execution, runtime reachability, read-value-on-error guarantee, ledger mutation/commit/rollback, concurrency or whole-contract safety proof."
+        }
+      ],
+      "unsupported_functions": [
+        {
+          "function": "Contract.InvokeContract",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 527,
+            "end_byte": 656,
+            "start_line": 5,
+            "end_line": 5,
+            "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"submit\"{return chain.Error(\"method\")};return submit()}"
+          },
+          "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+        },
+        {
+          "function": "submit",
+          "function_evidence": {
+            "file": "handler.go",
+            "start_byte": 150,
+            "end_byte": 1114,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func submit()protogo.Response{args:=chain.Instance.GetArgs();from,to:=string(args[\"from\"]),string(args[\"to\"]);if from==\"\"||to==\"\"||from==to{return chain.Error(\"accounts\")};x,err:=chain.Instance.GetState(\"balances\",from);if err!=nil{return chain.Error(err.Error())};y,err:=chain.Instance.GetState(\"balances\",to);if err!=nil{return chain.Error(err.Error())};a,err:=strconv.ParseInt(x,10,64);if err!=nil{return chain.Error(err.Error())};b,err:=strconv.ParseInt(y,10,64);if err!=nil{return chain.Error(err.Error())};amount,err:=strconv.ParseInt(string(args[\"amount\"]),10,64);if err!=nil{return chain.Error(err.Error())};left,right,err:=Core(a,b,amount);if err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"balances\",from,strconv.FormatInt(left,10));err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"balances\",to,strconv.FormatInt(right,10));err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(\"ok\"))}"
+          },
+          "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+        }
+      ]
+    },
+    "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+    "version": "unified-audit-v2.4.4",
+    "execution": "COMPLETE",
+    "semantics": "UNREVIEWED",
+    "fix_verification": "NOT_TESTED",
+    "stages": [
+      {
+        "name": "snapshot",
+        "status": "COMPLETE",
+        "duration_ms": 35
+      },
+      {
+        "name": "static",
+        "status": "COMPLETE",
+        "duration_ms": 0
+      },
+      {
+        "name": "discovery",
+        "status": "COMPLETE",
+        "duration_ms": 1407
+      },
+      {
+        "name": "candidate_review",
+        "status": "COMPLETE",
+        "duration_ms": 0
+      },
+      {
+        "name": "quality_gate",
+        "status": "COMPLETE",
+        "duration_ms": 0
+      },
+      {
+        "name": "save",
+        "status": "REPORT_JSON_COMMIT_MARKER",
+        "duration_ms": -1
+      }
+    ],
+    "candidates": [],
+    "calls": [
+      {
+        "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+        "stage": "discovery",
+        "usage": {
+          "model_transport": {
+            "version": "model-http-lifecycle/1.0",
+            "phase": "complete",
+            "request_attempted": true,
+            "http_status": 200,
+            "response_bytes_read": 481,
+            "headers_ms": 711,
+            "body_read_ms": 603,
+            "cleanup_ms": 30,
+            "http_ms": 1346,
+            "body_close_completed": true,
+            "body_close_owner": "MODEL_HTTP_HELPER",
+            "body_close_failed": false,
+            "automatic_retry": false
+          },
+          "provider": "deepseek-official",
+          "model": "deepseek-flash",
+          "input_tokens": 5354,
+          "output_tokens": 6,
+          "requests": 1,
+          "latency_ms": 1346,
+          "cost_estimate_cny": 0,
+          "cost_known": false,
+          "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+          "cost_estimate_usd": 0.0016134,
+          "cost_known_usd": true
+        },
+        "raw_output": "{\"findings\":[]}",
+        "request_sha256": "6938a626c2dc7ea6d2a9f4db5bebbdfe7a79184865804b44e65023fef525f09f"
+      }
+    ],
+    "sdk": {
+      "declared_version": "v2.3.4",
+      "status": "DECLARED_VERSION_MATCH",
+      "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+      "methods": {
+        "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+        "Debugf": "Debugf(format string, a ...interface{})",
+        "DelState": "DelState(key, field string) error",
+        "DelStateFromKey": "DelStateFromKey(key string) error",
+        "EmitEvent": "EmitEvent(topic string, data []string)",
+        "Errorf": "Errorf(format string, a ...interface{})",
+        "GetArgs": "GetArgs() map[string][]byte",
+        "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+        "GetBlockHeight": "GetBlockHeight() (int, error)",
+        "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+        "GetCreatorPk": "GetCreatorPk() (string, error)",
+        "GetCreatorRole": "GetCreatorRole() (string, error)",
+        "GetSenderAddr": "GetSenderAddr() (string, error)",
+        "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+        "GetSenderPk": "GetSenderPk() (string, error)",
+        "GetSenderRole": "GetSenderRole() (string, error)",
+        "GetState": "GetState(key, field string) (string, error)",
+        "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+        "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+        "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+        "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+        "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+        "GetTxId": "GetTxId() (string, error)",
+        "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+        "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+        "Infof": "Infof(format string, a ...interface{})",
+        "Log": "Log(message string)",
+        "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+        "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+        "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+        "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+        "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+        "Origin": "Origin() (string, error)",
+        "PutState": "PutState(key, field string, value string) error",
+        "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+        "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+        "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+        "Sender": "Sender() (string, error)",
+        "Warnf": "Warnf(format string, a ...interface{})"
+      }
+    },
+    "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+    "source_executed": false,
+    "source_observations": [],
+    "source_facts": {
+      "policy_version": "source-facts/1.5.0",
+      "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation",
+      "numeric": [],
+      "assignment_orders": [],
+      "checked_state_writes": [
+        {
+          "file": "entry.go",
+          "start_byte": 708,
+          "end_byte": 757,
+          "start_line": 6,
+          "end_line": 6,
+          "quote": "chain.Instance.PutState(\"receipt\",\"latest\",value)"
+        },
+        {
+          "file": "handler.go",
+          "start_byte": 852,
+          "end_byte": 919,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "chain.Instance.PutState(\"balances\",from,strconv.FormatInt(left,10))"
+        },
+        {
+          "file": "handler.go",
+          "start_byte": 970,
+          "end_byte": 1036,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "chain.Instance.PutState(\"balances\",to,strconv.FormatInt(right,10))"
+        }
+      ],
+      "unproved_state_writes": []
+    },
+    "audit_scope": [
+      {
+        "dimension": "six_source_risk_categories",
+        "status": "HEURISTIC_REVIEW",
+        "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+      },
+      {
+        "dimension": "arithmetic_and_statement_claims",
+        "status": "BOUNDED_SOURCE_SUBSET",
+        "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+      },
+      {
+        "dimension": "business_replay",
+        "status": "NOT_DECLARED",
+        "note": "未声明防重放业务规则，不能推定所有方法允许重复或都需要防重放"
+      },
+      {
+        "dimension": "transfer_arithmetic",
+        "status": "NOT_ESTABLISHED",
+        "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+      },
+      {
+        "dimension": "financial_conservation",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "state_machine_transitions",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "cross_contract_atomicity",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "upgrade_and_migration",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "privacy_and_cryptography",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "availability_and_resource_exhaustion",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "source_stated_return_contract",
+        "status": "NOT_ESTABLISHED",
+        "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+      }
+    ]
+  }
+}

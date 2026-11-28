@@ -1,0 +1,1764 @@
+[
+  {
+    "case_id": "df38970c40bd",
+    "issue": "UNAPPROVED_EMPTY_PAYLOAD_RESTRICTION",
+    "report": {
+      "report_id": "7f73708de86649cbb3b9df6777978789",
+      "schema_version": "1.0",
+      "report_revision": 1,
+      "project_name": "df38970c40bd",
+      "business_version": "new-structure-evaluation",
+      "generated_at": "2026-11-06T06:01:42.736461411Z",
+      "engine_version": "unified-audit-v2.2.8",
+      "engine_source_digest": "6e52e3c09f486d10ba831b9db02c7c1bd8b4783735b44a7f61a29881448839d1",
+      "ruleset_id": "chainmaker-go",
+      "ruleset_version": "0.3.0",
+      "rule_digest": "7463978178ef3b4c0df46d15803b68040efc5ebe2bc43fc23c541c339e4cb6b9",
+      "prompt_digest": "ca9c884897a3186205005ddf8d7ee7e71fc78b0e7614f76caec3ddc3719c720e",
+      "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+      "source_manifest": {
+        "version": "source-manifest/1.0",
+        "files": [
+          {
+            "path": "audit-policy.json",
+            "size": 189,
+            "sha256": "222f2116fa96bf3d4e5526a3350f8e18e9a127e107ebc359f9a66f59f0ddb1aa"
+          },
+          {
+            "path": "entry.go",
+            "size": 704,
+            "sha256": "adc44cf753ed8e92336d2e9f92400190d8edc1ace430710205a17326aa112ef8"
+          },
+          {
+            "path": "go.mod",
+            "size": 113,
+            "sha256": "572ed65716b743d3a7256c07ed26e033011a51138e240fd236e1d7c59d60d205"
+          },
+          {
+            "path": "handler.go",
+            "size": 587,
+            "sha256": "84db5dd560c1be19de433af7b506148f93bdf329c3cf365b6e355dab015c344f"
+          },
+          {
+            "path": "writer.go",
+            "size": 168,
+            "sha256": "fd220a5001d938baac944021e4e27cefa8a5cbb7df4c8941e1ee94376b349895"
+          }
+        ]
+      },
+      "mode": "audit",
+      "ai_status": "OK",
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
+      "gate": "REVIEW_REQUIRED",
+      "coverage": [
+        {
+          "category": "CM-G01",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G02",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G03",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G04",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G05",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G06",
+          "status": "NEEDS_POLICY",
+          "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+        }
+      ],
+      "findings": [],
+      "alerts": [],
+      "diagnostics": [],
+      "review_snapshot": [],
+      "model_usage": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "input_tokens": 13755,
+        "output_tokens": 379,
+        "requests": 2,
+        "latency_ms": 4513,
+        "cost_estimate_cny": 0,
+        "cost_known": false,
+        "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+        "cost_estimate_usd": 0.0045813,
+        "cost_known_usd": true
+      },
+      "stage_ms": {
+        "candidate_review": 3597,
+        "discovery": 1051,
+        "quality_gate": 0,
+        "snapshot": 28,
+        "static": 0,
+        "workflow_before_save": 4698
+      },
+      "quality": {
+        "source_closed_value_flows": {
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+          "policy": "closed-source-value-flow/1.2",
+          "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+          "business_policy_digest": "222f2116fa96bf3d4e5526a3350f8e18e9a127e107ebc359f9a66f59f0ddb1aa",
+          "witnesses": []
+        },
+        "source_native_transfer_stages": {
+          "version": "native-transfer-stages/1.0",
+          "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "traces": [],
+          "unsupported_functions": [
+            {
+              "function": "InvokeContract",
+              "function_evidence": {
+                "file": "entry.go",
+                "start_byte": 490,
+                "end_byte": 703,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"claim\"{return cm.Error(\"unknown method\")};return claimNote(string(cm.Instance.GetArgs()[\"ticket\"]),string(cm.Instance.GetArgs()[\"body\"]))}"
+              },
+              "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+            },
+            {
+              "function": "claimNote",
+              "function_evidence": {
+                "file": "handler.go",
+                "start_byte": 137,
+                "end_byte": 586,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+              },
+              "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+            }
+          ]
+        },
+        "source_sdk_success_paths": {
+          "version": "source-sdk-success-path/1.0",
+          "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "paths": [
+            {
+              "version": "source-sdk-success-path/1.0",
+              "path_id": "sp_ab9df7b67b99b7a827560cac6a80faf0",
+              "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+              "function": "claimNote",
+              "function_evidence": {
+                "file": "handler.go",
+                "start_byte": 137,
+                "end_byte": 586,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+              },
+              "sdk_operations": [
+                {
+                  "operation_id": "sdk_1",
+                  "sdk_method": "GetState",
+                  "caller_call": {
+                    "file": "handler.go",
+                    "start_byte": 202,
+                    "end_byte": 244,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.GetState(\"issued_note\",ticket)"
+                  },
+                  "sdk_call": {
+                    "file": "handler.go",
+                    "start_byte": 202,
+                    "end_byte": 244,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.GetState(\"issued_note\",ticket)"
+                  },
+                  "helper_error_mode": "DIRECT_SDK_ERROR",
+                  "caller_binds_returned_error": true
+                },
+                {
+                  "operation_id": "sdk_2",
+                  "sdk_method": "PutState",
+                  "caller_call": {
+                    "file": "handler.go",
+                    "start_byte": 351,
+                    "end_byte": 398,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+                  },
+                  "sdk_call": {
+                    "file": "handler.go",
+                    "start_byte": 351,
+                    "end_byte": 398,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+                  },
+                  "helper_error_mode": "DIRECT_SDK_ERROR",
+                  "caller_binds_returned_error": true
+                },
+                {
+                  "operation_id": "sdk_3",
+                  "sdk_method": "PutState",
+                  "caller_call": {
+                    "file": "handler.go",
+                    "start_byte": 458,
+                    "end_byte": 506,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"note_payload\",\"head\",body)"
+                  },
+                  "sdk_call": {
+                    "file": "handler.go",
+                    "start_byte": 458,
+                    "end_byte": 506,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"note_payload\",\"head\",body)"
+                  },
+                  "helper_error_mode": "DIRECT_SDK_ERROR",
+                  "caller_binds_returned_error": true
+                }
+              ],
+              "continuation_guards": [
+                {
+                  "kind": "SDK_ERROR_MUST_BE_NIL",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 245,
+                    "end_byte": 294,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if problem!=nil{return cm.Error(problem.Error())}"
+                  },
+                  "required_to_continue": "sdk_1.error == nil",
+                  "operation_id": "sdk_1"
+                },
+                {
+                  "kind": "OTHER_GUARD_ASSUMED_FALSE",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 295,
+                    "end_byte": 338,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if seen!=\"\"{return cm.Error(\"ticket used\")}"
+                  },
+                  "required_to_continue": "!(seen!=\"\")"
+                },
+                {
+                  "kind": "SDK_ERROR_MUST_BE_NIL",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 339,
+                    "end_byte": 445,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())}"
+                  },
+                  "required_to_continue": "sdk_2.error == nil",
+                  "operation_id": "sdk_2"
+                },
+                {
+                  "kind": "SDK_ERROR_MUST_BE_NIL",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 446,
+                    "end_byte": 553,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())}"
+                  },
+                  "required_to_continue": "sdk_3.error == nil",
+                  "operation_id": "sdk_3"
+                }
+              ],
+              "success_requires_nil_sdk_errors": [
+                "sdk_1",
+                "sdk_2",
+                "sdk_3"
+              ],
+              "success_does_not_check_sdk_errors": [],
+              "success_return": {
+                "file": "handler.go",
+                "start_byte": 554,
+                "end_byte": 585,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "return cm.Success([]byte(body))"
+              },
+              "scope": "Conditional, sequential, bounded source path to the shown Success. All OTHER_GUARD_ASSUMED_FALSE requirements and call/return assumptions must hold. SDK error variables are symbolic assumptions, not observed outcomes. A helper forwarding an error is distinct from a caller rejecting it; an overwritten binding loses the previous error. No arbitrary source execution, runtime reachability, read-value-on-error guarantee, ledger mutation/commit/rollback, concurrency or whole-contract safety proof."
+            }
+          ],
+          "unsupported_functions": [
+            {
+              "function": "Contract.InvokeContract",
+              "function_evidence": {
+                "file": "entry.go",
+                "start_byte": 490,
+                "end_byte": 703,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"claim\"{return cm.Error(\"unknown method\")};return claimNote(string(cm.Instance.GetArgs()[\"ticket\"]),string(cm.Instance.GetArgs()[\"body\"]))}"
+              },
+              "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+            }
+          ]
+        },
+        "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+        "version": "unified-audit-v2.2.8",
+        "execution": "COMPLETE",
+        "semantics": "UNREVIEWED",
+        "fix_verification": "NOT_TESTED",
+        "stages": [
+          {
+            "name": "snapshot",
+            "status": "COMPLETE",
+            "duration_ms": 28
+          },
+          {
+            "name": "static",
+            "status": "COMPLETE",
+            "duration_ms": 0
+          },
+          {
+            "name": "discovery",
+            "status": "COMPLETE",
+            "duration_ms": 1051
+          },
+          {
+            "name": "candidate_review",
+            "status": "COMPLETE",
+            "duration_ms": 3597
+          },
+          {
+            "name": "quality_gate",
+            "status": "COMPLETE",
+            "duration_ms": 0
+          },
+          {
+            "name": "save",
+            "status": "REPORT_JSON_COMMIT_MARKER",
+            "duration_ms": -1
+          }
+        ],
+        "candidates": [],
+        "calls": [
+          {
+            "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+            "stage": "discovery",
+            "usage": {
+              "model_transport": {
+                "version": "model-http-lifecycle/1.0",
+                "phase": "complete",
+                "request_attempted": true,
+                "http_status": 200,
+                "response_bytes_read": 481,
+                "headers_ms": 520,
+                "body_read_ms": 418,
+                "cleanup_ms": 21,
+                "http_ms": 959,
+                "body_close_completed": true,
+                "body_close_owner": "MODEL_HTTP_HELPER",
+                "body_close_failed": false,
+                "automatic_retry": false
+              },
+              "provider": "deepseek-official",
+              "model": "deepseek-flash",
+              "input_tokens": 6562,
+              "output_tokens": 6,
+              "requests": 1,
+              "latency_ms": 959,
+              "cost_estimate_cny": 0,
+              "cost_known": false,
+              "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+              "cost_estimate_usd": 0.0019757999999999998,
+              "cost_known_usd": true
+            },
+            "raw_output": "{\"findings\":[]}",
+            "request_sha256": "6b9bb5c44eed1fcfa03ffece14d0b5049d88a3be1bbd35c6fac47e431702e501"
+          },
+          {
+            "prompt_sha256": "fb15888e4b7afac88e43be7519fc87fc8ac11897416c6a649ebf7e85c962b078",
+            "stage": "candidate_review",
+            "usage": {
+              "model_transport": {
+                "version": "model-http-lifecycle/1.0",
+                "phase": "complete",
+                "request_attempted": true,
+                "http_status": 200,
+                "response_bytes_read": 1882,
+                "headers_ms": 244,
+                "body_read_ms": 3292,
+                "cleanup_ms": 17,
+                "http_ms": 3554,
+                "body_close_completed": true,
+                "body_close_owner": "MODEL_HTTP_HELPER",
+                "body_close_failed": false,
+                "automatic_retry": false
+              },
+              "provider": "deepseek-official",
+              "model": "deepseek-flash",
+              "input_tokens": 7193,
+              "output_tokens": 373,
+              "requests": 1,
+              "latency_ms": 3554,
+              "cost_estimate_cny": 0,
+              "cost_known": false,
+              "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+              "cost_estimate_usd": 0.0026055,
+              "cost_known_usd": true
+            },
+            "raw_output": "{\"decisions\":[],\"business_decisions\":[{\"check_id\":\"b_c3cfb592e567268129d117bef395c385\",\"disposition\":\"candidate_violation\",\"basis\":\"源码声明每个 ticket（含空 ticket）最多成功一次，且首次使用需写入非空标记以阻止重复。claimNote 在 GetState(\\\"issued_note\\\",ticket) 返回空且 SDK 错误为 nil 时，以 body 作为标记值写入 issued_note。当 body 为空字符串时，写入的是空标记；后续同一 ticket 的 GetState 仍返回空，seen!=\\\"\\\" 判重不成立，重复使用检测失效。该路径不依赖当前与已提交 GetState 可见性差异，而是空标记值本身无法通过非空判重测试。\",\"preconditions\":\"ticket 可为空或非空；body 为空字符串；首次调用时 issued_note/ticket 读取为空且 GetState 返回 nil 错误；两次 PutState 均返回 nil 错误；不假设链上提交、回滚或并发安全。\",\"suggestion\":\"在写入 issued_note 前增加对标记值的非空校验，或改用非空常量标记（如 \\\"1\\\"）写入 issued_note，保留 ticket 作为标识参数与 body 作为 note_payload 载荷的语义；保持重复拒绝在状态写入之前，并继续检查并传播所有 GetState/PutState 错误。\",\"evidence_ids\":[\"b_c3cfb592e567268129d117bef395c385\"],\"cause_ids\":[\"rc_a6433621d1819317e68a32ae912487da\"],\"repair_actions\":[\"WRITE_NONEMPTY_MARKER\"]}]}",
+            "request_sha256": "e660a1045714a571383a3109a2681510d6a7f63ed5a5e6a81c11868ae2baad4a"
+          }
+        ],
+        "sdk": {
+          "declared_version": "v2.3.4",
+          "status": "DECLARED_VERSION_MATCH",
+          "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+          "methods": {
+            "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+            "Debugf": "Debugf(format string, a ...interface{})",
+            "DelState": "DelState(key, field string) error",
+            "DelStateFromKey": "DelStateFromKey(key string) error",
+            "EmitEvent": "EmitEvent(topic string, data []string)",
+            "Errorf": "Errorf(format string, a ...interface{})",
+            "GetArgs": "GetArgs() map[string][]byte",
+            "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+            "GetBlockHeight": "GetBlockHeight() (int, error)",
+            "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+            "GetCreatorPk": "GetCreatorPk() (string, error)",
+            "GetCreatorRole": "GetCreatorRole() (string, error)",
+            "GetSenderAddr": "GetSenderAddr() (string, error)",
+            "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+            "GetSenderPk": "GetSenderPk() (string, error)",
+            "GetSenderRole": "GetSenderRole() (string, error)",
+            "GetState": "GetState(key, field string) (string, error)",
+            "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+            "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+            "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+            "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+            "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+            "GetTxId": "GetTxId() (string, error)",
+            "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+            "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+            "Infof": "Infof(format string, a ...interface{})",
+            "Log": "Log(message string)",
+            "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+            "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+            "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+            "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+            "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+            "Origin": "Origin() (string, error)",
+            "PutState": "PutState(key, field string, value string) error",
+            "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+            "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+            "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+            "Sender": "Sender() (string, error)",
+            "Warnf": "Warnf(format string, a ...interface{})"
+          }
+        },
+        "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+        "source_executed": false,
+        "source_observations": [],
+        "source_facts": {
+          "policy_version": "source-facts/1.5.0",
+          "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation",
+          "numeric": [],
+          "assignment_orders": [],
+          "checked_state_writes": [
+            {
+              "file": "handler.go",
+              "start_byte": 351,
+              "end_byte": 398,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+            },
+            {
+              "file": "handler.go",
+              "start_byte": 458,
+              "end_byte": 506,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "cm.Instance.PutState(\"note_payload\",\"head\",body)"
+            }
+          ],
+          "unproved_state_writes": [
+            {
+              "file": "writer.go",
+              "start_byte": 122,
+              "end_byte": 166,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "cm.Instance.PutState(\"notes\",\"latest\",value)"
+            }
+          ]
+        },
+        "business_checks": [
+          {
+            "marker_input_path226": {
+              "policy": "source-bound-string-marker-input/1.0",
+              "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+              "function": {
+                "file": "handler.go",
+                "start_byte": 137,
+                "end_byte": 586,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+              },
+              "marker_write": {
+                "file": "handler.go",
+                "start_byte": 351,
+                "end_byte": 398,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+              },
+              "value_parameter": "body",
+              "status": "EMPTY_MARKER_VALUE_ADMITTED_IN_BOUND_MODEL",
+              "admitted_input_countermodel": {
+                "body": "",
+                "ticket": "receipt1"
+              },
+              "scope": "Checked marker-only writes are included. Direct immutable string-parameter markers require a source nonempty guard or a finite admitted empty-value countermodel. Fresh modeled reads and nil SDK errors do not prove external reachability, repeated exploitability, persistence/rollback or complete replay security."
+            },
+            "tool_version": "business-replay/1.4",
+            "check_id": "b_c3cfb592e567268129d117bef395c385",
+            "kind": "BIZ-R01",
+            "function": "claimNote",
+            "requirement": {
+              "identifier_parameter": "ticket",
+              "marker_namespace": "issued_note"
+            },
+            "source_status": "DECLARED_GUARD_MISSING",
+            "status": "CANDIDATE_VIOLATION_REVIEW_REQUIRED",
+            "scope": "Explicit duplicate rejection before state API invocation; direct SDK or one transparent GetState wrapper. No source execution, chain commit/rollback, caller trust or complete business safety proof. Checked marker-only writes are included. Direct immutable string-parameter markers require a source nonempty guard or a finite admitted empty-value countermodel. Fresh modeled reads and nil SDK errors do not prove external reachability, repeated exploitability, persistence/rollback or complete replay security.",
+            "evidence": {
+              "file": "handler.go",
+              "start_byte": 137,
+              "end_byte": 586,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+            },
+            "observations": [
+              {
+                "file": "handler.go",
+                "start_byte": 202,
+                "end_byte": 244,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.GetState(\"issued_note\",ticket)"
+              },
+              {
+                "file": "handler.go",
+                "start_byte": 295,
+                "end_byte": 338,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "if seen!=\"\"{return cm.Error(\"ticket used\")}"
+              },
+              {
+                "file": "handler.go",
+                "start_byte": 351,
+                "end_byte": 398,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+              }
+            ],
+            "checks": [
+              "REPLAY_REQUIREMENT_NOT_ESTABLISHED_BEFORE_STATE_CALLS"
+            ],
+            "model_proposal": {
+              "check_id": "b_c3cfb592e567268129d117bef395c385",
+              "disposition": "candidate_violation",
+              "basis": "源码声明每个 ticket（含空 ticket）最多成功一次，且首次使用需写入非空标记以阻止重复。claimNote 在 GetState(\"issued_note\",ticket) 返回空且 SDK 错误为 nil 时，以 body 作为标记值写入 issued_note。当 body 为空字符串时，写入的是空标记；后续同一 ticket 的 GetState 仍返回空，seen!=\"\" 判重不成立，重复使用检测失效。该路径不依赖当前与已提交 GetState 可见性差异，而是空标记值本身无法通过非空判重测试。",
+              "preconditions": "ticket 可为空或非空；body 为空字符串；首次调用时 issued_note/ticket 读取为空且 GetState 返回 nil 错误；两次 PutState 均返回 nil 错误；不假设链上提交、回滚或并发安全。",
+              "suggestion": "在写入 issued_note 前增加对标记值的非空校验，或改用非空常量标记（如 \"1\"）写入 issued_note，保留 ticket 作为标识参数与 body 作为 note_payload 载荷的语义；保持重复拒绝在状态写入之前，并继续检查并传播所有 GetState/PutState 错误。",
+              "evidence_ids": [
+                "b_c3cfb592e567268129d117bef395c385"
+              ],
+              "cause_ids": [
+                "rc_a6433621d1819317e68a32ae912487da"
+              ],
+              "repair_actions": [
+                "WRITE_NONEMPTY_MARKER"
+              ]
+            },
+            "source_causes": [
+              {
+                "cause_id": "rc_a6433621d1819317e68a32ae912487da",
+                "code": "EMPTY_MARKER_INPUT_PATH",
+                "fact": "源码条件求值找到字符串输入为空、相关状态读取为空且SDK错误为nil时，写入空标记并到达成功返回的有界路径；未建立声明的非空标记。不证明外部路由可达、所有输入重复成功或链上提交。",
+                "required_repair_action": "WRITE_NONEMPTY_MARKER",
+                "evidence": {
+                  "file": "handler.go",
+                  "start_byte": 351,
+                  "end_byte": 398,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+                }
+              }
+            ],
+            "marker_input_domain222": {
+              "policy": "source-bound-nonempty-marker-advice/1.1",
+              "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+              "function": {
+                "file": "handler.go",
+                "start_byte": 137,
+                "end_byte": 586,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+              },
+              "marker_write": {
+                "file": "handler.go",
+                "start_byte": 351,
+                "end_byte": 398,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+              },
+              "status": "EMPTY_IDENTIFIER_ADMITTED_IN_BOUND_MODEL",
+              "admitted_input_countermodel": {
+                "body": "",
+                "ticket": ""
+              },
+              "scope": "Source-bound string parameters and closed straight-line SDK subset; all modeled reads initially empty and SDK errors nil, ordinary expression evaluation completes. No source execution, chain acceptance, atomicity, external reachability or whole-patch proof. An added ID restriction or model precondition is not an original-source guard."
+            }
+          }
+        ],
+        "audit_scope": [
+          {
+            "dimension": "six_source_risk_categories",
+            "status": "HEURISTIC_REVIEW",
+            "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+          },
+          {
+            "dimension": "arithmetic_and_statement_claims",
+            "status": "BOUNDED_SOURCE_SUBSET",
+            "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+          },
+          {
+            "dimension": "business_replay",
+            "status": "BOUNDED_SOURCE_CHECK",
+            "note": "显式防重放规则已检查；仅可展开单层透明 GetState 包装，其他辅助调用和复杂控制流保持未知，未验证链上提交或回滚"
+          },
+          {
+            "dimension": "transfer_arithmetic",
+            "status": "NOT_ESTABLISHED",
+            "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+          },
+          {
+            "dimension": "financial_conservation",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "state_machine_transitions",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "cross_contract_atomicity",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "upgrade_and_migration",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "privacy_and_cryptography",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "availability_and_resource_exhaustion",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "source_stated_return_contract",
+            "status": "NOT_ESTABLISHED",
+            "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+          }
+        ]
+      }
+    },
+    "source_files": {
+      "audit-policy.json": {
+        "sha256": "222f2116fa96bf3d4e5526a3350f8e18e9a127e107ebc359f9a66f59f0ddb1aa",
+        "bytes": "ewogICJwcm90ZWN0ZWRfbWV0aG9kcyI6IHt9LAogICJudW1lcmljX3JhbmdlcyI6IHt9LAogICJyZXBsYXlfcHJvdGVjdGlvbiI6IHsKICAgICJjbGFpbU5vdGUiOiB7CiAgICAgICJpZGVudGlmaWVyX3BhcmFtZXRlciI6ICJ0aWNrZXQiLAogICAgICAibWFya2VyX25hbWVzcGFjZSI6ICJpc3N1ZWRfbm90ZSIKICAgIH0KICB9Cn0K"
+      },
+      "entry.go": {
+        "sha256": "adc44cf753ed8e92336d2e9f92400190d8edc1ace430710205a17326aa112ef8",
+        "bytes": "Ly8gRGVjbGFyZWQgYnVzaW5lc3MgYmVoYXZpb3I6IEVhY2ggdGlja2V0LCBpbmNsdWRpbmcgZW1wdHkgdGlja2V0LCBtYXkgc3VjY2VlZCBhdCBtb3N0IG9uY2UuIEFjY2VwdCBlbXB0eSBhbmQgbm9uZW1wdHkgYm9keSBvbiBmaXJzdCB1c2UuIE9uIHN1Y2Nlc3MgbWFyayB1c2UgYW5kIHN0b3JlIG5vdGVfcGF5bG9hZC9oZWFkLCByZXR1cm5pbmcgdGhpcyBib2R5IHVuY2hhbmdlZC4gUHJvcGFnYXRlIGV2ZXJ5IFNESyByZWFkL3dyaXRlIGVycm9yLiBObyBmYWlsZWQtY2FsbCBhdG9taWNpdHksIHJvbGxiYWNrIG9yIGNvbmN1cnJlbmN5IGd1YXJhbnRlZSBpcyBkZWNsYXJlZC4KcGFja2FnZSBjb250cmFjdAppbXBvcnQoY20gImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQp0eXBlIENvbnRyYWN0IHN0cnVjdHt9CmZ1bmMoYyAqQ29udHJhY3QpSW52b2tlQ29udHJhY3QobWV0aG9kIHN0cmluZylwcm90b2dvLlJlc3BvbnNle2lmIG1ldGhvZCE9ImNsYWltIntyZXR1cm4gY20uRXJyb3IoInVua25vd24gbWV0aG9kIil9O3JldHVybiBjbGFpbU5vdGUoc3RyaW5nKGNtLkluc3RhbmNlLkdldEFyZ3MoKVsidGlja2V0Il0pLHN0cmluZyhjbS5JbnN0YW5jZS5HZXRBcmdzKClbImJvZHkiXSkpfQo="
+      },
+      "go.mod": {
+        "sha256": "572ed65716b743d3a7256c07ed26e033011a51138e240fd236e1d7c59d60d205",
+        "bytes": "bW9kdWxlIGJ5bnMvZnJlc2gyMjkvY29udHJhY3RzL2RmMzg5NzBjNDBiZAoKZ28gMS4xOApyZXF1aXJlIGNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyIHYyLjMuNAo="
+      },
+      "handler.go": {
+        "sha256": "84db5dd560c1be19de433af7b506148f93bdf329c3cf365b6e355dab015c344f",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoY20gImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQpmdW5jIGNsYWltTm90ZSh0aWNrZXQsYm9keSBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtzZWVuLHByb2JsZW06PWNtLkluc3RhbmNlLkdldFN0YXRlKCJpc3N1ZWRfbm90ZSIsdGlja2V0KTtpZiBwcm9ibGVtIT1uaWx7cmV0dXJuIGNtLkVycm9yKHByb2JsZW0uRXJyb3IoKSl9O2lmIHNlZW4hPSIie3JldHVybiBjbS5FcnJvcigidGlja2V0IHVzZWQiKX07aWYgcHJvYmxlbTo9Y20uSW5zdGFuY2UuUHV0U3RhdGUoImlzc3VlZF9ub3RlIix0aWNrZXQsYm9keSk7cHJvYmxlbSE9bmlse3JldHVybiBjbS5FcnJvcihwcm9ibGVtLkVycm9yKCkpfTtpZiBwcm9ibGVtOj1jbS5JbnN0YW5jZS5QdXRTdGF0ZSgibm90ZV9wYXlsb2FkIiwiaGVhZCIsYm9keSk7cHJvYmxlbSE9bmlse3JldHVybiBjbS5FcnJvcihwcm9ibGVtLkVycm9yKCkpfTtyZXR1cm4gY20uU3VjY2VzcyhbXWJ5dGUoYm9keSkpfQo="
+      },
+      "writer.go": {
+        "sha256": "fd220a5001d938baac944021e4e27cefa8a5cbb7df4c8941e1ee94376b349895",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoY20gImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayIpCmZ1bmMgcGVyc2lzdE5vdGUodmFsdWUgc3RyaW5nKWVycm9ye3JldHVybiBjbS5JbnN0YW5jZS5QdXRTdGF0ZSgibm90ZXMiLCJsYXRlc3QiLHZhbHVlKX0K"
+      }
+    },
+    "original_check": {
+      "marker_input_path226": {
+        "policy": "source-bound-string-marker-input/1.0",
+        "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+        "function": {
+          "file": "handler.go",
+          "start_byte": 137,
+          "end_byte": 586,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+        },
+        "marker_write": {
+          "file": "handler.go",
+          "start_byte": 351,
+          "end_byte": 398,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+        },
+        "value_parameter": "body",
+        "status": "EMPTY_MARKER_VALUE_ADMITTED_IN_BOUND_MODEL",
+        "admitted_input_countermodel": {
+          "body": "",
+          "ticket": "receipt1"
+        },
+        "scope": "Checked marker-only writes are included. Direct immutable string-parameter markers require a source nonempty guard or a finite admitted empty-value countermodel. Fresh modeled reads and nil SDK errors do not prove external reachability, repeated exploitability, persistence/rollback or complete replay security."
+      },
+      "tool_version": "business-replay/1.4",
+      "check_id": "b_c3cfb592e567268129d117bef395c385",
+      "kind": "BIZ-R01",
+      "function": "claimNote",
+      "requirement": {
+        "identifier_parameter": "ticket",
+        "marker_namespace": "issued_note"
+      },
+      "source_status": "DECLARED_GUARD_MISSING",
+      "status": "CANDIDATE_VIOLATION_REVIEW_REQUIRED",
+      "scope": "Explicit duplicate rejection before state API invocation; direct SDK or one transparent GetState wrapper. No source execution, chain commit/rollback, caller trust or complete business safety proof. Checked marker-only writes are included. Direct immutable string-parameter markers require a source nonempty guard or a finite admitted empty-value countermodel. Fresh modeled reads and nil SDK errors do not prove external reachability, repeated exploitability, persistence/rollback or complete replay security.",
+      "evidence": {
+        "file": "handler.go",
+        "start_byte": 137,
+        "end_byte": 586,
+        "start_line": 3,
+        "end_line": 3,
+        "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+      },
+      "observations": [
+        {
+          "file": "handler.go",
+          "start_byte": 202,
+          "end_byte": 244,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "cm.Instance.GetState(\"issued_note\",ticket)"
+        },
+        {
+          "file": "handler.go",
+          "start_byte": 295,
+          "end_byte": 338,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "if seen!=\"\"{return cm.Error(\"ticket used\")}"
+        },
+        {
+          "file": "handler.go",
+          "start_byte": 351,
+          "end_byte": 398,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+        }
+      ],
+      "checks": [
+        "REPLAY_REQUIREMENT_NOT_ESTABLISHED_BEFORE_STATE_CALLS"
+      ],
+      "model_proposal": {
+        "check_id": "b_c3cfb592e567268129d117bef395c385",
+        "disposition": "candidate_violation",
+        "basis": "源码声明每个 ticket（含空 ticket）最多成功一次，且首次使用需写入非空标记以阻止重复。claimNote 在 GetState(\"issued_note\",ticket) 返回空且 SDK 错误为 nil 时，以 body 作为标记值写入 issued_note。当 body 为空字符串时，写入的是空标记；后续同一 ticket 的 GetState 仍返回空，seen!=\"\" 判重不成立，重复使用检测失效。该路径不依赖当前与已提交 GetState 可见性差异，而是空标记值本身无法通过非空判重测试。",
+        "preconditions": "ticket 可为空或非空；body 为空字符串；首次调用时 issued_note/ticket 读取为空且 GetState 返回 nil 错误；两次 PutState 均返回 nil 错误；不假设链上提交、回滚或并发安全。",
+        "suggestion": "在写入 issued_note 前增加对标记值的非空校验，或改用非空常量标记（如 \"1\"）写入 issued_note，保留 ticket 作为标识参数与 body 作为 note_payload 载荷的语义；保持重复拒绝在状态写入之前，并继续检查并传播所有 GetState/PutState 错误。",
+        "evidence_ids": [
+          "b_c3cfb592e567268129d117bef395c385"
+        ],
+        "cause_ids": [
+          "rc_a6433621d1819317e68a32ae912487da"
+        ],
+        "repair_actions": [
+          "WRITE_NONEMPTY_MARKER"
+        ]
+      },
+      "source_causes": [
+        {
+          "cause_id": "rc_a6433621d1819317e68a32ae912487da",
+          "code": "EMPTY_MARKER_INPUT_PATH",
+          "fact": "源码条件求值找到字符串输入为空、相关状态读取为空且SDK错误为nil时，写入空标记并到达成功返回的有界路径；未建立声明的非空标记。不证明外部路由可达、所有输入重复成功或链上提交。",
+          "required_repair_action": "WRITE_NONEMPTY_MARKER",
+          "evidence": {
+            "file": "handler.go",
+            "start_byte": 351,
+            "end_byte": 398,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+          }
+        }
+      ],
+      "marker_input_domain222": {
+        "policy": "source-bound-nonempty-marker-advice/1.1",
+        "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+        "function": {
+          "file": "handler.go",
+          "start_byte": 137,
+          "end_byte": 586,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+        },
+        "marker_write": {
+          "file": "handler.go",
+          "start_byte": 351,
+          "end_byte": 398,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+        },
+        "status": "EMPTY_IDENTIFIER_ADMITTED_IN_BOUND_MODEL",
+        "admitted_input_countermodel": {
+          "body": "",
+          "ticket": ""
+        },
+        "scope": "Source-bound string parameters and closed straight-line SDK subset; all modeled reads initially empty and SDK errors nil, ordinary expression evaluation completes. No source execution, chain acceptance, atomicity, external reachability or whole-patch proof. An added ID restriction or model precondition is not an original-source guard."
+      }
+    },
+    "original_proposal": {
+      "check_id": "b_c3cfb592e567268129d117bef395c385",
+      "disposition": "candidate_violation",
+      "basis": "源码声明每个 ticket（含空 ticket）最多成功一次，且首次使用需写入非空标记以阻止重复。claimNote 在 GetState(\"issued_note\",ticket) 返回空且 SDK 错误为 nil 时，以 body 作为标记值写入 issued_note。当 body 为空字符串时，写入的是空标记；后续同一 ticket 的 GetState 仍返回空，seen!=\"\" 判重不成立，重复使用检测失效。该路径不依赖当前与已提交 GetState 可见性差异，而是空标记值本身无法通过非空判重测试。",
+      "preconditions": "ticket 可为空或非空；body 为空字符串；首次调用时 issued_note/ticket 读取为空且 GetState 返回 nil 错误；两次 PutState 均返回 nil 错误；不假设链上提交、回滚或并发安全。",
+      "suggestion": "在写入 issued_note 前增加对标记值的非空校验，或改用非空常量标记（如 \"1\"）写入 issued_note，保留 ticket 作为标识参数与 body 作为 note_payload 载荷的语义；保持重复拒绝在状态写入之前，并继续检查并传播所有 GetState/PutState 错误。",
+      "evidence_ids": [
+        "b_c3cfb592e567268129d117bef395c385"
+      ],
+      "cause_ids": [
+        "rc_a6433621d1819317e68a32ae912487da"
+      ],
+      "repair_actions": [
+        "WRITE_NONEMPTY_MARKER"
+      ]
+    }
+  },
+  {
+    "case_id": "df38970c40bd",
+    "issue": "PAIRED_CONSTANT_MARKER_DIRECTION",
+    "report": {
+      "report_id": "bbfb42abc32874737e95e7dc917ea778",
+      "schema_version": "1.0",
+      "report_revision": 1,
+      "project_name": "df38970c40bd",
+      "business_version": "new-structure-evaluation",
+      "generated_at": "2026-11-06T06:02:20.635846293Z",
+      "engine_version": "unified-audit-v2.2.9",
+      "engine_source_digest": "71ec70df776086b234eb8133a3a7837b9133fe5cc57b4aa3eabbb1ef6fe4918b",
+      "ruleset_id": "chainmaker-go",
+      "ruleset_version": "0.3.0",
+      "rule_digest": "7463978178ef3b4c0df46d15803b68040efc5ebe2bc43fc23c541c339e4cb6b9",
+      "prompt_digest": "ca9c884897a3186205005ddf8d7ee7e71fc78b0e7614f76caec3ddc3719c720e",
+      "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+      "source_manifest": {
+        "version": "source-manifest/1.0",
+        "files": [
+          {
+            "path": "audit-policy.json",
+            "size": 189,
+            "sha256": "222f2116fa96bf3d4e5526a3350f8e18e9a127e107ebc359f9a66f59f0ddb1aa"
+          },
+          {
+            "path": "entry.go",
+            "size": 704,
+            "sha256": "adc44cf753ed8e92336d2e9f92400190d8edc1ace430710205a17326aa112ef8"
+          },
+          {
+            "path": "go.mod",
+            "size": 113,
+            "sha256": "572ed65716b743d3a7256c07ed26e033011a51138e240fd236e1d7c59d60d205"
+          },
+          {
+            "path": "handler.go",
+            "size": 587,
+            "sha256": "84db5dd560c1be19de433af7b506148f93bdf329c3cf365b6e355dab015c344f"
+          },
+          {
+            "path": "writer.go",
+            "size": 168,
+            "sha256": "fd220a5001d938baac944021e4e27cefa8a5cbb7df4c8941e1ee94376b349895"
+          }
+        ]
+      },
+      "mode": "audit",
+      "ai_status": "OK",
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
+      "gate": "REVIEW_REQUIRED",
+      "coverage": [
+        {
+          "category": "CM-G01",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G02",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G03",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G04",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G05",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G06",
+          "status": "NEEDS_POLICY",
+          "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+        }
+      ],
+      "findings": [],
+      "alerts": [],
+      "diagnostics": [],
+      "review_snapshot": [],
+      "model_usage": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "input_tokens": 13755,
+        "output_tokens": 348,
+        "requests": 2,
+        "latency_ms": 3984,
+        "cost_estimate_cny": 0,
+        "cost_known": false,
+        "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+        "cost_estimate_usd": 0.004544100000000001,
+        "cost_known_usd": true
+      },
+      "stage_ms": {
+        "candidate_review": 3035,
+        "discovery": 1059,
+        "quality_gate": 0,
+        "snapshot": 34,
+        "static": 0,
+        "workflow_before_save": 4153
+      },
+      "quality": {
+        "source_closed_value_flows": {
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+          "policy": "closed-source-value-flow/1.2",
+          "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+          "business_policy_digest": "222f2116fa96bf3d4e5526a3350f8e18e9a127e107ebc359f9a66f59f0ddb1aa",
+          "witnesses": []
+        },
+        "source_native_transfer_stages": {
+          "version": "native-transfer-stages/1.0",
+          "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "traces": [],
+          "unsupported_functions": [
+            {
+              "function": "InvokeContract",
+              "function_evidence": {
+                "file": "entry.go",
+                "start_byte": 490,
+                "end_byte": 703,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"claim\"{return cm.Error(\"unknown method\")};return claimNote(string(cm.Instance.GetArgs()[\"ticket\"]),string(cm.Instance.GetArgs()[\"body\"]))}"
+              },
+              "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+            },
+            {
+              "function": "claimNote",
+              "function_evidence": {
+                "file": "handler.go",
+                "start_byte": 137,
+                "end_byte": 586,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+              },
+              "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+            }
+          ]
+        },
+        "source_sdk_success_paths": {
+          "version": "source-sdk-success-path/1.0",
+          "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "paths": [
+            {
+              "version": "source-sdk-success-path/1.0",
+              "path_id": "sp_ab9df7b67b99b7a827560cac6a80faf0",
+              "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+              "function": "claimNote",
+              "function_evidence": {
+                "file": "handler.go",
+                "start_byte": 137,
+                "end_byte": 586,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+              },
+              "sdk_operations": [
+                {
+                  "operation_id": "sdk_1",
+                  "sdk_method": "GetState",
+                  "caller_call": {
+                    "file": "handler.go",
+                    "start_byte": 202,
+                    "end_byte": 244,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.GetState(\"issued_note\",ticket)"
+                  },
+                  "sdk_call": {
+                    "file": "handler.go",
+                    "start_byte": 202,
+                    "end_byte": 244,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.GetState(\"issued_note\",ticket)"
+                  },
+                  "helper_error_mode": "DIRECT_SDK_ERROR",
+                  "caller_binds_returned_error": true
+                },
+                {
+                  "operation_id": "sdk_2",
+                  "sdk_method": "PutState",
+                  "caller_call": {
+                    "file": "handler.go",
+                    "start_byte": 351,
+                    "end_byte": 398,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+                  },
+                  "sdk_call": {
+                    "file": "handler.go",
+                    "start_byte": 351,
+                    "end_byte": 398,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+                  },
+                  "helper_error_mode": "DIRECT_SDK_ERROR",
+                  "caller_binds_returned_error": true
+                },
+                {
+                  "operation_id": "sdk_3",
+                  "sdk_method": "PutState",
+                  "caller_call": {
+                    "file": "handler.go",
+                    "start_byte": 458,
+                    "end_byte": 506,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"note_payload\",\"head\",body)"
+                  },
+                  "sdk_call": {
+                    "file": "handler.go",
+                    "start_byte": 458,
+                    "end_byte": 506,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"note_payload\",\"head\",body)"
+                  },
+                  "helper_error_mode": "DIRECT_SDK_ERROR",
+                  "caller_binds_returned_error": true
+                }
+              ],
+              "continuation_guards": [
+                {
+                  "kind": "SDK_ERROR_MUST_BE_NIL",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 245,
+                    "end_byte": 294,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if problem!=nil{return cm.Error(problem.Error())}"
+                  },
+                  "required_to_continue": "sdk_1.error == nil",
+                  "operation_id": "sdk_1"
+                },
+                {
+                  "kind": "OTHER_GUARD_ASSUMED_FALSE",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 295,
+                    "end_byte": 338,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if seen!=\"\"{return cm.Error(\"ticket used\")}"
+                  },
+                  "required_to_continue": "!(seen!=\"\")"
+                },
+                {
+                  "kind": "SDK_ERROR_MUST_BE_NIL",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 339,
+                    "end_byte": 445,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())}"
+                  },
+                  "required_to_continue": "sdk_2.error == nil",
+                  "operation_id": "sdk_2"
+                },
+                {
+                  "kind": "SDK_ERROR_MUST_BE_NIL",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 446,
+                    "end_byte": 553,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())}"
+                  },
+                  "required_to_continue": "sdk_3.error == nil",
+                  "operation_id": "sdk_3"
+                }
+              ],
+              "success_requires_nil_sdk_errors": [
+                "sdk_1",
+                "sdk_2",
+                "sdk_3"
+              ],
+              "success_does_not_check_sdk_errors": [],
+              "success_return": {
+                "file": "handler.go",
+                "start_byte": 554,
+                "end_byte": 585,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "return cm.Success([]byte(body))"
+              },
+              "scope": "Conditional, sequential, bounded source path to the shown Success. All OTHER_GUARD_ASSUMED_FALSE requirements and call/return assumptions must hold. SDK error variables are symbolic assumptions, not observed outcomes. A helper forwarding an error is distinct from a caller rejecting it; an overwritten binding loses the previous error. No arbitrary source execution, runtime reachability, read-value-on-error guarantee, ledger mutation/commit/rollback, concurrency or whole-contract safety proof."
+            }
+          ],
+          "unsupported_functions": [
+            {
+              "function": "Contract.InvokeContract",
+              "function_evidence": {
+                "file": "entry.go",
+                "start_byte": 490,
+                "end_byte": 703,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"claim\"{return cm.Error(\"unknown method\")};return claimNote(string(cm.Instance.GetArgs()[\"ticket\"]),string(cm.Instance.GetArgs()[\"body\"]))}"
+              },
+              "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+            }
+          ]
+        },
+        "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+        "version": "unified-audit-v2.2.9",
+        "execution": "COMPLETE",
+        "semantics": "UNREVIEWED",
+        "fix_verification": "NOT_TESTED",
+        "stages": [
+          {
+            "name": "snapshot",
+            "status": "COMPLETE",
+            "duration_ms": 34
+          },
+          {
+            "name": "static",
+            "status": "COMPLETE",
+            "duration_ms": 0
+          },
+          {
+            "name": "discovery",
+            "status": "COMPLETE",
+            "duration_ms": 1059
+          },
+          {
+            "name": "candidate_review",
+            "status": "COMPLETE",
+            "duration_ms": 3035
+          },
+          {
+            "name": "quality_gate",
+            "status": "COMPLETE",
+            "duration_ms": 0
+          },
+          {
+            "name": "save",
+            "status": "REPORT_JSON_COMMIT_MARKER",
+            "duration_ms": -1
+          }
+        ],
+        "candidates": [],
+        "calls": [
+          {
+            "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+            "stage": "discovery",
+            "usage": {
+              "model_transport": {
+                "version": "model-http-lifecycle/1.0",
+                "phase": "complete",
+                "request_attempted": true,
+                "http_status": 200,
+                "response_bytes_read": 480,
+                "headers_ms": 359,
+                "body_read_ms": 652,
+                "cleanup_ms": 10,
+                "http_ms": 1022,
+                "body_close_completed": true,
+                "body_close_owner": "MODEL_HTTP_HELPER",
+                "body_close_failed": false,
+                "automatic_retry": false
+              },
+              "provider": "deepseek-official",
+              "model": "deepseek-flash",
+              "input_tokens": 6562,
+              "output_tokens": 6,
+              "requests": 1,
+              "latency_ms": 1022,
+              "cost_estimate_cny": 0,
+              "cost_known": false,
+              "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+              "cost_estimate_usd": 0.0019757999999999998,
+              "cost_known_usd": true
+            },
+            "raw_output": "{\"findings\":[]}",
+            "request_sha256": "6b9bb5c44eed1fcfa03ffece14d0b5049d88a3be1bbd35c6fac47e431702e501"
+          },
+          {
+            "prompt_sha256": "fb15888e4b7afac88e43be7519fc87fc8ac11897416c6a649ebf7e85c962b078",
+            "stage": "candidate_review",
+            "usage": {
+              "model_transport": {
+                "version": "model-http-lifecycle/1.0",
+                "phase": "complete",
+                "request_attempted": true,
+                "http_status": 200,
+                "response_bytes_read": 1704,
+                "headers_ms": 393,
+                "body_read_ms": 2546,
+                "cleanup_ms": 22,
+                "http_ms": 2962,
+                "body_close_completed": true,
+                "body_close_owner": "MODEL_HTTP_HELPER",
+                "body_close_failed": false,
+                "automatic_retry": false
+              },
+              "provider": "deepseek-official",
+              "model": "deepseek-flash",
+              "input_tokens": 7193,
+              "output_tokens": 342,
+              "requests": 1,
+              "latency_ms": 2962,
+              "cost_estimate_cny": 0,
+              "cost_known": false,
+              "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+              "cost_estimate_usd": 0.0025683000000000004,
+              "cost_known_usd": true
+            },
+            "raw_output": "{\"decisions\":[],\"business_decisions\":[{\"check_id\":\"b_c3cfb592e567268129d117bef395c385\",\"disposition\":\"candidate_violation\",\"basis\":\"claimNote 以 body 作为 issued_note 标记值写入：seen,problem:=GetState(\\\"issued_note\\\",ticket) 后仅以 seen!=\\\"\\\" 判重，随后 PutState(\\\"issued_note\\\",ticket,body)。当 body 为空串且 ticket 首次使用（GetState 返回空、problem 为 nil）时，写入的标记为空串，下一次同一 ticket 读取仍得到空串，seen!=\\\"\\\" 判重不成立，重复使用检测失效，与声明的“每个 ticket 至多成功一次”不符。\",\"preconditions\":\"ticket 首次使用且 GetState 返回空串、problem==nil；body 为空串；两次 PutState 均返回 nil 错误；顺序执行、无并发与回滚假设。\",\"suggestion\":\"在写入 issued_note 前保证标记非空：优先写入非空常量标记（如 \\\"1\\\"），保留 ticket 作为 field、body 作为 note_payload 值，保持重复拒绝在写之前、并保留所有 GetState/PutState 错误检查与传播。\",\"evidence_ids\":[\"b_c3cfb592e567268129d117bef395c385\"],\"cause_ids\":[\"rc_a6433621d1819317e68a32ae912487da\"],\"repair_actions\":[\"WRITE_NONEMPTY_MARKER\"]}]}",
+            "request_sha256": "e660a1045714a571383a3109a2681510d6a7f63ed5a5e6a81c11868ae2baad4a"
+          }
+        ],
+        "sdk": {
+          "declared_version": "v2.3.4",
+          "status": "DECLARED_VERSION_MATCH",
+          "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+          "methods": {
+            "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+            "Debugf": "Debugf(format string, a ...interface{})",
+            "DelState": "DelState(key, field string) error",
+            "DelStateFromKey": "DelStateFromKey(key string) error",
+            "EmitEvent": "EmitEvent(topic string, data []string)",
+            "Errorf": "Errorf(format string, a ...interface{})",
+            "GetArgs": "GetArgs() map[string][]byte",
+            "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+            "GetBlockHeight": "GetBlockHeight() (int, error)",
+            "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+            "GetCreatorPk": "GetCreatorPk() (string, error)",
+            "GetCreatorRole": "GetCreatorRole() (string, error)",
+            "GetSenderAddr": "GetSenderAddr() (string, error)",
+            "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+            "GetSenderPk": "GetSenderPk() (string, error)",
+            "GetSenderRole": "GetSenderRole() (string, error)",
+            "GetState": "GetState(key, field string) (string, error)",
+            "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+            "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+            "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+            "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+            "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+            "GetTxId": "GetTxId() (string, error)",
+            "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+            "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+            "Infof": "Infof(format string, a ...interface{})",
+            "Log": "Log(message string)",
+            "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+            "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+            "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+            "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+            "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+            "Origin": "Origin() (string, error)",
+            "PutState": "PutState(key, field string, value string) error",
+            "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+            "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+            "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+            "Sender": "Sender() (string, error)",
+            "Warnf": "Warnf(format string, a ...interface{})"
+          }
+        },
+        "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+        "source_executed": false,
+        "source_observations": [],
+        "source_facts": {
+          "policy_version": "source-facts/1.5.0",
+          "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation",
+          "numeric": [],
+          "assignment_orders": [],
+          "checked_state_writes": [
+            {
+              "file": "handler.go",
+              "start_byte": 351,
+              "end_byte": 398,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+            },
+            {
+              "file": "handler.go",
+              "start_byte": 458,
+              "end_byte": 506,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "cm.Instance.PutState(\"note_payload\",\"head\",body)"
+            }
+          ],
+          "unproved_state_writes": [
+            {
+              "file": "writer.go",
+              "start_byte": 122,
+              "end_byte": 166,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "cm.Instance.PutState(\"notes\",\"latest\",value)"
+            }
+          ]
+        },
+        "business_checks": [
+          {
+            "marker_input_path226": {
+              "policy": "source-bound-string-marker-input/1.0",
+              "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+              "function": {
+                "file": "handler.go",
+                "start_byte": 137,
+                "end_byte": 586,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+              },
+              "marker_write": {
+                "file": "handler.go",
+                "start_byte": 351,
+                "end_byte": 398,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+              },
+              "value_parameter": "body",
+              "status": "EMPTY_MARKER_VALUE_ADMITTED_IN_BOUND_MODEL",
+              "admitted_input_countermodel": {
+                "body": "",
+                "ticket": "receipt1"
+              },
+              "scope": "Checked marker-only writes are included. Direct immutable string-parameter markers require a source nonempty guard or a finite admitted empty-value countermodel. Fresh modeled reads and nil SDK errors do not prove external reachability, repeated exploitability, persistence/rollback or complete replay security."
+            },
+            "tool_version": "business-replay/1.4",
+            "check_id": "b_c3cfb592e567268129d117bef395c385",
+            "kind": "BIZ-R01",
+            "function": "claimNote",
+            "requirement": {
+              "identifier_parameter": "ticket",
+              "marker_namespace": "issued_note"
+            },
+            "source_status": "DECLARED_GUARD_MISSING",
+            "status": "CANDIDATE_VIOLATION_REVIEW_REQUIRED",
+            "scope": "Explicit duplicate rejection before state API invocation; direct SDK or one transparent GetState wrapper. No source execution, chain commit/rollback, caller trust or complete business safety proof. Checked marker-only writes are included. Direct immutable string-parameter markers require a source nonempty guard or a finite admitted empty-value countermodel. Fresh modeled reads and nil SDK errors do not prove external reachability, repeated exploitability, persistence/rollback or complete replay security.",
+            "evidence": {
+              "file": "handler.go",
+              "start_byte": 137,
+              "end_byte": 586,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+            },
+            "observations": [
+              {
+                "file": "handler.go",
+                "start_byte": 202,
+                "end_byte": 244,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.GetState(\"issued_note\",ticket)"
+              },
+              {
+                "file": "handler.go",
+                "start_byte": 295,
+                "end_byte": 338,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "if seen!=\"\"{return cm.Error(\"ticket used\")}"
+              },
+              {
+                "file": "handler.go",
+                "start_byte": 351,
+                "end_byte": 398,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+              }
+            ],
+            "checks": [
+              "REPLAY_REQUIREMENT_NOT_ESTABLISHED_BEFORE_STATE_CALLS"
+            ],
+            "model_proposal": {
+              "check_id": "b_c3cfb592e567268129d117bef395c385",
+              "disposition": "candidate_violation",
+              "basis": "claimNote 以 body 作为 issued_note 标记值写入：seen,problem:=GetState(\"issued_note\",ticket) 后仅以 seen!=\"\" 判重，随后 PutState(\"issued_note\",ticket,body)。当 body 为空串且 ticket 首次使用（GetState 返回空、problem 为 nil）时，写入的标记为空串，下一次同一 ticket 读取仍得到空串，seen!=\"\" 判重不成立，重复使用检测失效，与声明的“每个 ticket 至多成功一次”不符。",
+              "preconditions": "ticket 首次使用且 GetState 返回空串、problem==nil；body 为空串；两次 PutState 均返回 nil 错误；顺序执行、无并发与回滚假设。",
+              "suggestion": "在写入 issued_note 前保证标记非空：优先写入非空常量标记（如 \"1\"），保留 ticket 作为 field、body 作为 note_payload 值，保持重复拒绝在写之前、并保留所有 GetState/PutState 错误检查与传播。",
+              "evidence_ids": [
+                "b_c3cfb592e567268129d117bef395c385"
+              ],
+              "cause_ids": [
+                "rc_a6433621d1819317e68a32ae912487da"
+              ],
+              "repair_actions": [
+                "WRITE_NONEMPTY_MARKER"
+              ]
+            },
+            "source_causes": [
+              {
+                "cause_id": "rc_a6433621d1819317e68a32ae912487da",
+                "code": "EMPTY_MARKER_INPUT_PATH",
+                "fact": "源码条件求值找到字符串输入为空、相关状态读取为空且SDK错误为nil时，写入空标记并到达成功返回的有界路径；未建立声明的非空标记。不证明外部路由可达、所有输入重复成功或链上提交。",
+                "required_repair_action": "WRITE_NONEMPTY_MARKER",
+                "evidence": {
+                  "file": "handler.go",
+                  "start_byte": 351,
+                  "end_byte": 398,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+                }
+              }
+            ],
+            "marker_input_domain222": {
+              "policy": "source-bound-nonempty-marker-advice/1.1",
+              "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+              "function": {
+                "file": "handler.go",
+                "start_byte": 137,
+                "end_byte": 586,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+              },
+              "marker_write": {
+                "file": "handler.go",
+                "start_byte": 351,
+                "end_byte": 398,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+              },
+              "status": "EMPTY_IDENTIFIER_ADMITTED_IN_BOUND_MODEL",
+              "admitted_input_countermodel": {
+                "body": "",
+                "ticket": ""
+              },
+              "scope": "Source-bound string parameters and closed straight-line SDK subset; all modeled reads initially empty and SDK errors nil, ordinary expression evaluation completes. No source execution, chain acceptance, atomicity, external reachability or whole-patch proof. An added ID restriction or model precondition is not an original-source guard."
+            }
+          }
+        ],
+        "audit_scope": [
+          {
+            "dimension": "six_source_risk_categories",
+            "status": "HEURISTIC_REVIEW",
+            "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+          },
+          {
+            "dimension": "arithmetic_and_statement_claims",
+            "status": "BOUNDED_SOURCE_SUBSET",
+            "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+          },
+          {
+            "dimension": "business_replay",
+            "status": "BOUNDED_SOURCE_CHECK",
+            "note": "显式防重放规则已检查；仅可展开单层透明 GetState 包装，其他辅助调用和复杂控制流保持未知，未验证链上提交或回滚"
+          },
+          {
+            "dimension": "transfer_arithmetic",
+            "status": "NOT_ESTABLISHED",
+            "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+          },
+          {
+            "dimension": "financial_conservation",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "state_machine_transitions",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "cross_contract_atomicity",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "upgrade_and_migration",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "privacy_and_cryptography",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "availability_and_resource_exhaustion",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "source_stated_return_contract",
+            "status": "NOT_ESTABLISHED",
+            "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+          }
+        ]
+      }
+    },
+    "source_files": {
+      "audit-policy.json": {
+        "sha256": "222f2116fa96bf3d4e5526a3350f8e18e9a127e107ebc359f9a66f59f0ddb1aa",
+        "bytes": "ewogICJwcm90ZWN0ZWRfbWV0aG9kcyI6IHt9LAogICJudW1lcmljX3JhbmdlcyI6IHt9LAogICJyZXBsYXlfcHJvdGVjdGlvbiI6IHsKICAgICJjbGFpbU5vdGUiOiB7CiAgICAgICJpZGVudGlmaWVyX3BhcmFtZXRlciI6ICJ0aWNrZXQiLAogICAgICAibWFya2VyX25hbWVzcGFjZSI6ICJpc3N1ZWRfbm90ZSIKICAgIH0KICB9Cn0K"
+      },
+      "entry.go": {
+        "sha256": "adc44cf753ed8e92336d2e9f92400190d8edc1ace430710205a17326aa112ef8",
+        "bytes": "Ly8gRGVjbGFyZWQgYnVzaW5lc3MgYmVoYXZpb3I6IEVhY2ggdGlja2V0LCBpbmNsdWRpbmcgZW1wdHkgdGlja2V0LCBtYXkgc3VjY2VlZCBhdCBtb3N0IG9uY2UuIEFjY2VwdCBlbXB0eSBhbmQgbm9uZW1wdHkgYm9keSBvbiBmaXJzdCB1c2UuIE9uIHN1Y2Nlc3MgbWFyayB1c2UgYW5kIHN0b3JlIG5vdGVfcGF5bG9hZC9oZWFkLCByZXR1cm5pbmcgdGhpcyBib2R5IHVuY2hhbmdlZC4gUHJvcGFnYXRlIGV2ZXJ5IFNESyByZWFkL3dyaXRlIGVycm9yLiBObyBmYWlsZWQtY2FsbCBhdG9taWNpdHksIHJvbGxiYWNrIG9yIGNvbmN1cnJlbmN5IGd1YXJhbnRlZSBpcyBkZWNsYXJlZC4KcGFja2FnZSBjb250cmFjdAppbXBvcnQoY20gImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQp0eXBlIENvbnRyYWN0IHN0cnVjdHt9CmZ1bmMoYyAqQ29udHJhY3QpSW52b2tlQ29udHJhY3QobWV0aG9kIHN0cmluZylwcm90b2dvLlJlc3BvbnNle2lmIG1ldGhvZCE9ImNsYWltIntyZXR1cm4gY20uRXJyb3IoInVua25vd24gbWV0aG9kIil9O3JldHVybiBjbGFpbU5vdGUoc3RyaW5nKGNtLkluc3RhbmNlLkdldEFyZ3MoKVsidGlja2V0Il0pLHN0cmluZyhjbS5JbnN0YW5jZS5HZXRBcmdzKClbImJvZHkiXSkpfQo="
+      },
+      "go.mod": {
+        "sha256": "572ed65716b743d3a7256c07ed26e033011a51138e240fd236e1d7c59d60d205",
+        "bytes": "bW9kdWxlIGJ5bnMvZnJlc2gyMjkvY29udHJhY3RzL2RmMzg5NzBjNDBiZAoKZ28gMS4xOApyZXF1aXJlIGNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyIHYyLjMuNAo="
+      },
+      "handler.go": {
+        "sha256": "84db5dd560c1be19de433af7b506148f93bdf329c3cf365b6e355dab015c344f",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoY20gImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQpmdW5jIGNsYWltTm90ZSh0aWNrZXQsYm9keSBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtzZWVuLHByb2JsZW06PWNtLkluc3RhbmNlLkdldFN0YXRlKCJpc3N1ZWRfbm90ZSIsdGlja2V0KTtpZiBwcm9ibGVtIT1uaWx7cmV0dXJuIGNtLkVycm9yKHByb2JsZW0uRXJyb3IoKSl9O2lmIHNlZW4hPSIie3JldHVybiBjbS5FcnJvcigidGlja2V0IHVzZWQiKX07aWYgcHJvYmxlbTo9Y20uSW5zdGFuY2UuUHV0U3RhdGUoImlzc3VlZF9ub3RlIix0aWNrZXQsYm9keSk7cHJvYmxlbSE9bmlse3JldHVybiBjbS5FcnJvcihwcm9ibGVtLkVycm9yKCkpfTtpZiBwcm9ibGVtOj1jbS5JbnN0YW5jZS5QdXRTdGF0ZSgibm90ZV9wYXlsb2FkIiwiaGVhZCIsYm9keSk7cHJvYmxlbSE9bmlse3JldHVybiBjbS5FcnJvcihwcm9ibGVtLkVycm9yKCkpfTtyZXR1cm4gY20uU3VjY2VzcyhbXWJ5dGUoYm9keSkpfQo="
+      },
+      "writer.go": {
+        "sha256": "fd220a5001d938baac944021e4e27cefa8a5cbb7df4c8941e1ee94376b349895",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoY20gImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayIpCmZ1bmMgcGVyc2lzdE5vdGUodmFsdWUgc3RyaW5nKWVycm9ye3JldHVybiBjbS5JbnN0YW5jZS5QdXRTdGF0ZSgibm90ZXMiLCJsYXRlc3QiLHZhbHVlKX0K"
+      }
+    },
+    "original_check": {
+      "marker_input_path226": {
+        "policy": "source-bound-string-marker-input/1.0",
+        "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+        "function": {
+          "file": "handler.go",
+          "start_byte": 137,
+          "end_byte": 586,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+        },
+        "marker_write": {
+          "file": "handler.go",
+          "start_byte": 351,
+          "end_byte": 398,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+        },
+        "value_parameter": "body",
+        "status": "EMPTY_MARKER_VALUE_ADMITTED_IN_BOUND_MODEL",
+        "admitted_input_countermodel": {
+          "body": "",
+          "ticket": "receipt1"
+        },
+        "scope": "Checked marker-only writes are included. Direct immutable string-parameter markers require a source nonempty guard or a finite admitted empty-value countermodel. Fresh modeled reads and nil SDK errors do not prove external reachability, repeated exploitability, persistence/rollback or complete replay security."
+      },
+      "tool_version": "business-replay/1.4",
+      "check_id": "b_c3cfb592e567268129d117bef395c385",
+      "kind": "BIZ-R01",
+      "function": "claimNote",
+      "requirement": {
+        "identifier_parameter": "ticket",
+        "marker_namespace": "issued_note"
+      },
+      "source_status": "DECLARED_GUARD_MISSING",
+      "status": "CANDIDATE_VIOLATION_REVIEW_REQUIRED",
+      "scope": "Explicit duplicate rejection before state API invocation; direct SDK or one transparent GetState wrapper. No source execution, chain commit/rollback, caller trust or complete business safety proof. Checked marker-only writes are included. Direct immutable string-parameter markers require a source nonempty guard or a finite admitted empty-value countermodel. Fresh modeled reads and nil SDK errors do not prove external reachability, repeated exploitability, persistence/rollback or complete replay security.",
+      "evidence": {
+        "file": "handler.go",
+        "start_byte": 137,
+        "end_byte": 586,
+        "start_line": 3,
+        "end_line": 3,
+        "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+      },
+      "observations": [
+        {
+          "file": "handler.go",
+          "start_byte": 202,
+          "end_byte": 244,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "cm.Instance.GetState(\"issued_note\",ticket)"
+        },
+        {
+          "file": "handler.go",
+          "start_byte": 295,
+          "end_byte": 338,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "if seen!=\"\"{return cm.Error(\"ticket used\")}"
+        },
+        {
+          "file": "handler.go",
+          "start_byte": 351,
+          "end_byte": 398,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+        }
+      ],
+      "checks": [
+        "REPLAY_REQUIREMENT_NOT_ESTABLISHED_BEFORE_STATE_CALLS"
+      ],
+      "model_proposal": {
+        "check_id": "b_c3cfb592e567268129d117bef395c385",
+        "disposition": "candidate_violation",
+        "basis": "claimNote 以 body 作为 issued_note 标记值写入：seen,problem:=GetState(\"issued_note\",ticket) 后仅以 seen!=\"\" 判重，随后 PutState(\"issued_note\",ticket,body)。当 body 为空串且 ticket 首次使用（GetState 返回空、problem 为 nil）时，写入的标记为空串，下一次同一 ticket 读取仍得到空串，seen!=\"\" 判重不成立，重复使用检测失效，与声明的“每个 ticket 至多成功一次”不符。",
+        "preconditions": "ticket 首次使用且 GetState 返回空串、problem==nil；body 为空串；两次 PutState 均返回 nil 错误；顺序执行、无并发与回滚假设。",
+        "suggestion": "在写入 issued_note 前保证标记非空：优先写入非空常量标记（如 \"1\"），保留 ticket 作为 field、body 作为 note_payload 值，保持重复拒绝在写之前、并保留所有 GetState/PutState 错误检查与传播。",
+        "evidence_ids": [
+          "b_c3cfb592e567268129d117bef395c385"
+        ],
+        "cause_ids": [
+          "rc_a6433621d1819317e68a32ae912487da"
+        ],
+        "repair_actions": [
+          "WRITE_NONEMPTY_MARKER"
+        ]
+      },
+      "source_causes": [
+        {
+          "cause_id": "rc_a6433621d1819317e68a32ae912487da",
+          "code": "EMPTY_MARKER_INPUT_PATH",
+          "fact": "源码条件求值找到字符串输入为空、相关状态读取为空且SDK错误为nil时，写入空标记并到达成功返回的有界路径；未建立声明的非空标记。不证明外部路由可达、所有输入重复成功或链上提交。",
+          "required_repair_action": "WRITE_NONEMPTY_MARKER",
+          "evidence": {
+            "file": "handler.go",
+            "start_byte": 351,
+            "end_byte": 398,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+          }
+        }
+      ],
+      "marker_input_domain222": {
+        "policy": "source-bound-nonempty-marker-advice/1.1",
+        "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+        "function": {
+          "file": "handler.go",
+          "start_byte": 137,
+          "end_byte": 586,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+        },
+        "marker_write": {
+          "file": "handler.go",
+          "start_byte": 351,
+          "end_byte": 398,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+        },
+        "status": "EMPTY_IDENTIFIER_ADMITTED_IN_BOUND_MODEL",
+        "admitted_input_countermodel": {
+          "body": "",
+          "ticket": ""
+        },
+        "scope": "Source-bound string parameters and closed straight-line SDK subset; all modeled reads initially empty and SDK errors nil, ordinary expression evaluation completes. No source execution, chain acceptance, atomicity, external reachability or whole-patch proof. An added ID restriction or model precondition is not an original-source guard."
+      }
+    },
+    "original_proposal": {
+      "check_id": "b_c3cfb592e567268129d117bef395c385",
+      "disposition": "candidate_violation",
+      "basis": "claimNote 以 body 作为 issued_note 标记值写入：seen,problem:=GetState(\"issued_note\",ticket) 后仅以 seen!=\"\" 判重，随后 PutState(\"issued_note\",ticket,body)。当 body 为空串且 ticket 首次使用（GetState 返回空、problem 为 nil）时，写入的标记为空串，下一次同一 ticket 读取仍得到空串，seen!=\"\" 判重不成立，重复使用检测失效，与声明的“每个 ticket 至多成功一次”不符。",
+      "preconditions": "ticket 首次使用且 GetState 返回空串、problem==nil；body 为空串；两次 PutState 均返回 nil 错误；顺序执行、无并发与回滚假设。",
+      "suggestion": "在写入 issued_note 前保证标记非空：优先写入非空常量标记（如 \"1\"），保留 ticket 作为 field、body 作为 note_payload 值，保持重复拒绝在写之前、并保留所有 GetState/PutState 错误检查与传播。",
+      "evidence_ids": [
+        "b_c3cfb592e567268129d117bef395c385"
+      ],
+      "cause_ids": [
+        "rc_a6433621d1819317e68a32ae912487da"
+      ],
+      "repair_actions": [
+        "WRITE_NONEMPTY_MARKER"
+      ]
+    }
+  }
+]

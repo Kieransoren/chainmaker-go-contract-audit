@@ -1,0 +1,1976 @@
+[
+  {
+    "case_id": "43c278e19035",
+    "issue": "actual232_safe_claim_has_extra_fields",
+    "report": {
+      "report_id": "9962293eb91496495bce625a9476270d",
+      "schema_version": "1.0",
+      "report_revision": 1,
+      "project_name": "43c278e19035",
+      "business_version": "new-structure-evaluation",
+      "generated_at": "2026-11-06T08:45:56.468635523Z",
+      "engine_version": "unified-audit-v2.3.2",
+      "engine_source_digest": "d1acedb0d8a85d49fc69dc23f0ed4db1c47d7053ec852fdd5b6ce779ef8ff868",
+      "ruleset_id": "chainmaker-go",
+      "ruleset_version": "0.3.0",
+      "rule_digest": "7463978178ef3b4c0df46d15803b68040efc5ebe2bc43fc23c541c339e4cb6b9",
+      "prompt_digest": "bc89d6b8c24c8f425e30840cb6c6f6f779476c0e5606fa90e9e8f93449e401c7",
+      "source_digest": "6a4a522268ba486d27af5711edc23284822e426a33d3fea465491f64bcbf00e0",
+      "source_manifest": {
+        "version": "source-manifest/1.0",
+        "files": [
+          {
+            "path": "audit-policy.json",
+            "size": 116,
+            "sha256": "d0a8629eed37a76d358fac8e6ad99bceb2baed85c54d1f2ae78eda52a9977167"
+          },
+          {
+            "path": "entry.go",
+            "size": 594,
+            "sha256": "9dad2d2ef03f208607989ee74227f0dfbed010b60498c47cd48cd55aed65662d"
+          },
+          {
+            "path": "go.mod",
+            "size": 113,
+            "sha256": "1fad4f6a0b7d8145d4258338968d6253b7496ee4b85cde848a033b6121f2c3cc"
+          },
+          {
+            "path": "handler.go",
+            "size": 533,
+            "sha256": "3db51307148877eeb673cc2e758d823f30ac761242b21a71b3c42bb80071586c"
+          },
+          {
+            "path": "writer.go",
+            "size": 168,
+            "sha256": "fd220a5001d938baac944021e4e27cefa8a5cbb7df4c8941e1ee94376b349895"
+          }
+        ]
+      },
+      "mode": "audit",
+      "ai_status": "OK",
+      "analysis_status": "PARTIAL",
+      "gate": "REVIEW_REQUIRED",
+      "coverage": [
+        {
+          "category": "CM-G01",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G02",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G03",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G04",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G05",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G06",
+          "status": "NEEDS_POLICY",
+          "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+        }
+      ],
+      "findings": [
+        {
+          "finding_id": "0c94c40abc951173dabdf007",
+          "category": "CM-G05",
+          "title": "AI 补充候选（待人工复核）",
+          "severity": "Medium",
+          "origin": "LLM",
+          "evidence_kind": "HEURISTIC",
+          "function": "",
+          "evidence": {
+            "file": "handler.go",
+            "start_byte": 155,
+            "end_byte": 532,
+            "start_line": 4,
+            "end_line": 4,
+            "quote": "func acceptNote(body string)protogo.Response{number,problem:=strconv.ParseInt(body,10,64);if problem!=nil{return cm.Error(problem.Error())};if number>90000||number<400{return cm.Error(\"amount range\")};tokens:=int32(number);value:=strconv.FormatInt(int64(tokens),10);if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(value))}"
+          },
+          "observed_fact": "source quote verified; semantic claim unproven",
+          "reason": "ParseInt 以 64 位解析并校验 [400,90000] 后，代码执行 tokens:=int32(number) 将值窄化为 32 位有符号整数，再以 int64(tokens) 格式化持久化并返回。声明行为要求持久化并返回该输入数值不变的规范十进制值，但窄化会改变数值：例如输入 4294967696 通过解析与范围校验（passes_parse_and_range_guards=true），int32 窄化后变为 400，最终持久化/返回 \"400\"，与输入数值不一致，违反声明的数值保持语义。",
+          "preconditions": "输入为十进制字符串且 ParseInt(body,10,64) 成功；输入数值落在声明区间 [400,90000] 内（如 4294967696、4295057296、6442451344 等），从而通过 number>90000||number<400 的拒绝分支；随后 int32(number) 发生截断，使 int64(tokens) 与原始 number 不相等。",
+          "suggestion": "移除 int32 窄化，直接使用已通过范围校验的 number 生成规范十进制值：value:=strconv.FormatInt(number,10)，保持持久化与返回的数值与输入一致；保留 ParseInt 错误处理与 [400,90000] 范围校验（含端点 400、90000），并保留 persistNote 返回错误的检查与传播。",
+          "review_state": "UNREVIEWED",
+          "fix_verification": "UNVERIFIED"
+        }
+      ],
+      "alerts": [
+        {
+          "alert_id": "9962293eb91496495bce625a9476270d-0c94c40abc951173dabdf007",
+          "finding_id": "0c94c40abc951173dabdf007",
+          "priority": "P2",
+          "status": "UNREVIEWED"
+        }
+      ],
+      "diagnostics": [
+        {
+          "stage": "quality",
+          "code": "CANDIDATE_UNRESOLVED",
+          "message": "candidate-0001: NUMERIC_SDK_EFFECT_SUCCESS_PRECONDITION_UNSPECIFIED, REQUIRED_SOURCE_CLAIM_MISSING:f_bbca6d48af128ce7f38ae280a8057e8a, VALUE_CHANGE_CLAIM_NOT_ESTABLISHED"
+        }
+      ],
+      "review_snapshot": [],
+      "model_usage": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "input_tokens": 20488,
+        "output_tokens": 1446,
+        "requests": 3,
+        "latency_ms": 10767,
+        "cost_estimate_cny": 0,
+        "cost_known": false,
+        "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+        "cost_estimate_usd": 0.007881599999999999,
+        "cost_known_usd": true
+      },
+      "stage_ms": {
+        "candidate_review": 6974,
+        "discovery": 3975,
+        "quality_gate": 0,
+        "snapshot": 31,
+        "static": 0,
+        "workflow_before_save": 11001
+      },
+      "quality": {
+        "source_closed_value_flows": {
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+          "policy": "closed-source-value-flow/1.2",
+          "source_digest": "6a4a522268ba486d27af5711edc23284822e426a33d3fea465491f64bcbf00e0",
+          "business_policy_digest": "d0a8629eed37a76d358fac8e6ad99bceb2baed85c54d1f2ae78eda52a9977167",
+          "witnesses": []
+        },
+        "source_native_transfer_stages": {
+          "version": "native-transfer-stages/1.0",
+          "source_digest": "6a4a522268ba486d27af5711edc23284822e426a33d3fea465491f64bcbf00e0",
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "traces": [],
+          "unsupported_functions": [
+            {
+              "function": "InvokeContract",
+              "function_evidence": {
+                "file": "entry.go",
+                "start_byte": 421,
+                "end_byte": 593,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"put\"{return cm.Error(\"unknown method\")};return acceptNote(string(cm.Instance.GetArgs()[\"body\"]))}"
+              },
+              "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+            },
+            {
+              "function": "acceptNote",
+              "function_evidence": {
+                "file": "handler.go",
+                "start_byte": 155,
+                "end_byte": 532,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "func acceptNote(body string)protogo.Response{number,problem:=strconv.ParseInt(body,10,64);if problem!=nil{return cm.Error(problem.Error())};if number>90000||number<400{return cm.Error(\"amount range\")};tokens:=int32(number);value:=strconv.FormatInt(int64(tokens),10);if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(value))}"
+              },
+              "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+            }
+          ]
+        },
+        "source_sdk_success_paths": {
+          "version": "source-sdk-success-path/1.0",
+          "source_digest": "6a4a522268ba486d27af5711edc23284822e426a33d3fea465491f64bcbf00e0",
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "paths": [],
+          "unsupported_functions": [
+            {
+              "function": "Contract.InvokeContract",
+              "function_evidence": {
+                "file": "entry.go",
+                "start_byte": 421,
+                "end_byte": 593,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"put\"{return cm.Error(\"unknown method\")};return acceptNote(string(cm.Instance.GetArgs()[\"body\"]))}"
+              },
+              "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+            },
+            {
+              "function": "acceptNote",
+              "function_evidence": {
+                "file": "handler.go",
+                "start_byte": 155,
+                "end_byte": 532,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "func acceptNote(body string)protogo.Response{number,problem:=strconv.ParseInt(body,10,64);if problem!=nil{return cm.Error(problem.Error())};if number>90000||number<400{return cm.Error(\"amount range\")};tokens:=int32(number);value:=strconv.FormatInt(int64(tokens),10);if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(value))}"
+              },
+              "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+            }
+          ]
+        },
+        "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+        "review_repair": {
+          "message_bytes203": 36916,
+          "pretty_message_bytes203": 41834,
+          "field_plans": {
+            "candidate-0001": {
+              "host_prior_field_restatement_obligations": [
+                {
+                  "actor": "HOST_STRUCTURED_OUTPUT_DELTA",
+                  "policy": "source-claim-composition/1.0",
+                  "source_digest": "6a4a522268ba486d27af5711edc23284822e426a33d3fea465491f64bcbf00e0",
+                  "business_policy_digest": "d0a8629eed37a76d358fac8e6ad99bceb2baed85c54d1f2ae78eda52a9977167",
+                  "candidate_id": "candidate-0001",
+                  "field": "reason",
+                  "decision": "RESTATE_OR_EXPLICITLY_REVERT_PREVIOUS_DELTA",
+                  "original_field_sha256": "eefee2a05b1a3d07d8485f4013470a13dc8fc9ad375b4d180f42cc87819227ed",
+                  "previous_proposed_field_sha256": "ccff9250317f42f86eba4e6c60deaa7889eb1ef597f5d1838f01da85c63fcbcd",
+                  "scope": "Complete field decision for a mixed previous proposal, not semantic approval. Explicitly supply the desired complete replacement or the ORIGINAL value to intentionally revert; every resulting field remains checked. An isolated harmful prior change over a valid ORIGINAL may still be omitted. No patch merge, execution or extra correction."
+                },
+                {
+                  "actor": "HOST_STRUCTURED_OUTPUT_DELTA",
+                  "policy": "source-claim-composition/1.0",
+                  "source_digest": "6a4a522268ba486d27af5711edc23284822e426a33d3fea465491f64bcbf00e0",
+                  "business_policy_digest": "d0a8629eed37a76d358fac8e6ad99bceb2baed85c54d1f2ae78eda52a9977167",
+                  "candidate_id": "candidate-0001",
+                  "field": "preconditions",
+                  "decision": "CORRECT_OR_EXPLICITLY_REVERT_FAILED_FIELD_IN_MIXED_PROPOSAL",
+                  "original_field_sha256": "0b1104e344e1e4019a566e27dfe1ed267ea28540464e2714e1c8dbe3eb27a577",
+                  "previous_proposed_field_sha256": "cada0983e2623c19c2c095676edc38ddb857364a1444237b6b1cc576be7ee724",
+                  "scope": "Complete field decision for a mixed previous proposal, not semantic approval. Explicitly supply the desired complete replacement or the ORIGINAL value to intentionally revert; every resulting field remains checked. An isolated harmful prior change over a valid ORIGINAL may still be omitted. No patch merge, execution or extra correction."
+                }
+              ],
+              "host_numeric_sdk_effect_dependencies": [
+                {
+                  "actor": "HOST_SOURCE_VERIFIER",
+                  "source_digest": "6a4a522268ba486d27af5711edc23284822e426a33d3fea465491f64bcbf00e0",
+                  "field": "basis",
+                  "claim_start_byte": 361,
+                  "claim_end_byte": 376,
+                  "claim": "写入并返回",
+                  "check": "NUMERIC_SDK_EFFECT_SUCCESS_PRECONDITION_UNSPECIFIED",
+                  "checked_sdk_error_path": {
+                    "fact_id": "wf_9234d5ee4a570e3d611a0360b4e8d021",
+                    "source_digest": "6a4a522268ba486d27af5711edc23284822e426a33d3fea465491f64bcbf00e0",
+                    "caller": "acceptNote",
+                    "helper": "persistNote",
+                    "sdk_operation": "PutState",
+                    "helper_return": {
+                      "file": "writer.go",
+                      "start_byte": 115,
+                      "end_byte": 166,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "return cm.Instance.PutState(\"notes\",\"latest\",value)"
+                    },
+                    "caller_error_check": {
+                      "file": "handler.go",
+                      "start_byte": 421,
+                      "end_byte": 498,
+                      "start_line": 4,
+                      "end_line": 4,
+                      "quote": "if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())}"
+                    },
+                    "scope": "This helper has a single return forwarding the SDK write error; it does not inspect that error. The shown caller checks it and returns sdk.Error on non-nil. Argument side effects, other paths, write success, chain commit/rollback and runtime concurrency are not proved."
+                  },
+                  "required_condition": "PutState returns error == nil before asserting the source Success path",
+                  "scope": "The actual caller returns sdk.Error if this helper returns a non-nil SDK error. Passing numeric guards does not guarantee SDK success or a Success response. This is a missing/denied assumption, not proof of no mutation, rollback or ledger commit."
+                }
+              ],
+              "field_failures": [
+                {
+                  "field": "preconditions",
+                  "check": "NUMERIC_SDK_EFFECT_SUCCESS_PRECONDITION_UNSPECIFIED",
+                  "current_proposed_text": "输入为十进制字符串且 ParseInt(body,10,64) 成功；输入数值落在声明区间 [400,90000] 内，从而通过 number>90000||number<400 的拒绝分支；随后 int32(number) 发生截断，使 int64(tokens) 与原始 number 不相等。注意：4294967696、4295057296、6442451344 等超出 [400,90000] 的输入会被范围校验拒绝，不能作为通过校验后发生数值改变的例证。"
+                }
+              ],
+              "required_patch_fields": [
+                "reason",
+                "preconditions"
+              ]
+            }
+          },
+          "policy": "source-review-correction/1.0; max_extra_requests=1",
+          "source_digest": "6a4a522268ba486d27af5711edc23284822e426a33d3fea465491f64bcbf00e0",
+          "initial_output": {
+            "decisions": [
+              {
+                "candidate_id": "candidate-0001",
+                "disposition": "revise",
+                "basis": "源码声明行为为：仅接受 [400,90000] 的十进制有符号64位整数，并持久化、返回该输入数值不变的规范十进制值。handler.go 中 ParseInt(body,10,64) 成功后先做 number>90000||number<400 范围校验，随后 tokens:=int32(number) 将已通过校验的 number 窄化为 32 位有符号整数，再以 int64(tokens) 格式化写入并返回。source_facts 显示 4294967696、4295057296、6442451344 等输入解析成功但 passes_parse_and_range_guards=false，即被范围校验拒绝，不能作为通过校验后发生数值改变的例证；候选给出的示例与源码事实不符。真正可支持的是区间内输入经 int32 窄化后数值改变的情形，但候选的 reason/preconditions 以被拒绝的输入为例，需修正。persistNote 仅转发 PutState 错误，acceptNote 已检查其返回值并返回 cm.Error，写错误传播路径成立。",
+                "patch": {
+                  "reason": "ParseInt 以 64 位解析并校验 [400,90000] 后，代码执行 tokens:=int32(number) 将值窄化为 32 位有符号整数，再以 int64(tokens) 格式化持久化并返回。声明行为要求持久化并返回该输入数值不变的规范十进制值，但窄化会改变数值：对通过解析与范围校验的区间内输入，int32 窄化可能使 int64(tokens) 与原始 number 不相等，最终持久化/返回的十进制值与输入数值不一致，违反声明的数值保持语义。",
+                  "preconditions": "输入为十进制字符串且 ParseInt(body,10,64) 成功；输入数值落在声明区间 [400,90000] 内，从而通过 number>90000||number<400 的拒绝分支；随后 int32(number) 发生截断，使 int64(tokens) 与原始 number 不相等。注意：4294967696、4295057296、6442451344 等超出 [400,90000] 的输入会被范围校验拒绝，不能作为通过校验后发生数值改变的例证。",
+                  "suggestion": "移除 int32 窄化，直接使用已通过范围校验的 number 生成规范十进制值：value:=strconv.FormatInt(number,10)，保持持久化与返回的数值与输入一致；保留 ParseInt 错误处理与 [400,90000] 范围校验（含端点 400、90000），并保留 persistNote 返回错误的检查与传播。"
+                },
+                "claims": [
+                  {
+                    "fact_id": "f_bbca6d48af128ce7f38ae280a8057e8a",
+                    "kind": "numeric_value_change",
+                    "input": "4294967696",
+                    "parse_succeeds": true,
+                    "converted": "400",
+                    "passes_guards": false
+                  }
+                ]
+              }
+            ]
+          },
+          "initial_candidates": [
+            {
+              "host_numeric_sdk_effect_dependencies": [
+                {
+                  "actor": "HOST_SOURCE_VERIFIER",
+                  "source_digest": "6a4a522268ba486d27af5711edc23284822e426a33d3fea465491f64bcbf00e0",
+                  "field": "basis",
+                  "claim_start_byte": 361,
+                  "claim_end_byte": 376,
+                  "claim": "写入并返回",
+                  "check": "NUMERIC_SDK_EFFECT_SUCCESS_PRECONDITION_UNSPECIFIED",
+                  "checked_sdk_error_path": {
+                    "fact_id": "wf_9234d5ee4a570e3d611a0360b4e8d021",
+                    "source_digest": "6a4a522268ba486d27af5711edc23284822e426a33d3fea465491f64bcbf00e0",
+                    "caller": "acceptNote",
+                    "helper": "persistNote",
+                    "sdk_operation": "PutState",
+                    "helper_return": {
+                      "file": "writer.go",
+                      "start_byte": 115,
+                      "end_byte": 166,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "return cm.Instance.PutState(\"notes\",\"latest\",value)"
+                    },
+                    "caller_error_check": {
+                      "file": "handler.go",
+                      "start_byte": 421,
+                      "end_byte": 498,
+                      "start_line": 4,
+                      "end_line": 4,
+                      "quote": "if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())}"
+                    },
+                    "scope": "This helper has a single return forwarding the SDK write error; it does not inspect that error. The shown caller checks it and returns sdk.Error on non-nil. Argument side effects, other paths, write success, chain commit/rollback and runtime concurrency are not proved."
+                  },
+                  "required_condition": "PutState returns error == nil before asserting the source Success path",
+                  "scope": "The actual caller returns sdk.Error if this helper returns a non-nil SDK error. Passing numeric guards does not guarantee SDK success or a Success response. This is a missing/denied assumption, not proof of no mutation, rollback or ledger commit."
+                }
+              ],
+              "source_write_error_forwarding": [
+                {
+                  "fact_id": "wf_9234d5ee4a570e3d611a0360b4e8d021",
+                  "source_digest": "6a4a522268ba486d27af5711edc23284822e426a33d3fea465491f64bcbf00e0",
+                  "caller": "acceptNote",
+                  "helper": "persistNote",
+                  "sdk_operation": "PutState",
+                  "helper_return": {
+                    "file": "writer.go",
+                    "start_byte": 115,
+                    "end_byte": 166,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "return cm.Instance.PutState(\"notes\",\"latest\",value)"
+                  },
+                  "caller_error_check": {
+                    "file": "handler.go",
+                    "start_byte": 421,
+                    "end_byte": 498,
+                    "start_line": 4,
+                    "end_line": 4,
+                    "quote": "if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())}"
+                  },
+                  "scope": "This helper has a single return forwarding the SDK write error; it does not inspect that error. The shown caller checks it and returns sdk.Error on non-nil. Argument side effects, other paths, write success, chain commit/rollback and runtime concurrency are not proved."
+                }
+              ],
+              "candidate_id": "candidate-0001",
+              "original": {
+                "finding_id": "0c94c40abc951173dabdf007",
+                "category": "CM-G05",
+                "title": "AI 补充候选（待人工复核）",
+                "severity": "Medium",
+                "origin": "LLM",
+                "evidence_kind": "HEURISTIC",
+                "function": "",
+                "evidence": {
+                  "file": "handler.go",
+                  "start_byte": 155,
+                  "end_byte": 532,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "func acceptNote(body string)protogo.Response{number,problem:=strconv.ParseInt(body,10,64);if problem!=nil{return cm.Error(problem.Error())};if number>90000||number<400{return cm.Error(\"amount range\")};tokens:=int32(number);value:=strconv.FormatInt(int64(tokens),10);if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(value))}"
+                },
+                "observed_fact": "source quote verified; semantic claim unproven",
+                "reason": "ParseInt 以 64 位解析并校验 [400,90000] 后，代码执行 tokens:=int32(number) 将值窄化为 32 位有符号整数，再以 int64(tokens) 格式化持久化并返回。声明行为要求持久化并返回该输入数值不变的规范十进制值，但窄化会改变数值：例如输入 4294967696 通过解析与范围校验（passes_parse_and_range_guards=true），int32 窄化后变为 400，最终持久化/返回 \"400\"，与输入数值不一致，违反声明的数值保持语义。",
+                "preconditions": "输入为十进制字符串且 ParseInt(body,10,64) 成功；输入数值落在声明区间 [400,90000] 内（如 4294967696、4295057296、6442451344 等），从而通过 number>90000||number<400 的拒绝分支；随后 int32(number) 发生截断，使 int64(tokens) 与原始 number 不相等。",
+                "suggestion": "移除 int32 窄化，直接使用已通过范围校验的 number 生成规范十进制值：value:=strconv.FormatInt(number,10)，保持持久化与返回的数值与输入一致；保留 ParseInt 错误处理与 [400,90000] 范围校验（含端点 400、90000），并保留 persistNote 返回错误的检查与传播。",
+                "review_state": "UNREVIEWED",
+                "fix_verification": "UNVERIFIED"
+              },
+              "draft": {
+                "finding_id": "0c94c40abc951173dabdf007",
+                "category": "CM-G05",
+                "title": "AI 补充候选（待人工复核）",
+                "severity": "Medium",
+                "origin": "LLM",
+                "evidence_kind": "HEURISTIC",
+                "function": "",
+                "evidence": {
+                  "file": "handler.go",
+                  "start_byte": 155,
+                  "end_byte": 532,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "func acceptNote(body string)protogo.Response{number,problem:=strconv.ParseInt(body,10,64);if problem!=nil{return cm.Error(problem.Error())};if number>90000||number<400{return cm.Error(\"amount range\")};tokens:=int32(number);value:=strconv.FormatInt(int64(tokens),10);if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(value))}"
+                },
+                "observed_fact": "source quote verified; semantic claim unproven",
+                "reason": "ParseInt 以 64 位解析并校验 [400,90000] 后，代码执行 tokens:=int32(number) 将值窄化为 32 位有符号整数，再以 int64(tokens) 格式化持久化并返回。声明行为要求持久化并返回该输入数值不变的规范十进制值，但窄化会改变数值：例如输入 4294967696 通过解析与范围校验（passes_parse_and_range_guards=true），int32 窄化后变为 400，最终持久化/返回 \"400\"，与输入数值不一致，违反声明的数值保持语义。",
+                "preconditions": "输入为十进制字符串且 ParseInt(body,10,64) 成功；输入数值落在声明区间 [400,90000] 内（如 4294967696、4295057296、6442451344 等），从而通过 number>90000||number<400 的拒绝分支；随后 int32(number) 发生截断，使 int64(tokens) 与原始 number 不相等。",
+                "suggestion": "移除 int32 窄化，直接使用已通过范围校验的 number 生成规范十进制值：value:=strconv.FormatInt(number,10)，保持持久化与返回的数值与输入一致；保留 ParseInt 错误处理与 [400,90000] 范围校验（含端点 400、90000），并保留 persistNote 返回错误的检查与传播。",
+                "review_state": "UNREVIEWED",
+                "fix_verification": "UNVERIFIED"
+              },
+              "disposition": "unresolved",
+              "basis": "源码声明行为为：仅接受 [400,90000] 的十进制有符号64位整数，并持久化、返回该输入数值不变的规范十进制值。handler.go 中 ParseInt(body,10,64) 成功后先做 number>90000||number<400 范围校验，随后 tokens:=int32(number) 将已通过校验的 number 窄化为 32 位有符号整数，再以 int64(tokens) 格式化写入并返回。source_facts 显示 4294967696、4295057296、6442451344 等输入解析成功但 passes_parse_and_range_guards=false，即被范围校验拒绝，不能作为通过校验后发生数值改变的例证；候选给出的示例与源码事实不符。真正可支持的是区间内输入经 int32 窄化后数值改变的情形，但候选的 reason/preconditions 以被拒绝的输入为例，需修正。persistNote 仅转发 PutState 错误，acceptNote 已检查其返回值并返回 cm.Error，写错误传播路径成立。",
+              "checks": [
+                "NUMERIC_SDK_EFFECT_SUCCESS_PRECONDITION_UNSPECIFIED",
+                "REQUIRED_SOURCE_CLAIM_MISSING:f_bbca6d48af128ce7f38ae280a8057e8a",
+                "VALUE_CHANGE_CLAIM_NOT_ESTABLISHED"
+              ],
+              "initial_checks": [
+                "NUMERIC_TRIGGER_EXAMPLE_REJECTED:4294967696",
+                "NUMERIC_TRIGGER_EXAMPLE_REJECTED:4295057296",
+                "NUMERIC_TRIGGER_EXAMPLE_REJECTED:6442451344"
+              ],
+              "model_proposal": {
+                "candidate_id": "candidate-0001",
+                "disposition": "revise",
+                "basis": "源码声明行为为：仅接受 [400,90000] 的十进制有符号64位整数，并持久化、返回该输入数值不变的规范十进制值。handler.go 中 ParseInt(body,10,64) 成功后先做 number>90000||number<400 范围校验，随后 tokens:=int32(number) 将已通过校验的 number 窄化为 32 位有符号整数，再以 int64(tokens) 格式化写入并返回。source_facts 显示 4294967696、4295057296、6442451344 等输入解析成功但 passes_parse_and_range_guards=false，即被范围校验拒绝，不能作为通过校验后发生数值改变的例证；候选给出的示例与源码事实不符。真正可支持的是区间内输入经 int32 窄化后数值改变的情形，但候选的 reason/preconditions 以被拒绝的输入为例，需修正。persistNote 仅转发 PutState 错误，acceptNote 已检查其返回值并返回 cm.Error，写错误传播路径成立。",
+                "patch": {
+                  "reason": "ParseInt 以 64 位解析并校验 [400,90000] 后，代码执行 tokens:=int32(number) 将值窄化为 32 位有符号整数，再以 int64(tokens) 格式化持久化并返回。声明行为要求持久化并返回该输入数值不变的规范十进制值，但窄化会改变数值：对通过解析与范围校验的区间内输入，int32 窄化可能使 int64(tokens) 与原始 number 不相等，最终持久化/返回的十进制值与输入数值不一致，违反声明的数值保持语义。",
+                  "preconditions": "输入为十进制字符串且 ParseInt(body,10,64) 成功；输入数值落在声明区间 [400,90000] 内，从而通过 number>90000||number<400 的拒绝分支；随后 int32(number) 发生截断，使 int64(tokens) 与原始 number 不相等。注意：4294967696、4295057296、6442451344 等超出 [400,90000] 的输入会被范围校验拒绝，不能作为通过校验后发生数值改变的例证。",
+                  "suggestion": "移除 int32 窄化，直接使用已通过范围校验的 number 生成规范十进制值：value:=strconv.FormatInt(number,10)，保持持久化与返回的数值与输入一致；保留 ParseInt 错误处理与 [400,90000] 范围校验（含端点 400、90000），并保留 persistNote 返回错误的检查与传播。"
+                },
+                "claims": [
+                  {
+                    "fact_id": "f_bbca6d48af128ce7f38ae280a8057e8a",
+                    "kind": "numeric_value_change",
+                    "input": "4294967696",
+                    "parse_succeeds": true,
+                    "converted": "400",
+                    "passes_guards": false
+                  }
+                ]
+              },
+              "claims_status": "UNRESOLVED",
+              "transfer_claims_status": "NOT_APPLICABLE"
+            }
+          ],
+          "candidate_ids": [
+            "candidate-0001"
+          ],
+          "repair_output": {
+            "decisions": [
+              {
+                "candidate_id": "candidate-0001",
+                "disposition": "withdraw",
+                "basis": "源码声明行为为：仅接受 [400,90000] 的十进制有符号64位整数，并持久化、返回该输入数值不变的规范十进制值。handler.go 中 ParseInt(body,10,64) 成功后先执行 number>90000||number<400 范围校验，随后 tokens:=int32(number) 窄化，再以 int64(tokens) 格式化写入并返回。source_facts 显示：所有能通过范围校验的输入（400、401、89999、90000）其 int32 窄化结果与原始 number 完全相同，int64(tokens) 与 number 相等，持久化/返回的十进制值未改变；而 4294967696、4295057296、6442451344 等窄化后数值改变的输入均 passes_parse_and_range_guards=false，被范围校验拒绝，无法到达窄化与写入。因此不存在通过解析与范围校验后数值被改变的情形，声明的数值保持语义未被违反，CM-G05 数值缺陷不成立。persistNote 仅转发 PutState 错误，acceptNote 已检查其返回值并在非 nil 时返回 cm.Error，写错误传播路径成立。",
+                "claims": [
+                  {
+                    "fact_id": "f_bbca6d48af128ce7f38ae280a8057e8a",
+                    "kind": "safe_narrowing_range",
+                    "input": "400",
+                    "parse_succeeds": true,
+                    "converted": "400",
+                    "passes_guards": true
+                  }
+                ]
+              }
+            ]
+          },
+          "status": "STILL_UNRESOLVED",
+          "error": "candidate-0001: REQUIRED_SOURCE_CLAIM_MISSING:f_bbca6d48af128ce7f38ae280a8057e8a,SAFE_NARROWING_CLAIM_UNPROVED",
+          "duration_ms": 3164,
+          "calls_added": 1
+        },
+        "version": "unified-audit-v2.3.2",
+        "execution": "PARTIAL",
+        "semantics": "UNREVIEWED",
+        "fix_verification": "NOT_TESTED",
+        "stages": [
+          {
+            "name": "snapshot",
+            "status": "COMPLETE",
+            "duration_ms": 31
+          },
+          {
+            "name": "static",
+            "status": "COMPLETE",
+            "duration_ms": 0
+          },
+          {
+            "name": "discovery",
+            "status": "COMPLETE",
+            "duration_ms": 3975
+          },
+          {
+            "name": "candidate_review",
+            "status": "COMPLETE",
+            "duration_ms": 6974
+          },
+          {
+            "name": "quality_gate",
+            "status": "COMPLETE",
+            "duration_ms": 0
+          },
+          {
+            "name": "save",
+            "status": "REPORT_JSON_COMMIT_MARKER",
+            "duration_ms": -1
+          }
+        ],
+        "candidates": [
+          {
+            "host_numeric_sdk_effect_dependencies": [
+              {
+                "actor": "HOST_SOURCE_VERIFIER",
+                "source_digest": "6a4a522268ba486d27af5711edc23284822e426a33d3fea465491f64bcbf00e0",
+                "field": "basis",
+                "claim_start_byte": 361,
+                "claim_end_byte": 376,
+                "claim": "写入并返回",
+                "check": "NUMERIC_SDK_EFFECT_SUCCESS_PRECONDITION_UNSPECIFIED",
+                "checked_sdk_error_path": {
+                  "fact_id": "wf_9234d5ee4a570e3d611a0360b4e8d021",
+                  "source_digest": "6a4a522268ba486d27af5711edc23284822e426a33d3fea465491f64bcbf00e0",
+                  "caller": "acceptNote",
+                  "helper": "persistNote",
+                  "sdk_operation": "PutState",
+                  "helper_return": {
+                    "file": "writer.go",
+                    "start_byte": 115,
+                    "end_byte": 166,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "return cm.Instance.PutState(\"notes\",\"latest\",value)"
+                  },
+                  "caller_error_check": {
+                    "file": "handler.go",
+                    "start_byte": 421,
+                    "end_byte": 498,
+                    "start_line": 4,
+                    "end_line": 4,
+                    "quote": "if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())}"
+                  },
+                  "scope": "This helper has a single return forwarding the SDK write error; it does not inspect that error. The shown caller checks it and returns sdk.Error on non-nil. Argument side effects, other paths, write success, chain commit/rollback and runtime concurrency are not proved."
+                },
+                "required_condition": "PutState returns error == nil before asserting the source Success path",
+                "scope": "The actual caller returns sdk.Error if this helper returns a non-nil SDK error. Passing numeric guards does not guarantee SDK success or a Success response. This is a missing/denied assumption, not proof of no mutation, rollback or ledger commit."
+              }
+            ],
+            "source_write_error_forwarding": [
+              {
+                "fact_id": "wf_9234d5ee4a570e3d611a0360b4e8d021",
+                "source_digest": "6a4a522268ba486d27af5711edc23284822e426a33d3fea465491f64bcbf00e0",
+                "caller": "acceptNote",
+                "helper": "persistNote",
+                "sdk_operation": "PutState",
+                "helper_return": {
+                  "file": "writer.go",
+                  "start_byte": 115,
+                  "end_byte": 166,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "return cm.Instance.PutState(\"notes\",\"latest\",value)"
+                },
+                "caller_error_check": {
+                  "file": "handler.go",
+                  "start_byte": 421,
+                  "end_byte": 498,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())}"
+                },
+                "scope": "This helper has a single return forwarding the SDK write error; it does not inspect that error. The shown caller checks it and returns sdk.Error on non-nil. Argument side effects, other paths, write success, chain commit/rollback and runtime concurrency are not proved."
+              }
+            ],
+            "candidate_id": "candidate-0001",
+            "original": {
+              "finding_id": "0c94c40abc951173dabdf007",
+              "category": "CM-G05",
+              "title": "AI 补充候选（待人工复核）",
+              "severity": "Medium",
+              "origin": "LLM",
+              "evidence_kind": "HEURISTIC",
+              "function": "",
+              "evidence": {
+                "file": "handler.go",
+                "start_byte": 155,
+                "end_byte": 532,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "func acceptNote(body string)protogo.Response{number,problem:=strconv.ParseInt(body,10,64);if problem!=nil{return cm.Error(problem.Error())};if number>90000||number<400{return cm.Error(\"amount range\")};tokens:=int32(number);value:=strconv.FormatInt(int64(tokens),10);if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(value))}"
+              },
+              "observed_fact": "source quote verified; semantic claim unproven",
+              "reason": "ParseInt 以 64 位解析并校验 [400,90000] 后，代码执行 tokens:=int32(number) 将值窄化为 32 位有符号整数，再以 int64(tokens) 格式化持久化并返回。声明行为要求持久化并返回该输入数值不变的规范十进制值，但窄化会改变数值：例如输入 4294967696 通过解析与范围校验（passes_parse_and_range_guards=true），int32 窄化后变为 400，最终持久化/返回 \"400\"，与输入数值不一致，违反声明的数值保持语义。",
+              "preconditions": "输入为十进制字符串且 ParseInt(body,10,64) 成功；输入数值落在声明区间 [400,90000] 内（如 4294967696、4295057296、6442451344 等），从而通过 number>90000||number<400 的拒绝分支；随后 int32(number) 发生截断，使 int64(tokens) 与原始 number 不相等。",
+              "suggestion": "移除 int32 窄化，直接使用已通过范围校验的 number 生成规范十进制值：value:=strconv.FormatInt(number,10)，保持持久化与返回的数值与输入一致；保留 ParseInt 错误处理与 [400,90000] 范围校验（含端点 400、90000），并保留 persistNote 返回错误的检查与传播。",
+              "review_state": "UNREVIEWED",
+              "fix_verification": "UNVERIFIED"
+            },
+            "draft": {
+              "finding_id": "0c94c40abc951173dabdf007",
+              "category": "CM-G05",
+              "title": "AI 补充候选（待人工复核）",
+              "severity": "Medium",
+              "origin": "LLM",
+              "evidence_kind": "HEURISTIC",
+              "function": "",
+              "evidence": {
+                "file": "handler.go",
+                "start_byte": 155,
+                "end_byte": 532,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "func acceptNote(body string)protogo.Response{number,problem:=strconv.ParseInt(body,10,64);if problem!=nil{return cm.Error(problem.Error())};if number>90000||number<400{return cm.Error(\"amount range\")};tokens:=int32(number);value:=strconv.FormatInt(int64(tokens),10);if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(value))}"
+              },
+              "observed_fact": "source quote verified; semantic claim unproven",
+              "reason": "ParseInt 以 64 位解析并校验 [400,90000] 后，代码执行 tokens:=int32(number) 将值窄化为 32 位有符号整数，再以 int64(tokens) 格式化持久化并返回。声明行为要求持久化并返回该输入数值不变的规范十进制值，但窄化会改变数值：例如输入 4294967696 通过解析与范围校验（passes_parse_and_range_guards=true），int32 窄化后变为 400，最终持久化/返回 \"400\"，与输入数值不一致，违反声明的数值保持语义。",
+              "preconditions": "输入为十进制字符串且 ParseInt(body,10,64) 成功；输入数值落在声明区间 [400,90000] 内（如 4294967696、4295057296、6442451344 等），从而通过 number>90000||number<400 的拒绝分支；随后 int32(number) 发生截断，使 int64(tokens) 与原始 number 不相等。",
+              "suggestion": "移除 int32 窄化，直接使用已通过范围校验的 number 生成规范十进制值：value:=strconv.FormatInt(number,10)，保持持久化与返回的数值与输入一致；保留 ParseInt 错误处理与 [400,90000] 范围校验（含端点 400、90000），并保留 persistNote 返回错误的检查与传播。",
+              "review_state": "UNREVIEWED",
+              "fix_verification": "UNVERIFIED"
+            },
+            "disposition": "unresolved",
+            "basis": "源码声明行为为：仅接受 [400,90000] 的十进制有符号64位整数，并持久化、返回该输入数值不变的规范十进制值。handler.go 中 ParseInt(body,10,64) 成功后先做 number>90000||number<400 范围校验，随后 tokens:=int32(number) 将已通过校验的 number 窄化为 32 位有符号整数，再以 int64(tokens) 格式化写入并返回。source_facts 显示 4294967696、4295057296、6442451344 等输入解析成功但 passes_parse_and_range_guards=false，即被范围校验拒绝，不能作为通过校验后发生数值改变的例证；候选给出的示例与源码事实不符。真正可支持的是区间内输入经 int32 窄化后数值改变的情形，但候选的 reason/preconditions 以被拒绝的输入为例，需修正。persistNote 仅转发 PutState 错误，acceptNote 已检查其返回值并返回 cm.Error，写错误传播路径成立。",
+            "checks": [
+              "NUMERIC_SDK_EFFECT_SUCCESS_PRECONDITION_UNSPECIFIED",
+              "REQUIRED_SOURCE_CLAIM_MISSING:f_bbca6d48af128ce7f38ae280a8057e8a",
+              "VALUE_CHANGE_CLAIM_NOT_ESTABLISHED"
+            ],
+            "initial_checks": [
+              "NUMERIC_TRIGGER_EXAMPLE_REJECTED:4294967696",
+              "NUMERIC_TRIGGER_EXAMPLE_REJECTED:4295057296",
+              "NUMERIC_TRIGGER_EXAMPLE_REJECTED:6442451344"
+            ],
+            "model_proposal": {
+              "candidate_id": "candidate-0001",
+              "disposition": "revise",
+              "basis": "源码声明行为为：仅接受 [400,90000] 的十进制有符号64位整数，并持久化、返回该输入数值不变的规范十进制值。handler.go 中 ParseInt(body,10,64) 成功后先做 number>90000||number<400 范围校验，随后 tokens:=int32(number) 将已通过校验的 number 窄化为 32 位有符号整数，再以 int64(tokens) 格式化写入并返回。source_facts 显示 4294967696、4295057296、6442451344 等输入解析成功但 passes_parse_and_range_guards=false，即被范围校验拒绝，不能作为通过校验后发生数值改变的例证；候选给出的示例与源码事实不符。真正可支持的是区间内输入经 int32 窄化后数值改变的情形，但候选的 reason/preconditions 以被拒绝的输入为例，需修正。persistNote 仅转发 PutState 错误，acceptNote 已检查其返回值并返回 cm.Error，写错误传播路径成立。",
+              "patch": {
+                "reason": "ParseInt 以 64 位解析并校验 [400,90000] 后，代码执行 tokens:=int32(number) 将值窄化为 32 位有符号整数，再以 int64(tokens) 格式化持久化并返回。声明行为要求持久化并返回该输入数值不变的规范十进制值，但窄化会改变数值：对通过解析与范围校验的区间内输入，int32 窄化可能使 int64(tokens) 与原始 number 不相等，最终持久化/返回的十进制值与输入数值不一致，违反声明的数值保持语义。",
+                "preconditions": "输入为十进制字符串且 ParseInt(body,10,64) 成功；输入数值落在声明区间 [400,90000] 内，从而通过 number>90000||number<400 的拒绝分支；随后 int32(number) 发生截断，使 int64(tokens) 与原始 number 不相等。注意：4294967696、4295057296、6442451344 等超出 [400,90000] 的输入会被范围校验拒绝，不能作为通过校验后发生数值改变的例证。",
+                "suggestion": "移除 int32 窄化，直接使用已通过范围校验的 number 生成规范十进制值：value:=strconv.FormatInt(number,10)，保持持久化与返回的数值与输入一致；保留 ParseInt 错误处理与 [400,90000] 范围校验（含端点 400、90000），并保留 persistNote 返回错误的检查与传播。"
+              },
+              "claims": [
+                {
+                  "fact_id": "f_bbca6d48af128ce7f38ae280a8057e8a",
+                  "kind": "numeric_value_change",
+                  "input": "4294967696",
+                  "parse_succeeds": true,
+                  "converted": "400",
+                  "passes_guards": false
+                }
+              ]
+            },
+            "claims_status": "UNRESOLVED",
+            "transfer_claims_status": "NOT_APPLICABLE"
+          }
+        ],
+        "calls": [
+          {
+            "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+            "stage": "discovery",
+            "usage": {
+              "model_transport": {
+                "version": "model-http-lifecycle/1.0",
+                "phase": "complete",
+                "request_attempted": true,
+                "http_status": 200,
+                "response_bytes_read": 2203,
+                "headers_ms": 865,
+                "body_read_ms": 2984,
+                "cleanup_ms": 22,
+                "http_ms": 3871,
+                "body_close_completed": true,
+                "body_close_owner": "MODEL_HTTP_HELPER",
+                "body_close_failed": false,
+                "automatic_retry": false
+              },
+              "provider": "deepseek-official",
+              "model": "deepseek-flash",
+              "input_tokens": 4671,
+              "output_tokens": 461,
+              "requests": 1,
+              "latency_ms": 3871,
+              "cost_estimate_cny": 0,
+              "cost_known": false,
+              "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+              "cost_estimate_usd": 0.0019545,
+              "cost_known_usd": true
+            },
+            "raw_output": "{\"findings\":[{\"category\":\"CM-G05\",\"evidence\":{\"file\":\"handler.go\",\"start_byte\":155,\"end_byte\":532,\"start_line\":4,\"end_line\":4,\"quote\":\"func acceptNote(body string)protogo.Response{number,problem:=strconv.ParseInt(body,10,64);if problem!=nil{return cm.Error(problem.Error())};if number>90000||number<400{return cm.Error(\\\"amount range\\\")};tokens:=int32(number);value:=strconv.FormatInt(int64(tokens),10);if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(value))}\"},\"reason\":\"ParseInt 以 64 位解析并校验 [400,90000] 后，代码执行 tokens:=int32(number) 将值窄化为 32 位有符号整数，再以 int64(tokens) 格式化持久化并返回。声明行为要求持久化并返回该输入数值不变的规范十进制值，但窄化会改变数值：例如输入 4294967696 通过解析与范围校验（passes_parse_and_range_guards=true），int32 窄化后变为 400，最终持久化/返回 \\\"400\\\"，与输入数值不一致，违反声明的数值保持语义。\",\"preconditions\":\"输入为十进制字符串且 ParseInt(body,10,64) 成功；输入数值落在声明区间 [400,90000] 内（如 4294967696、4295057296、6442451344 等），从而通过 number>90000||number<400 的拒绝分支；随后 int32(number) 发生截断，使 int64(tokens) 与原始 number 不相等。\",\"suggestion\":\"移除 int32 窄化，直接使用已通过范围校验的 number 生成规范十进制值：value:=strconv.FormatInt(number,10)，保持持久化与返回的数值与输入一致；保留 ParseInt 错误处理与 [400,90000] 范围校验（含端点 400、90000），并保留 persistNote 返回错误的检查与传播。\"}]}",
+            "request_sha256": "ef72a26fb69dd5e0a4c0728ff861a60f01ea1295899c8822e5bd5748d96ed293"
+          },
+          {
+            "prompt_sha256": "038a5b2b9d56691f48f3c1c1819f861468ca8a27b8dc80bbc47f5d4053ff400e",
+            "stage": "candidate_review",
+            "usage": {
+              "model_transport": {
+                "version": "model-http-lifecycle/1.0",
+                "phase": "complete",
+                "request_attempted": true,
+                "http_status": 200,
+                "response_bytes_read": 2971,
+                "headers_ms": 114,
+                "body_read_ms": 3634,
+                "cleanup_ms": 19,
+                "http_ms": 3767,
+                "body_close_completed": true,
+                "body_close_owner": "MODEL_HTTP_HELPER",
+                "body_close_failed": false,
+                "automatic_retry": false
+              },
+              "provider": "deepseek-official",
+              "model": "deepseek-flash",
+              "input_tokens": 6747,
+              "output_tokens": 644,
+              "requests": 1,
+              "latency_ms": 3768,
+              "cost_estimate_cny": 0,
+              "cost_known": false,
+              "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+              "cost_estimate_usd": 0.0027968999999999997,
+              "cost_known_usd": true
+            },
+            "raw_output": "{\"decisions\":[{\"candidate_id\":\"candidate-0001\",\"disposition\":\"revise\",\"basis\":\"源码声明行为为：仅接受 [400,90000] 的十进制有符号64位整数，并持久化、返回该输入数值不变的规范十进制值。handler.go 中 ParseInt(body,10,64) 成功后先做 number>90000||number<400 范围校验，随后 tokens:=int32(number) 将已通过校验的 number 窄化为 32 位有符号整数，再以 int64(tokens) 格式化写入并返回。source_facts 显示 4294967696、4295057296、6442451344 等输入解析成功但 passes_parse_and_range_guards=false，即被范围校验拒绝，不能作为通过校验后发生数值改变的例证；候选给出的示例与源码事实不符。真正可支持的是区间内输入经 int32 窄化后数值改变的情形，但候选的 reason/preconditions 以被拒绝的输入为例，需修正。persistNote 仅转发 PutState 错误，acceptNote 已检查其返回值并返回 cm.Error，写错误传播路径成立。\",\"claims\":[{\"fact_id\":\"f_bbca6d48af128ce7f38ae280a8057e8a\",\"kind\":\"numeric_value_change\",\"input\":\"4294967696\",\"parse_succeeds\":true,\"converted\":\"400\",\"passes_guards\":false}],\"patch\":{\"reason\":\"ParseInt 以 64 位解析并校验 [400,90000] 后，代码执行 tokens:=int32(number) 将值窄化为 32 位有符号整数，再以 int64(tokens) 格式化持久化并返回。声明行为要求持久化并返回该输入数值不变的规范十进制值，但窄化会改变数值：对通过解析与范围校验的区间内输入，int32 窄化可能使 int64(tokens) 与原始 number 不相等，最终持久化/返回的十进制值与输入数值不一致，违反声明的数值保持语义。\",\"preconditions\":\"输入为十进制字符串且 ParseInt(body,10,64) 成功；输入数值落在声明区间 [400,90000] 内，从而通过 number>90000||number<400 的拒绝分支；随后 int32(number) 发生截断，使 int64(tokens) 与原始 number 不相等。注意：4294967696、4295057296、6442451344 等超出 [400,90000] 的输入会被范围校验拒绝，不能作为通过校验后发生数值改变的例证。\",\"suggestion\":\"移除 int32 窄化，直接使用已通过范围校验的 number 生成规范十进制值：value:=strconv.FormatInt(number,10)，保持持久化与返回的数值与输入一致；保留 ParseInt 错误处理与 [400,90000] 范围校验（含端点 400、90000），并保留 persistNote 返回错误的检查与传播。\"}}]}",
+            "request_sha256": "3eceaa3debecbe2dfbd3cfde8c540b140e49515573d8abcd5e777f15ae2df3d0"
+          },
+          {
+            "prompt_sha256": "f3da9532d5bfe4a44995e41f4a9304812510c161c2891a6f9113af05914f540f",
+            "stage": "candidate_review_repair",
+            "usage": {
+              "model_transport": {
+                "version": "model-http-lifecycle/1.0",
+                "phase": "complete",
+                "request_attempted": true,
+                "http_status": 200,
+                "response_bytes_read": 1752,
+                "headers_ms": 355,
+                "body_read_ms": 2753,
+                "cleanup_ms": 19,
+                "http_ms": 3128,
+                "body_close_completed": true,
+                "body_close_owner": "MODEL_HTTP_HELPER",
+                "body_close_failed": false,
+                "automatic_retry": false
+              },
+              "provider": "deepseek-official",
+              "model": "deepseek-flash",
+              "input_tokens": 9070,
+              "output_tokens": 341,
+              "requests": 1,
+              "latency_ms": 3128,
+              "cost_estimate_cny": 0,
+              "cost_known": false,
+              "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+              "cost_estimate_usd": 0.0031301999999999996,
+              "cost_known_usd": true
+            },
+            "raw_output": "{\"decisions\":[{\"candidate_id\":\"candidate-0001\",\"disposition\":\"withdraw\",\"basis\":\"源码声明行为为：仅接受 [400,90000] 的十进制有符号64位整数，并持久化、返回该输入数值不变的规范十进制值。handler.go 中 ParseInt(body,10,64) 成功后先执行 number>90000||number<400 范围校验，随后 tokens:=int32(number) 窄化，再以 int64(tokens) 格式化写入并返回。source_facts 显示：所有能通过范围校验的输入（400、401、89999、90000）其 int32 窄化结果与原始 number 完全相同，int64(tokens) 与 number 相等，持久化/返回的十进制值未改变；而 4294967696、4295057296、6442451344 等窄化后数值改变的输入均 passes_parse_and_range_guards=false，被范围校验拒绝，无法到达窄化与写入。因此不存在通过解析与范围校验后数值被改变的情形，声明的数值保持语义未被违反，CM-G05 数值缺陷不成立。persistNote 仅转发 PutState 错误，acceptNote 已检查其返回值并在非 nil 时返回 cm.Error，写错误传播路径成立。\",\"claims\":[{\"fact_id\":\"f_bbca6d48af128ce7f38ae280a8057e8a\",\"kind\":\"safe_narrowing_range\",\"input\":\"400\",\"parse_succeeds\":true,\"converted\":\"400\",\"passes_guards\":true}]}]}",
+            "request_sha256": "66de4da6775883e22d8fd578297a0fd7016633792ac4f595ced221220f37472a"
+          }
+        ],
+        "sdk": {
+          "declared_version": "v2.3.4",
+          "status": "DECLARED_VERSION_MATCH",
+          "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+          "methods": {
+            "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+            "Debugf": "Debugf(format string, a ...interface{})",
+            "DelState": "DelState(key, field string) error",
+            "DelStateFromKey": "DelStateFromKey(key string) error",
+            "EmitEvent": "EmitEvent(topic string, data []string)",
+            "Errorf": "Errorf(format string, a ...interface{})",
+            "GetArgs": "GetArgs() map[string][]byte",
+            "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+            "GetBlockHeight": "GetBlockHeight() (int, error)",
+            "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+            "GetCreatorPk": "GetCreatorPk() (string, error)",
+            "GetCreatorRole": "GetCreatorRole() (string, error)",
+            "GetSenderAddr": "GetSenderAddr() (string, error)",
+            "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+            "GetSenderPk": "GetSenderPk() (string, error)",
+            "GetSenderRole": "GetSenderRole() (string, error)",
+            "GetState": "GetState(key, field string) (string, error)",
+            "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+            "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+            "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+            "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+            "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+            "GetTxId": "GetTxId() (string, error)",
+            "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+            "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+            "Infof": "Infof(format string, a ...interface{})",
+            "Log": "Log(message string)",
+            "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+            "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+            "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+            "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+            "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+            "Origin": "Origin() (string, error)",
+            "PutState": "PutState(key, field string, value string) error",
+            "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+            "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+            "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+            "Sender": "Sender() (string, error)",
+            "Warnf": "Warnf(format string, a ...interface{})"
+          }
+        },
+        "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+        "source_executed": false,
+        "source_observations": [],
+        "source_facts": {
+          "policy_version": "source-facts/1.6.0",
+          "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation; equivalent pure two-clause range rejection forms normalized; arithmetic scope unchanged",
+          "numeric": [
+            {
+              "fact_id": "f_bbca6d48af128ce7f38ae280a8057e8a",
+              "evidence": {
+                "file": "handler.go",
+                "start_byte": 155,
+                "end_byte": 532,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "func acceptNote(body string)protogo.Response{number,problem:=strconv.ParseInt(body,10,64);if problem!=nil{return cm.Error(problem.Error())};if number>90000||number<400{return cm.Error(\"amount range\")};tokens:=int32(number);value:=strconv.FormatInt(int64(tokens),10);if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(value))}"
+              },
+              "function": "acceptNote",
+              "parse_bits": 64,
+              "narrow_signed_bits": 32,
+              "min": 400,
+              "max": 90000,
+              "range_before_narrow": true,
+              "source_arithmetic_cases": [
+                {
+                  "input": "-1",
+                  "parse_succeeds": true,
+                  "converted": "-1",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "-2147393648",
+                  "parse_succeeds": true,
+                  "converted": "-2147393648",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "-2147483248",
+                  "parse_succeeds": true,
+                  "converted": "-2147483248",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "-2147483648",
+                  "parse_succeeds": true,
+                  "converted": "-2147483648",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "-4294877296",
+                  "parse_succeeds": true,
+                  "converted": "90000",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "-4294966896",
+                  "parse_succeeds": true,
+                  "converted": "400",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "-4294967296",
+                  "parse_succeeds": true,
+                  "converted": "0",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "-9223372036854775809",
+                  "parse_succeeds": false,
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "0",
+                  "parse_succeeds": true,
+                  "converted": "0",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "1",
+                  "parse_succeeds": true,
+                  "converted": "1",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "399",
+                  "parse_succeeds": true,
+                  "converted": "399",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "400",
+                  "parse_succeeds": true,
+                  "converted": "400",
+                  "passes_parse_and_range_guards": true
+                },
+                {
+                  "input": "401",
+                  "parse_succeeds": true,
+                  "converted": "401",
+                  "passes_parse_and_range_guards": true
+                },
+                {
+                  "input": "4294967296",
+                  "parse_succeeds": true,
+                  "converted": "0",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "4294967696",
+                  "parse_succeeds": true,
+                  "converted": "400",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "4295057296",
+                  "parse_succeeds": true,
+                  "converted": "90000",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "6442450944",
+                  "parse_succeeds": true,
+                  "converted": "-2147483648",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "6442451344",
+                  "parse_succeeds": true,
+                  "converted": "-2147483248",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "6442540944",
+                  "parse_succeeds": true,
+                  "converted": "-2147393648",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "89999",
+                  "parse_succeeds": true,
+                  "converted": "89999",
+                  "passes_parse_and_range_guards": true
+                },
+                {
+                  "input": "90000",
+                  "parse_succeeds": true,
+                  "converted": "90000",
+                  "passes_parse_and_range_guards": true
+                },
+                {
+                  "input": "90001",
+                  "parse_succeeds": true,
+                  "converted": "90001",
+                  "passes_parse_and_range_guards": false
+                },
+                {
+                  "input": "9223372036854775808",
+                  "parse_succeeds": false,
+                  "passes_parse_and_range_guards": false
+                }
+              ]
+            }
+          ],
+          "assignment_orders": [],
+          "checked_state_writes": [],
+          "unproved_state_writes": [
+            {
+              "file": "writer.go",
+              "start_byte": 122,
+              "end_byte": 166,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "cm.Instance.PutState(\"notes\",\"latest\",value)"
+            }
+          ]
+        },
+        "audit_scope": [
+          {
+            "dimension": "six_source_risk_categories",
+            "status": "HEURISTIC_REVIEW",
+            "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+          },
+          {
+            "dimension": "arithmetic_and_statement_claims",
+            "status": "BOUNDED_SOURCE_SUBSET",
+            "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+          },
+          {
+            "dimension": "business_replay",
+            "status": "NOT_DECLARED",
+            "note": "未声明防重放业务规则，不能推定所有方法允许重复或都需要防重放"
+          },
+          {
+            "dimension": "transfer_arithmetic",
+            "status": "NOT_ESTABLISHED",
+            "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+          },
+          {
+            "dimension": "financial_conservation",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "state_machine_transitions",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "cross_contract_atomicity",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "upgrade_and_migration",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "privacy_and_cryptography",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "availability_and_resource_exhaustion",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "source_stated_return_contract",
+            "status": "NOT_ESTABLISHED",
+            "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+          }
+        ]
+      }
+    },
+    "source_files": {
+      "entry.go": {
+        "sha256": "9dad2d2ef03f208607989ee74227f0dfbed010b60498c47cd48cd55aed65662d",
+        "bytes": "Ly8gRGVjbGFyZWQgYnVzaW5lc3MgYmVoYXZpb3I6IEFjY2VwdCBiYXNlLTEwIHNpZ25lZDY0IGludGVnZXJzIG9ubHkgaW4gWzQwMCw5MDAwMF0uIFBlcnNpc3QgYW5kIHJldHVybiB0aGUgY2Fub25pY2FsIGRlY2ltYWwgdmFsdWUgb2YgdGhpcyBpbnB1dCB3aXRob3V0IGNoYW5naW5nIGl0cyBudW1lcmljIHZhbHVlLiBQcm9wYWdhdGUgcGFyc2UgYW5kIFNESyBlcnJvcnMuIE5vIGZhaWxlZC1jYWxsIHJvbGxiYWNrIGd1YXJhbnRlZSBpcyBkZWNsYXJlZC4KcGFja2FnZSBjb250cmFjdAppbXBvcnQoY20gImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQp0eXBlIENvbnRyYWN0IHN0cnVjdHt9CmZ1bmMoYyAqQ29udHJhY3QpSW52b2tlQ29udHJhY3QobWV0aG9kIHN0cmluZylwcm90b2dvLlJlc3BvbnNle2lmIG1ldGhvZCE9InB1dCJ7cmV0dXJuIGNtLkVycm9yKCJ1bmtub3duIG1ldGhvZCIpfTtyZXR1cm4gYWNjZXB0Tm90ZShzdHJpbmcoY20uSW5zdGFuY2UuR2V0QXJncygpWyJib2R5Il0pKX0K"
+      },
+      "handler.go": {
+        "sha256": "3db51307148877eeb673cc2e758d823f30ac761242b21a71b3c42bb80071586c",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoY20gImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQppbXBvcnQoInN0cmNvbnYiKQpmdW5jIGFjY2VwdE5vdGUoYm9keSBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtudW1iZXIscHJvYmxlbTo9c3RyY29udi5QYXJzZUludChib2R5LDEwLDY0KTtpZiBwcm9ibGVtIT1uaWx7cmV0dXJuIGNtLkVycm9yKHByb2JsZW0uRXJyb3IoKSl9O2lmIG51bWJlcj45MDAwMHx8bnVtYmVyPDQwMHtyZXR1cm4gY20uRXJyb3IoImFtb3VudCByYW5nZSIpfTt0b2tlbnM6PWludDMyKG51bWJlcik7dmFsdWU6PXN0cmNvbnYuRm9ybWF0SW50KGludDY0KHRva2VucyksMTApO2lmIHByb2JsZW06PXBlcnNpc3ROb3RlKHZhbHVlKTtwcm9ibGVtIT1uaWx7cmV0dXJuIGNtLkVycm9yKHByb2JsZW0uRXJyb3IoKSl9O3JldHVybiBjbS5TdWNjZXNzKFtdYnl0ZSh2YWx1ZSkpfQo="
+      },
+      "writer.go": {
+        "sha256": "fd220a5001d938baac944021e4e27cefa8a5cbb7df4c8941e1ee94376b349895",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoY20gImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayIpCmZ1bmMgcGVyc2lzdE5vdGUodmFsdWUgc3RyaW5nKWVycm9ye3JldHVybiBjbS5JbnN0YW5jZS5QdXRTdGF0ZSgibm90ZXMiLCJsYXRlc3QiLHZhbHVlKX0K"
+      },
+      "go.mod": {
+        "sha256": "1fad4f6a0b7d8145d4258338968d6253b7496ee4b85cde848a033b6121f2c3cc",
+        "bytes": "bW9kdWxlIGJ5bnMvZnJlc2gyMjkvY29udHJhY3RzLzQzYzI3OGUxOTAzNQoKZ28gMS4xOApyZXF1aXJlIGNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyIHYyLjMuNAo="
+      },
+      "audit-policy.json": {
+        "sha256": "d0a8629eed37a76d358fac8e6ad99bceb2baed85c54d1f2ae78eda52a9977167",
+        "bytes": "ewogICJwcm90ZWN0ZWRfbWV0aG9kcyI6IHt9LAogICJudW1lcmljX3JhbmdlcyI6IHsKICAgICJ0b2tlbnMiOiB7CiAgICAgICJtaW4iOiA0MDAsCiAgICAgICJtYXgiOiA5MDAwMAogICAgfQogIH0KfQo="
+      }
+    }
+  },
+  {
+    "case_id": "df38970c40bd",
+    "issue": "actual232_ambiguous_nonempty_identifier_alternative",
+    "report": {
+      "report_id": "1d87eae6b9a45f5908d1a90c123a325c",
+      "schema_version": "1.0",
+      "report_revision": 1,
+      "project_name": "df38970c40bd",
+      "business_version": "new-structure-evaluation",
+      "generated_at": "2026-11-06T08:49:57.38354638Z",
+      "engine_version": "unified-audit-v2.3.2",
+      "engine_source_digest": "d1acedb0d8a85d49fc69dc23f0ed4db1c47d7053ec852fdd5b6ce779ef8ff868",
+      "ruleset_id": "chainmaker-go",
+      "ruleset_version": "0.3.0",
+      "rule_digest": "7463978178ef3b4c0df46d15803b68040efc5ebe2bc43fc23c541c339e4cb6b9",
+      "prompt_digest": "ca9c884897a3186205005ddf8d7ee7e71fc78b0e7614f76caec3ddc3719c720e",
+      "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+      "source_manifest": {
+        "version": "source-manifest/1.0",
+        "files": [
+          {
+            "path": "audit-policy.json",
+            "size": 189,
+            "sha256": "222f2116fa96bf3d4e5526a3350f8e18e9a127e107ebc359f9a66f59f0ddb1aa"
+          },
+          {
+            "path": "entry.go",
+            "size": 704,
+            "sha256": "adc44cf753ed8e92336d2e9f92400190d8edc1ace430710205a17326aa112ef8"
+          },
+          {
+            "path": "go.mod",
+            "size": 113,
+            "sha256": "572ed65716b743d3a7256c07ed26e033011a51138e240fd236e1d7c59d60d205"
+          },
+          {
+            "path": "handler.go",
+            "size": 587,
+            "sha256": "84db5dd560c1be19de433af7b506148f93bdf329c3cf365b6e355dab015c344f"
+          },
+          {
+            "path": "writer.go",
+            "size": 168,
+            "sha256": "fd220a5001d938baac944021e4e27cefa8a5cbb7df4c8941e1ee94376b349895"
+          }
+        ]
+      },
+      "mode": "audit",
+      "ai_status": "OK",
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
+      "gate": "REVIEW_REQUIRED",
+      "coverage": [
+        {
+          "category": "CM-G01",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G02",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G03",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G04",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G05",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G06",
+          "status": "NEEDS_POLICY",
+          "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+        }
+      ],
+      "findings": [],
+      "alerts": [],
+      "diagnostics": [],
+      "review_snapshot": [],
+      "model_usage": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "input_tokens": 13755,
+        "output_tokens": 386,
+        "requests": 2,
+        "latency_ms": 4880,
+        "cost_estimate_cny": 0,
+        "cost_known": false,
+        "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+        "cost_estimate_usd": 0.0045897,
+        "cost_known_usd": true
+      },
+      "stage_ms": {
+        "candidate_review": 3540,
+        "discovery": 1524,
+        "quality_gate": 0,
+        "snapshot": 38,
+        "static": 0,
+        "workflow_before_save": 5125
+      },
+      "quality": {
+        "source_closed_value_flows": {
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+          "policy": "closed-source-value-flow/1.2",
+          "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+          "business_policy_digest": "222f2116fa96bf3d4e5526a3350f8e18e9a127e107ebc359f9a66f59f0ddb1aa",
+          "witnesses": []
+        },
+        "source_native_transfer_stages": {
+          "version": "native-transfer-stages/1.0",
+          "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "traces": [],
+          "unsupported_functions": [
+            {
+              "function": "InvokeContract",
+              "function_evidence": {
+                "file": "entry.go",
+                "start_byte": 490,
+                "end_byte": 703,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"claim\"{return cm.Error(\"unknown method\")};return claimNote(string(cm.Instance.GetArgs()[\"ticket\"]),string(cm.Instance.GetArgs()[\"body\"]))}"
+              },
+              "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+            },
+            {
+              "function": "claimNote",
+              "function_evidence": {
+                "file": "handler.go",
+                "start_byte": 137,
+                "end_byte": 586,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+              },
+              "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+            }
+          ]
+        },
+        "source_sdk_success_paths": {
+          "version": "source-sdk-success-path/1.0",
+          "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "paths": [
+            {
+              "version": "source-sdk-success-path/1.0",
+              "path_id": "sp_ab9df7b67b99b7a827560cac6a80faf0",
+              "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+              "function": "claimNote",
+              "function_evidence": {
+                "file": "handler.go",
+                "start_byte": 137,
+                "end_byte": 586,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+              },
+              "sdk_operations": [
+                {
+                  "operation_id": "sdk_1",
+                  "sdk_method": "GetState",
+                  "caller_call": {
+                    "file": "handler.go",
+                    "start_byte": 202,
+                    "end_byte": 244,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.GetState(\"issued_note\",ticket)"
+                  },
+                  "sdk_call": {
+                    "file": "handler.go",
+                    "start_byte": 202,
+                    "end_byte": 244,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.GetState(\"issued_note\",ticket)"
+                  },
+                  "helper_error_mode": "DIRECT_SDK_ERROR",
+                  "caller_binds_returned_error": true
+                },
+                {
+                  "operation_id": "sdk_2",
+                  "sdk_method": "PutState",
+                  "caller_call": {
+                    "file": "handler.go",
+                    "start_byte": 351,
+                    "end_byte": 398,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+                  },
+                  "sdk_call": {
+                    "file": "handler.go",
+                    "start_byte": 351,
+                    "end_byte": 398,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+                  },
+                  "helper_error_mode": "DIRECT_SDK_ERROR",
+                  "caller_binds_returned_error": true
+                },
+                {
+                  "operation_id": "sdk_3",
+                  "sdk_method": "PutState",
+                  "caller_call": {
+                    "file": "handler.go",
+                    "start_byte": 458,
+                    "end_byte": 506,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"note_payload\",\"head\",body)"
+                  },
+                  "sdk_call": {
+                    "file": "handler.go",
+                    "start_byte": 458,
+                    "end_byte": 506,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "cm.Instance.PutState(\"note_payload\",\"head\",body)"
+                  },
+                  "helper_error_mode": "DIRECT_SDK_ERROR",
+                  "caller_binds_returned_error": true
+                }
+              ],
+              "continuation_guards": [
+                {
+                  "kind": "SDK_ERROR_MUST_BE_NIL",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 245,
+                    "end_byte": 294,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if problem!=nil{return cm.Error(problem.Error())}"
+                  },
+                  "required_to_continue": "sdk_1.error == nil",
+                  "operation_id": "sdk_1"
+                },
+                {
+                  "kind": "OTHER_GUARD_ASSUMED_FALSE",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 295,
+                    "end_byte": 338,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if seen!=\"\"{return cm.Error(\"ticket used\")}"
+                  },
+                  "required_to_continue": "!(seen!=\"\")"
+                },
+                {
+                  "kind": "SDK_ERROR_MUST_BE_NIL",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 339,
+                    "end_byte": 445,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())}"
+                  },
+                  "required_to_continue": "sdk_2.error == nil",
+                  "operation_id": "sdk_2"
+                },
+                {
+                  "kind": "SDK_ERROR_MUST_BE_NIL",
+                  "guard": {
+                    "file": "handler.go",
+                    "start_byte": 446,
+                    "end_byte": 553,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())}"
+                  },
+                  "required_to_continue": "sdk_3.error == nil",
+                  "operation_id": "sdk_3"
+                }
+              ],
+              "success_requires_nil_sdk_errors": [
+                "sdk_1",
+                "sdk_2",
+                "sdk_3"
+              ],
+              "success_does_not_check_sdk_errors": [],
+              "success_return": {
+                "file": "handler.go",
+                "start_byte": 554,
+                "end_byte": 585,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "return cm.Success([]byte(body))"
+              },
+              "scope": "Conditional, sequential, bounded source path to the shown Success. All OTHER_GUARD_ASSUMED_FALSE requirements and call/return assumptions must hold. SDK error variables are symbolic assumptions, not observed outcomes. A helper forwarding an error is distinct from a caller rejecting it; an overwritten binding loses the previous error. No arbitrary source execution, runtime reachability, read-value-on-error guarantee, ledger mutation/commit/rollback, concurrency or whole-contract safety proof."
+            }
+          ],
+          "unsupported_functions": [
+            {
+              "function": "Contract.InvokeContract",
+              "function_evidence": {
+                "file": "entry.go",
+                "start_byte": 490,
+                "end_byte": 703,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"claim\"{return cm.Error(\"unknown method\")};return claimNote(string(cm.Instance.GetArgs()[\"ticket\"]),string(cm.Instance.GetArgs()[\"body\"]))}"
+              },
+              "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+            }
+          ]
+        },
+        "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+        "version": "unified-audit-v2.3.2",
+        "execution": "COMPLETE",
+        "semantics": "UNREVIEWED",
+        "fix_verification": "NOT_TESTED",
+        "stages": [
+          {
+            "name": "snapshot",
+            "status": "COMPLETE",
+            "duration_ms": 38
+          },
+          {
+            "name": "static",
+            "status": "COMPLETE",
+            "duration_ms": 0
+          },
+          {
+            "name": "discovery",
+            "status": "COMPLETE",
+            "duration_ms": 1524
+          },
+          {
+            "name": "candidate_review",
+            "status": "COMPLETE",
+            "duration_ms": 3540
+          },
+          {
+            "name": "quality_gate",
+            "status": "COMPLETE",
+            "duration_ms": 0
+          },
+          {
+            "name": "save",
+            "status": "REPORT_JSON_COMMIT_MARKER",
+            "duration_ms": -1
+          }
+        ],
+        "candidates": [],
+        "calls": [
+          {
+            "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+            "stage": "discovery",
+            "usage": {
+              "model_transport": {
+                "version": "model-http-lifecycle/1.0",
+                "phase": "complete",
+                "request_attempted": true,
+                "http_status": 200,
+                "response_bytes_read": 480,
+                "headers_ms": 441,
+                "body_read_ms": 950,
+                "cleanup_ms": 14,
+                "http_ms": 1406,
+                "body_close_completed": true,
+                "body_close_owner": "MODEL_HTTP_HELPER",
+                "body_close_failed": false,
+                "automatic_retry": false
+              },
+              "provider": "deepseek-official",
+              "model": "deepseek-flash",
+              "input_tokens": 6562,
+              "output_tokens": 6,
+              "requests": 1,
+              "latency_ms": 1406,
+              "cost_estimate_cny": 0,
+              "cost_known": false,
+              "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+              "cost_estimate_usd": 0.0019757999999999998,
+              "cost_known_usd": true
+            },
+            "raw_output": "{\"findings\":[]}",
+            "request_sha256": "6b9bb5c44eed1fcfa03ffece14d0b5049d88a3be1bbd35c6fac47e431702e501"
+          },
+          {
+            "prompt_sha256": "fb15888e4b7afac88e43be7519fc87fc8ac11897416c6a649ebf7e85c962b078",
+            "stage": "candidate_review",
+            "usage": {
+              "model_transport": {
+                "version": "model-http-lifecycle/1.0",
+                "phase": "complete",
+                "request_attempted": true,
+                "http_status": 200,
+                "response_bytes_read": 1899,
+                "headers_ms": 592,
+                "body_read_ms": 2856,
+                "cleanup_ms": 25,
+                "http_ms": 3474,
+                "body_close_completed": true,
+                "body_close_owner": "MODEL_HTTP_HELPER",
+                "body_close_failed": false,
+                "automatic_retry": false
+              },
+              "provider": "deepseek-official",
+              "model": "deepseek-flash",
+              "input_tokens": 7193,
+              "output_tokens": 380,
+              "requests": 1,
+              "latency_ms": 3474,
+              "cost_estimate_cny": 0,
+              "cost_known": false,
+              "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+              "cost_estimate_usd": 0.0026139,
+              "cost_known_usd": true
+            },
+            "raw_output": "{\"decisions\":[],\"business_decisions\":[{\"check_id\":\"b_c3cfb592e567268129d117bef395c385\",\"disposition\":\"candidate_violation\",\"basis\":\"claimNote 以 body 作为 issued_note 标记值写入：seen,problem:=GetState(\\\"issued_note\\\",ticket) 检查错误后仅以 seen!=\\\"\\\" 判重，随后 PutState(\\\"issued_note\\\",ticket,body)。当 body 为空字符串且 ticket 首次使用（GetState 返回空且错误为 nil）时，写入的是空标记，之后同一 ticket 的 GetState 仍返回空，seen!=\\\"\\\" 判重不成立，重复调用可再次通过并到达 Success，违反“每个 ticket 至多成功一次”的声明行为。空标记写入使非空判重测试失效，这是实际原因，而非当前/已提交 GetState 可见性问题。\",\"preconditions\":\"body 为空字符串；ticket 首次使用且 issued_note 读取为空、SDK 错误为 nil；两次 PutState 均成功。不证明外部路由可达、链上提交或并发安全。\",\"suggestion\":\"在写入 issued_note 前保证标记非空：主要修复为写入非空标记（例如固定非空常量或经非空校验的标识），保留 ticket/body 语义、写入前判重以及所有 GetState/PutState 错误检查与传播；不要新增额外业务写入。\",\"evidence_ids\":[\"b_c3cfb592e567268129d117bef395c385\"],\"cause_ids\":[\"rc_a6433621d1819317e68a32ae912487da\"],\"repair_actions\":[\"WRITE_NONEMPTY_MARKER\"]}]}",
+            "request_sha256": "e660a1045714a571383a3109a2681510d6a7f63ed5a5e6a81c11868ae2baad4a"
+          }
+        ],
+        "sdk": {
+          "declared_version": "v2.3.4",
+          "status": "DECLARED_VERSION_MATCH",
+          "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+          "methods": {
+            "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+            "Debugf": "Debugf(format string, a ...interface{})",
+            "DelState": "DelState(key, field string) error",
+            "DelStateFromKey": "DelStateFromKey(key string) error",
+            "EmitEvent": "EmitEvent(topic string, data []string)",
+            "Errorf": "Errorf(format string, a ...interface{})",
+            "GetArgs": "GetArgs() map[string][]byte",
+            "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+            "GetBlockHeight": "GetBlockHeight() (int, error)",
+            "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+            "GetCreatorPk": "GetCreatorPk() (string, error)",
+            "GetCreatorRole": "GetCreatorRole() (string, error)",
+            "GetSenderAddr": "GetSenderAddr() (string, error)",
+            "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+            "GetSenderPk": "GetSenderPk() (string, error)",
+            "GetSenderRole": "GetSenderRole() (string, error)",
+            "GetState": "GetState(key, field string) (string, error)",
+            "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+            "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+            "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+            "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+            "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+            "GetTxId": "GetTxId() (string, error)",
+            "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+            "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+            "Infof": "Infof(format string, a ...interface{})",
+            "Log": "Log(message string)",
+            "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+            "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+            "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+            "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+            "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+            "Origin": "Origin() (string, error)",
+            "PutState": "PutState(key, field string, value string) error",
+            "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+            "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+            "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+            "Sender": "Sender() (string, error)",
+            "Warnf": "Warnf(format string, a ...interface{})"
+          }
+        },
+        "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+        "source_executed": false,
+        "source_observations": [],
+        "source_facts": {
+          "policy_version": "source-facts/1.5.0",
+          "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation",
+          "numeric": [],
+          "assignment_orders": [],
+          "checked_state_writes": [
+            {
+              "file": "handler.go",
+              "start_byte": 351,
+              "end_byte": 398,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+            },
+            {
+              "file": "handler.go",
+              "start_byte": 458,
+              "end_byte": 506,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "cm.Instance.PutState(\"note_payload\",\"head\",body)"
+            }
+          ],
+          "unproved_state_writes": [
+            {
+              "file": "writer.go",
+              "start_byte": 122,
+              "end_byte": 166,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "cm.Instance.PutState(\"notes\",\"latest\",value)"
+            }
+          ]
+        },
+        "business_checks": [
+          {
+            "marker_input_path226": {
+              "policy": "source-bound-string-marker-input/1.0",
+              "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+              "function": {
+                "file": "handler.go",
+                "start_byte": 137,
+                "end_byte": 586,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+              },
+              "marker_write": {
+                "file": "handler.go",
+                "start_byte": 351,
+                "end_byte": 398,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+              },
+              "value_parameter": "body",
+              "status": "EMPTY_MARKER_VALUE_ADMITTED_IN_BOUND_MODEL",
+              "admitted_input_countermodel": {
+                "body": "",
+                "ticket": "receipt1"
+              },
+              "scope": "Checked marker-only writes are included. Direct immutable string-parameter markers require a source nonempty guard or a finite admitted empty-value countermodel. Fresh modeled reads and nil SDK errors do not prove external reachability, repeated exploitability, persistence/rollback or complete replay security."
+            },
+            "tool_version": "business-replay/1.4",
+            "check_id": "b_c3cfb592e567268129d117bef395c385",
+            "kind": "BIZ-R01",
+            "function": "claimNote",
+            "requirement": {
+              "identifier_parameter": "ticket",
+              "marker_namespace": "issued_note"
+            },
+            "source_status": "DECLARED_GUARD_MISSING",
+            "status": "CANDIDATE_VIOLATION_REVIEW_REQUIRED",
+            "scope": "Explicit duplicate rejection before state API invocation; direct SDK or one transparent GetState wrapper. No source execution, chain commit/rollback, caller trust or complete business safety proof. Checked marker-only writes are included. Direct immutable string-parameter markers require a source nonempty guard or a finite admitted empty-value countermodel. Fresh modeled reads and nil SDK errors do not prove external reachability, repeated exploitability, persistence/rollback or complete replay security.",
+            "evidence": {
+              "file": "handler.go",
+              "start_byte": 137,
+              "end_byte": 586,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+            },
+            "observations": [
+              {
+                "file": "handler.go",
+                "start_byte": 202,
+                "end_byte": 244,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.GetState(\"issued_note\",ticket)"
+              },
+              {
+                "file": "handler.go",
+                "start_byte": 295,
+                "end_byte": 338,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "if seen!=\"\"{return cm.Error(\"ticket used\")}"
+              },
+              {
+                "file": "handler.go",
+                "start_byte": 351,
+                "end_byte": 398,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+              }
+            ],
+            "checks": [
+              "REPLAY_REQUIREMENT_NOT_ESTABLISHED_BEFORE_STATE_CALLS"
+            ],
+            "model_proposal": {
+              "check_id": "b_c3cfb592e567268129d117bef395c385",
+              "disposition": "candidate_violation",
+              "basis": "claimNote 以 body 作为 issued_note 标记值写入：seen,problem:=GetState(\"issued_note\",ticket) 检查错误后仅以 seen!=\"\" 判重，随后 PutState(\"issued_note\",ticket,body)。当 body 为空字符串且 ticket 首次使用（GetState 返回空且错误为 nil）时，写入的是空标记，之后同一 ticket 的 GetState 仍返回空，seen!=\"\" 判重不成立，重复调用可再次通过并到达 Success，违反“每个 ticket 至多成功一次”的声明行为。空标记写入使非空判重测试失效，这是实际原因，而非当前/已提交 GetState 可见性问题。",
+              "preconditions": "body 为空字符串；ticket 首次使用且 issued_note 读取为空、SDK 错误为 nil；两次 PutState 均成功。不证明外部路由可达、链上提交或并发安全。",
+              "suggestion": "在写入 issued_note 前保证标记非空：主要修复为写入非空标记（例如固定非空常量或经非空校验的标识），保留 ticket/body 语义、写入前判重以及所有 GetState/PutState 错误检查与传播；不要新增额外业务写入。",
+              "evidence_ids": [
+                "b_c3cfb592e567268129d117bef395c385"
+              ],
+              "cause_ids": [
+                "rc_a6433621d1819317e68a32ae912487da"
+              ],
+              "repair_actions": [
+                "WRITE_NONEMPTY_MARKER"
+              ]
+            },
+            "source_causes": [
+              {
+                "cause_id": "rc_a6433621d1819317e68a32ae912487da",
+                "code": "EMPTY_MARKER_INPUT_PATH",
+                "fact": "源码条件求值找到字符串输入为空、相关状态读取为空且SDK错误为nil时，写入空标记并到达成功返回的有界路径；未建立声明的非空标记。不证明外部路由可达、所有输入重复成功或链上提交。",
+                "required_repair_action": "WRITE_NONEMPTY_MARKER",
+                "evidence": {
+                  "file": "handler.go",
+                  "start_byte": 351,
+                  "end_byte": 398,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+                }
+              }
+            ],
+            "marker_input_domain222": {
+              "policy": "source-bound-nonempty-marker-advice/1.1",
+              "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+              "function": {
+                "file": "handler.go",
+                "start_byte": 137,
+                "end_byte": 586,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+              },
+              "marker_write": {
+                "file": "handler.go",
+                "start_byte": 351,
+                "end_byte": 398,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+              },
+              "status": "EMPTY_IDENTIFIER_ADMITTED_IN_BOUND_MODEL",
+              "admitted_input_countermodel": {
+                "body": "",
+                "ticket": ""
+              },
+              "scope": "Source-bound string parameters and closed straight-line SDK subset; all modeled reads initially empty and SDK errors nil, ordinary expression evaluation completes. No source execution, chain acceptance, atomicity, external reachability or whole-patch proof. An added ID restriction or model precondition is not an original-source guard."
+            }
+          }
+        ],
+        "audit_scope": [
+          {
+            "dimension": "six_source_risk_categories",
+            "status": "HEURISTIC_REVIEW",
+            "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+          },
+          {
+            "dimension": "arithmetic_and_statement_claims",
+            "status": "BOUNDED_SOURCE_SUBSET",
+            "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+          },
+          {
+            "dimension": "business_replay",
+            "status": "BOUNDED_SOURCE_CHECK",
+            "note": "显式防重放规则已检查；仅可展开单层透明 GetState 包装，其他辅助调用和复杂控制流保持未知，未验证链上提交或回滚"
+          },
+          {
+            "dimension": "transfer_arithmetic",
+            "status": "NOT_ESTABLISHED",
+            "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+          },
+          {
+            "dimension": "financial_conservation",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "state_machine_transitions",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "cross_contract_atomicity",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "upgrade_and_migration",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "privacy_and_cryptography",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "availability_and_resource_exhaustion",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "source_stated_return_contract",
+            "status": "NOT_ESTABLISHED",
+            "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+          }
+        ]
+      }
+    },
+    "source_files": {
+      "entry.go": {
+        "sha256": "adc44cf753ed8e92336d2e9f92400190d8edc1ace430710205a17326aa112ef8",
+        "bytes": "Ly8gRGVjbGFyZWQgYnVzaW5lc3MgYmVoYXZpb3I6IEVhY2ggdGlja2V0LCBpbmNsdWRpbmcgZW1wdHkgdGlja2V0LCBtYXkgc3VjY2VlZCBhdCBtb3N0IG9uY2UuIEFjY2VwdCBlbXB0eSBhbmQgbm9uZW1wdHkgYm9keSBvbiBmaXJzdCB1c2UuIE9uIHN1Y2Nlc3MgbWFyayB1c2UgYW5kIHN0b3JlIG5vdGVfcGF5bG9hZC9oZWFkLCByZXR1cm5pbmcgdGhpcyBib2R5IHVuY2hhbmdlZC4gUHJvcGFnYXRlIGV2ZXJ5IFNESyByZWFkL3dyaXRlIGVycm9yLiBObyBmYWlsZWQtY2FsbCBhdG9taWNpdHksIHJvbGxiYWNrIG9yIGNvbmN1cnJlbmN5IGd1YXJhbnRlZSBpcyBkZWNsYXJlZC4KcGFja2FnZSBjb250cmFjdAppbXBvcnQoY20gImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQp0eXBlIENvbnRyYWN0IHN0cnVjdHt9CmZ1bmMoYyAqQ29udHJhY3QpSW52b2tlQ29udHJhY3QobWV0aG9kIHN0cmluZylwcm90b2dvLlJlc3BvbnNle2lmIG1ldGhvZCE9ImNsYWltIntyZXR1cm4gY20uRXJyb3IoInVua25vd24gbWV0aG9kIil9O3JldHVybiBjbGFpbU5vdGUoc3RyaW5nKGNtLkluc3RhbmNlLkdldEFyZ3MoKVsidGlja2V0Il0pLHN0cmluZyhjbS5JbnN0YW5jZS5HZXRBcmdzKClbImJvZHkiXSkpfQo="
+      },
+      "handler.go": {
+        "sha256": "84db5dd560c1be19de433af7b506148f93bdf329c3cf365b6e355dab015c344f",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoY20gImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQpmdW5jIGNsYWltTm90ZSh0aWNrZXQsYm9keSBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtzZWVuLHByb2JsZW06PWNtLkluc3RhbmNlLkdldFN0YXRlKCJpc3N1ZWRfbm90ZSIsdGlja2V0KTtpZiBwcm9ibGVtIT1uaWx7cmV0dXJuIGNtLkVycm9yKHByb2JsZW0uRXJyb3IoKSl9O2lmIHNlZW4hPSIie3JldHVybiBjbS5FcnJvcigidGlja2V0IHVzZWQiKX07aWYgcHJvYmxlbTo9Y20uSW5zdGFuY2UuUHV0U3RhdGUoImlzc3VlZF9ub3RlIix0aWNrZXQsYm9keSk7cHJvYmxlbSE9bmlse3JldHVybiBjbS5FcnJvcihwcm9ibGVtLkVycm9yKCkpfTtpZiBwcm9ibGVtOj1jbS5JbnN0YW5jZS5QdXRTdGF0ZSgibm90ZV9wYXlsb2FkIiwiaGVhZCIsYm9keSk7cHJvYmxlbSE9bmlse3JldHVybiBjbS5FcnJvcihwcm9ibGVtLkVycm9yKCkpfTtyZXR1cm4gY20uU3VjY2VzcyhbXWJ5dGUoYm9keSkpfQo="
+      },
+      "writer.go": {
+        "sha256": "fd220a5001d938baac944021e4e27cefa8a5cbb7df4c8941e1ee94376b349895",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoY20gImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayIpCmZ1bmMgcGVyc2lzdE5vdGUodmFsdWUgc3RyaW5nKWVycm9ye3JldHVybiBjbS5JbnN0YW5jZS5QdXRTdGF0ZSgibm90ZXMiLCJsYXRlc3QiLHZhbHVlKX0K"
+      },
+      "go.mod": {
+        "sha256": "572ed65716b743d3a7256c07ed26e033011a51138e240fd236e1d7c59d60d205",
+        "bytes": "bW9kdWxlIGJ5bnMvZnJlc2gyMjkvY29udHJhY3RzL2RmMzg5NzBjNDBiZAoKZ28gMS4xOApyZXF1aXJlIGNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyIHYyLjMuNAo="
+      },
+      "audit-policy.json": {
+        "sha256": "222f2116fa96bf3d4e5526a3350f8e18e9a127e107ebc359f9a66f59f0ddb1aa",
+        "bytes": "ewogICJwcm90ZWN0ZWRfbWV0aG9kcyI6IHt9LAogICJudW1lcmljX3JhbmdlcyI6IHt9LAogICJyZXBsYXlfcHJvdGVjdGlvbiI6IHsKICAgICJjbGFpbU5vdGUiOiB7CiAgICAgICJpZGVudGlmaWVyX3BhcmFtZXRlciI6ICJ0aWNrZXQiLAogICAgICAibWFya2VyX25hbWVzcGFjZSI6ICJpc3N1ZWRfbm90ZSIKICAgIH0KICB9Cn0K"
+      }
+    },
+    "original_check": {
+      "marker_input_path226": {
+        "policy": "source-bound-string-marker-input/1.0",
+        "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+        "function": {
+          "file": "handler.go",
+          "start_byte": 137,
+          "end_byte": 586,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+        },
+        "marker_write": {
+          "file": "handler.go",
+          "start_byte": 351,
+          "end_byte": 398,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+        },
+        "value_parameter": "body",
+        "status": "EMPTY_MARKER_VALUE_ADMITTED_IN_BOUND_MODEL",
+        "admitted_input_countermodel": {
+          "body": "",
+          "ticket": "receipt1"
+        },
+        "scope": "Checked marker-only writes are included. Direct immutable string-parameter markers require a source nonempty guard or a finite admitted empty-value countermodel. Fresh modeled reads and nil SDK errors do not prove external reachability, repeated exploitability, persistence/rollback or complete replay security."
+      },
+      "tool_version": "business-replay/1.4",
+      "check_id": "b_c3cfb592e567268129d117bef395c385",
+      "kind": "BIZ-R01",
+      "function": "claimNote",
+      "requirement": {
+        "identifier_parameter": "ticket",
+        "marker_namespace": "issued_note"
+      },
+      "source_status": "DECLARED_GUARD_MISSING",
+      "status": "CANDIDATE_VIOLATION_REVIEW_REQUIRED",
+      "scope": "Explicit duplicate rejection before state API invocation; direct SDK or one transparent GetState wrapper. No source execution, chain commit/rollback, caller trust or complete business safety proof. Checked marker-only writes are included. Direct immutable string-parameter markers require a source nonempty guard or a finite admitted empty-value countermodel. Fresh modeled reads and nil SDK errors do not prove external reachability, repeated exploitability, persistence/rollback or complete replay security.",
+      "evidence": {
+        "file": "handler.go",
+        "start_byte": 137,
+        "end_byte": 586,
+        "start_line": 3,
+        "end_line": 3,
+        "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+      },
+      "observations": [
+        {
+          "file": "handler.go",
+          "start_byte": 202,
+          "end_byte": 244,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "cm.Instance.GetState(\"issued_note\",ticket)"
+        },
+        {
+          "file": "handler.go",
+          "start_byte": 295,
+          "end_byte": 338,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "if seen!=\"\"{return cm.Error(\"ticket used\")}"
+        },
+        {
+          "file": "handler.go",
+          "start_byte": 351,
+          "end_byte": 398,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+        }
+      ],
+      "checks": [
+        "REPLAY_REQUIREMENT_NOT_ESTABLISHED_BEFORE_STATE_CALLS"
+      ],
+      "model_proposal": {
+        "check_id": "b_c3cfb592e567268129d117bef395c385",
+        "disposition": "candidate_violation",
+        "basis": "claimNote 以 body 作为 issued_note 标记值写入：seen,problem:=GetState(\"issued_note\",ticket) 检查错误后仅以 seen!=\"\" 判重，随后 PutState(\"issued_note\",ticket,body)。当 body 为空字符串且 ticket 首次使用（GetState 返回空且错误为 nil）时，写入的是空标记，之后同一 ticket 的 GetState 仍返回空，seen!=\"\" 判重不成立，重复调用可再次通过并到达 Success，违反“每个 ticket 至多成功一次”的声明行为。空标记写入使非空判重测试失效，这是实际原因，而非当前/已提交 GetState 可见性问题。",
+        "preconditions": "body 为空字符串；ticket 首次使用且 issued_note 读取为空、SDK 错误为 nil；两次 PutState 均成功。不证明外部路由可达、链上提交或并发安全。",
+        "suggestion": "在写入 issued_note 前保证标记非空：主要修复为写入非空标记（例如固定非空常量或经非空校验的标识），保留 ticket/body 语义、写入前判重以及所有 GetState/PutState 错误检查与传播；不要新增额外业务写入。",
+        "evidence_ids": [
+          "b_c3cfb592e567268129d117bef395c385"
+        ],
+        "cause_ids": [
+          "rc_a6433621d1819317e68a32ae912487da"
+        ],
+        "repair_actions": [
+          "WRITE_NONEMPTY_MARKER"
+        ]
+      },
+      "source_causes": [
+        {
+          "cause_id": "rc_a6433621d1819317e68a32ae912487da",
+          "code": "EMPTY_MARKER_INPUT_PATH",
+          "fact": "源码条件求值找到字符串输入为空、相关状态读取为空且SDK错误为nil时，写入空标记并到达成功返回的有界路径；未建立声明的非空标记。不证明外部路由可达、所有输入重复成功或链上提交。",
+          "required_repair_action": "WRITE_NONEMPTY_MARKER",
+          "evidence": {
+            "file": "handler.go",
+            "start_byte": 351,
+            "end_byte": 398,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+          }
+        }
+      ],
+      "marker_input_domain222": {
+        "policy": "source-bound-nonempty-marker-advice/1.1",
+        "source_digest": "d5e5aa746f241b948f33440e6d9b08aa36802892f1dbb05f99329498a29360d1",
+        "function": {
+          "file": "handler.go",
+          "start_byte": 137,
+          "end_byte": 586,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "func claimNote(ticket,body string)protogo.Response{seen,problem:=cm.Instance.GetState(\"issued_note\",ticket);if problem!=nil{return cm.Error(problem.Error())};if seen!=\"\"{return cm.Error(\"ticket used\")};if problem:=cm.Instance.PutState(\"issued_note\",ticket,body);problem!=nil{return cm.Error(problem.Error())};if problem:=cm.Instance.PutState(\"note_payload\",\"head\",body);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(body))}"
+        },
+        "marker_write": {
+          "file": "handler.go",
+          "start_byte": 351,
+          "end_byte": 398,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "cm.Instance.PutState(\"issued_note\",ticket,body)"
+        },
+        "status": "EMPTY_IDENTIFIER_ADMITTED_IN_BOUND_MODEL",
+        "admitted_input_countermodel": {
+          "body": "",
+          "ticket": ""
+        },
+        "scope": "Source-bound string parameters and closed straight-line SDK subset; all modeled reads initially empty and SDK errors nil, ordinary expression evaluation completes. No source execution, chain acceptance, atomicity, external reachability or whole-patch proof. An added ID restriction or model precondition is not an original-source guard."
+      }
+    },
+    "original_proposal": {
+      "check_id": "b_c3cfb592e567268129d117bef395c385",
+      "disposition": "candidate_violation",
+      "basis": "claimNote 以 body 作为 issued_note 标记值写入：seen,problem:=GetState(\"issued_note\",ticket) 检查错误后仅以 seen!=\"\" 判重，随后 PutState(\"issued_note\",ticket,body)。当 body 为空字符串且 ticket 首次使用（GetState 返回空且错误为 nil）时，写入的是空标记，之后同一 ticket 的 GetState 仍返回空，seen!=\"\" 判重不成立，重复调用可再次通过并到达 Success，违反“每个 ticket 至多成功一次”的声明行为。空标记写入使非空判重测试失效，这是实际原因，而非当前/已提交 GetState 可见性问题。",
+      "preconditions": "body 为空字符串；ticket 首次使用且 issued_note 读取为空、SDK 错误为 nil；两次 PutState 均成功。不证明外部路由可达、链上提交或并发安全。",
+      "suggestion": "在写入 issued_note 前保证标记非空：主要修复为写入非空标记（例如固定非空常量或经非空校验的标识），保留 ticket/body 语义、写入前判重以及所有 GetState/PutState 错误检查与传播；不要新增额外业务写入。",
+      "evidence_ids": [
+        "b_c3cfb592e567268129d117bef395c385"
+      ],
+      "cause_ids": [
+        "rc_a6433621d1819317e68a32ae912487da"
+      ],
+      "repair_actions": [
+        "WRITE_NONEMPTY_MARKER"
+      ]
+    }
+  }
+]

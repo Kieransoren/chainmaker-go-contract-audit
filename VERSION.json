@@ -1,0 +1,11 @@
+{
+  "build": "R91",
+  "scope": "ENGINEERING_PROTOTYPE",
+  "platform": "linux-amd64",
+  "binary_sha256": "80ca7528bacfdfb61323a59bf82cd3e8a1b70abced077b14dbb081c6596b1956",
+  "synthetic_case_count": 4,
+  "real_case_required": false,
+  "ruleset_version": "0.5.0-detection-r79",
+  "rule_digest": "7e6048afa97fe42eecebdedd646893e2f8bf04c5ffbb127bd735f6a00c860aff",
+  "engine_source_digest": "53a291286b16c7ab147be8576fd598e326647a1fc68daa23849de8e3ddbc3e36"
+}

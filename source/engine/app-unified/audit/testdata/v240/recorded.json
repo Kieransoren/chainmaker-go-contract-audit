@@ -1,0 +1,154 @@
+[
+  {
+    "case_id": "c0ea7c98ae26",
+    "source_digest": "9fea8f7903a871b8d1846f8068816883a01d7f14345431e375767388eb30797e",
+    "finding": {
+      "finding_id": "55f0fba753e964d92b3bd245",
+      "category": "CM-G06",
+      "title": "AI 补充候选（待人工复核）",
+      "severity": "High",
+      "origin": "LLM",
+      "evidence_kind": "HEURISTIC",
+      "function": "",
+      "evidence": {
+        "file": "entry.go",
+        "start_byte": 424,
+        "end_byte": 600,
+        "start_line": 5,
+        "end_line": 5,
+        "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"put\"{return cm.Error(\"unknown method\")};return submitApproval(string(cm.Instance.GetArgs()[\"body\"]))}"
+      },
+      "observed_fact": "source quote verified; semantic claim unproven",
+      "reason": "声明的访问策略要求 submitApproval（即 put 方法）的调用方组织必须为 Realm7，且调用方身份读取失败必须在任何写入前拒绝。但 InvokeContract 在 method==\"put\" 时直接调用 submitApproval，未调用 requireRealm() 进行组织校验；submitApproval 与 persistNote 路径中也没有任何调用方身份检查。因此任意组织身份的调用方都能通过 put 写入并返回 body，违反声明的调用方访问策略。",
+      "preconditions": "调用方通过 InvokeContract 传入 method==\"put\"；调用方组织不是 Realm7（或身份读取本应失败但未被检查）；GetArgs 中存在 body 参数。",
+      "suggestion": "在 InvokeContract 的 put 分支中、调用 submitApproval 之前调用 requireRealm()，若返回错误则直接返回 cm.Error(problem.Error()) 拒绝，确保身份读取失败或组织非 Realm7 时在任何 PutState 之前拒绝；保留 persistNote 对 PutState 错误的检查与传播，以及成功时原样返回当前 body 的语义。",
+      "review_state": "UNREVIEWED",
+      "fix_verification": "UNVERIFIED"
+    },
+    "decision": {
+      "candidate_id": "candidate-0001",
+      "disposition": "accept",
+      "basis": "声明的访问策略要求 submitApproval（put 方法）的调用方组织必须为 Realm7，且身份读取失败必须在任何写入前拒绝。InvokeContract 在 method==\"put\" 时直接调用 submitApproval，未调用 requireRealm()；submitApproval 与 persistNote 路径中也没有任何调用方身份检查。因此任意组织身份的调用方都能通过 put 写入并返回 body，违反声明的调用方访问策略。"
+    },
+    "needs_append": true
+  },
+  {
+    "case_id": "6b1c873e320b",
+    "source_digest": "47e91363d5a04361b235df72014c9dc2ec674febbe608f3142d7ac92edbfd47e",
+    "finding": {
+      "finding_id": "9f5191d56cadd566c5d5065b",
+      "category": "CM-G05",
+      "title": "AI 补充候选（待人工复核）",
+      "severity": "Medium",
+      "origin": "LLM",
+      "evidence_kind": "HEURISTIC",
+      "function": "",
+      "evidence": {
+        "file": "logic.go",
+        "start_byte": 223,
+        "end_byte": 476,
+        "start_line": 4,
+        "end_line": 4,
+        "quote": "func record(raw string)protogo.Response{n,err:=parseCredits(raw);if err!=nil{return sdk.Error(\"invalid credits\")};compact:=int8(n);if compact<1 || compact>120{return sdk.Error(\"credits outside policy\")};return save(strconv.FormatInt(int64(compact),10))}"
+      },
+      "observed_fact": "source quote verified; semantic claim unproven",
+      "reason": "record 先用 ParseInt(raw,10,64) 解析为 int64，随后在未对 n 做范围校验的情况下直接窄化为 int8（compact:=int8(n)），之后才对 compact 做 1..120 的检查。int8 窄化会按模 256 回绕，使超出声明范围 [1,120] 的输入（如 -136→120、-255→1、257→1、376→120）通过 compact<1||compact>120 的守卫，从而把与原始输入不一致的值写入 receipts/item 并作为成功结果返回。这违反了策略声明的 credits 数值范围，属于数值解析/范围/转换检查缺陷。",
+      "preconditions": "调用 record 且 raw 为可被 ParseInt 成功解析的十进制整数；该整数在 int8 窄化后落入 [1,120] 但原始值不在 [1,120] 内（例如 -136、-255、257、376）。需 ParseInt 成功且窄化后通过范围守卫。",
+      "suggestion": "在窄化之前先对解析出的 int64 值 n 做策略范围校验（n<1 || n>120 时返回 sdk.Error），通过后再转换为 int8 或直接使用 int64，确保写入 receipts/item 的值与通过校验的输入一致；保留 ParseInt 错误处理与 PutState 错误处理不变。",
+      "review_state": "UNREVIEWED",
+      "fix_verification": "UNVERIFIED"
+    },
+    "decision": {
+      "candidate_id": "candidate-0001",
+      "disposition": "accept",
+      "basis": "record 先用 ParseInt(raw,10,64) 解析为 int64，随后在未对 n 做范围校验的情况下直接窄化为 int8（compact:=int8(n)），之后才对 compact 做 1..120 的检查。int8 窄化按模 256 回绕，使超出声明范围 [1,120] 的输入（如 -136→120、-255→1、257→1、376→120）通过 compact<1||compact>120 的守卫，从而把与原始输入不一致的值写入 receipts/item 并作为成功结果返回。这违反了策略声明的 credits 数值范围，属于数值解析/范围/转换检查缺陷。",
+      "claims": [
+        {
+          "fact_id": "f_0fa02afd908a4296aa287d8e480b0d3c",
+          "kind": "numeric_bypass",
+          "input": "-136",
+          "parse_succeeds": true,
+          "converted": "120",
+          "passes_guards": true
+        }
+      ]
+    },
+    "needs_append": true
+  },
+  {
+    "case_id": "3932bf0d38d0",
+    "source_digest": "b4c5eab610725ae1ff78a9a2ad0eee43f6955fd89cd4bd870388442eaa90ac6c",
+    "finding": {
+      "finding_id": "b2be50bf2a60e4a90e8fe62c",
+      "category": "CM-G05",
+      "title": "AI 补充候选（待人工复核）",
+      "severity": "Medium",
+      "origin": "LLM",
+      "evidence_kind": "HEURISTIC",
+      "function": "",
+      "evidence": {
+        "file": "contract_fact.go",
+        "start_byte": 1573,
+        "end_byte": 1622,
+        "start_line": 75,
+        "end_line": 75,
+        "quote": "\tfact := NewFact(fileHash, fileName, int32(time))"
+      },
+      "observed_fact": "source quote verified; semantic claim unproven",
+      "reason": "Save 使用 strconv.Atoi 解析 time 后仅检查解析错误，随后直接 int32(time) 窄化转换，未做范围校验。Atoi 返回平台原生 int（64 位平台上可远超 int32 范围），int32 窄化会静默截断/回绕，导致存入账本的 Time 与调用方传入的 time 不一致，破坏存证时间字段的完整性。",
+      "preconditions": "运行平台为 64 位（Atoi 返回 int64 宽度）；调用方传入的 time 字符串可被 Atoi 成功解析但数值超出 int32 可表示范围（如 2147483648 或 -2147483649），从而在 int32(time) 处发生截断。",
+      "suggestion": "在 int32(time) 转换前显式校验 time 是否落在 int32 范围内（如 time < math.MinInt32 || time > math.MaxInt32 时返回 sdk.Error），校验通过后再转换并写入；保持现有 Atoi 错误处理与 PutStateByte 错误检查不变，不改变已声明可接受的输入语义。",
+      "review_state": "UNREVIEWED",
+      "fix_verification": "UNVERIFIED"
+    },
+    "decision": {
+      "candidate_id": "candidate-0001",
+      "disposition": "accept",
+      "basis": "Save 中 timeStr 经 strconv.Atoi 解析后仅检查解析错误，随后直接 int32(time) 窄化。Atoi 返回平台原生 int，在 64 位平台上可超出 int32 范围，窄化会静默截断/回绕，使写入账本的 Time 与调用方传入值不一致，破坏存证时间字段完整性，属于 CM-G05 数值转换/范围检查缺失。"
+    },
+    "needs_append": true
+  },
+  {
+    "case_id": "715df94cf824",
+    "source_digest": "a261e9ef8b0e697ae6955770c13ee09fd8d064e636adc0d9c192af3b98e09d21",
+    "finding": {
+      "finding_id": "0c94c40abc951173dabdf007",
+      "category": "CM-G05",
+      "title": "AI 补充候选（待人工复核）",
+      "severity": "Medium",
+      "origin": "LLM",
+      "evidence_kind": "HEURISTIC",
+      "function": "",
+      "evidence": {
+        "file": "handler.go",
+        "start_byte": 155,
+        "end_byte": 532,
+        "start_line": 4,
+        "end_line": 4,
+        "quote": "func acceptNote(body string)protogo.Response{number,problem:=strconv.ParseInt(body,10,64);if problem!=nil{return cm.Error(problem.Error())};if number>90000||number<400{return cm.Error(\"amount range\")};tokens:=int16(number);value:=strconv.FormatInt(int64(tokens),10);if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(value))}"
+      },
+      "observed_fact": "source quote verified; semantic claim unproven",
+      "reason": "声明业务要求：接受 [400,90000] 内的 base-10 signed64 整数，并按原数值持久化/返回其规范十进制表示。代码先用 ParseInt(body,10,64) 解析并做范围检查，随后执行 tokens:=int16(number) 有符号窄化。范围 [400,90000] 并不完全落在 int16 的 [-32768,32767] 内，因此通过范围检查的合法输入在窄化后可能改变数值（例如 90000 变为 24464、65536 变为 0、57232 变为 -8304），随后 FormatInt(int64(tokens),10) 生成的值被 persistNote 写入账本并作为成功响应返回，违反“不改变数值”的声明语义。",
+      "preconditions": "调用方通过 InvokeContract 的 put 方法传入 body；body 为可被 ParseInt(body,10,64) 成功解析且满足 number>=400 且 number<=90000 的十进制整数；其中至少一个输入超出 int16 可表示范围（如 90000、65536、57232、65936、89999 等），使 int16(number) 发生有符号回绕；persistNote 的 PutState 成功返回 nil。",
+      "suggestion": "保持声明行为：删除 int16 窄化，直接使用已通过范围检查的 number 生成规范十进制值，例如 value:=strconv.FormatInt(number,10)，再调用 persistNote(value) 并保留其错误检查与传播；这样持久化和返回的均为当前输入的原数值。若业务确实需要 16 位存储，则必须另行声明更窄的输入范围并单独审批，不能以窄化改变已声明接受区间的数值。",
+      "review_state": "UNREVIEWED",
+      "fix_verification": "UNVERIFIED"
+    },
+    "decision": {
+      "candidate_id": "candidate-0001",
+      "disposition": "accept",
+      "basis": "源码声明接受 [400,90000] 的 base-10 signed64 整数并按原数值持久化/返回其规范十进制表示。acceptNote 先用 ParseInt(body,10,64) 解析并做 number>90000||number<400 的范围检查，随后执行 tokens:=int16(number) 有符号窄化；该声明区间并不完全落在 int16 的 [-32768,32767] 内，因此通过范围检查的合法输入在窄化后数值改变（如 57232 变为 -8304、90000 变为 24464、65536 变为 0），FormatInt(int64(tokens),10) 生成的值经 persistNote 的 PutState 写入并作为成功响应返回，违反“不改变数值”的声明语义。persistNote 仅转发 PutState 错误，调用方 acceptNote 已检查该错误并返回 cm.Error，写错误处理路径成立。",
+      "claims": [
+        {
+          "fact_id": "f_aa5a27c7dbd3dbda48888f3ed871b305",
+          "kind": "numeric_value_change",
+          "input": "57232",
+          "parse_succeeds": true,
+          "converted": "-8304",
+          "passes_guards": true
+        }
+      ]
+    },
+    "needs_append": false
+  }
+]

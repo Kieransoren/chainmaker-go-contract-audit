@@ -1,0 +1,191 @@
+[
+  {
+    "case_id": "f93f9d8c6568",
+    "source_digest": "ffeec8f57d8e9c21c33db17aea9493eecd293088eb687450d753395ae5fd4111",
+    "finding": {
+      "finding_id": "bd645b2b5d70007b7902230e",
+      "category": "CM-G05",
+      "title": "AI \u8865\u5145\u5019\u9009\uff08\u5f85\u4eba\u5de5\u590d\u6838\uff09",
+      "severity": "Medium",
+      "origin": "LLM",
+      "evidence_kind": "HEURISTIC",
+      "function": "",
+      "evidence": {
+        "file": "logic.go",
+        "start_byte": 1075,
+        "end_byte": 1084,
+        "start_line": 13,
+        "end_line": 13,
+        "quote": "amount++;"
+      },
+      "observed_fact": "source quote verified; semantic claim unproven",
+      "reason": "\u58f0\u660e\u7684\u4e1a\u52a1\u884c\u4e3a\u662f\u201c\u5728\u4e0d\u540c\u8d26\u6237\u95f4\u8f6c\u79fb\u6070\u597d\u7b49\u4e8e\u6240\u63d0\u4f9b\u91d1\u989d\u7684\u6570\u91cf\uff0c\u5e76\u5728\u552f\u4e00\u8d26\u672c\u952e\u4e0a\u4fdd\u6301\u603b\u548c\u4e0d\u53d8\u201d\u3002\u4f46\u4ee3\u7801\u5728\u5b8c\u6210\u5168\u90e8\u57fa\u4e8e\u539f\u59cb\u91d1\u989d amount \u7684\u6821\u9a8c\uff08amount<0\u3001receiverBalance>math.MaxInt-amount\u3001senderBalance<amount\uff09\u4e4b\u540e\uff0c\u6267\u884c\u4e86 amount++\uff0c\u968f\u540e senderBalance-=amount\u3001receiverBalance+=amount \u90fd\u4f7f\u7528\u81ea\u589e\u540e\u7684\u503c\u3002\u56e0\u6b64\u5b9e\u9645\u8f6c\u79fb\u91cf\u662f\u539f\u59cb\u91d1\u989d\u52a0\u4e00\uff0c\u800c\u975e\u58f0\u660e\u7684\u539f\u59cb\u91d1\u989d\uff0c\u8fdd\u53cd\u201c\u8f6c\u79fb\u6070\u597d\u6240\u63d0\u4f9b\u91d1\u989d\u201d\u7684\u58f0\u660e\u8bed\u4e49\u3002\u6b64\u5916\uff0c\u81ea\u589e\u672c\u8eab\u53ef\u80fd\u53d1\u751f\u6709\u7b26\u53f7\u56de\u7ed5\uff1a\u5f53\u539f\u59cb\u91d1\u989d\u4e3a MaxInt \u65f6\uff0camount++ \u56de\u7ed5\u4e3a MinInt\uff0c\u6b64\u65f6 senderBalance-=amount \u53d8\u4e3a\u52a0\u4e00\u4e2a\u6b63\u6570\u3001receiverBalance+=amount \u53d8\u4e3a\u51cf\u4e00\u4e2a\u6b63\u6570\uff0c\u5bfc\u81f4\u4f59\u989d\u79fb\u52a8\u65b9\u5411\u53cd\u8f6c\uff1b\u5728 receiver_boundary \u60c5\u5f62\u4e0b\uff0creceiverBalance+amount \u4e5f\u53ef\u80fd\u56de\u7ed5\u4e3a\u8d1f\u503c\u3002\u8fd9\u4e9b\u5747\u5c5e\u4e8e\u6570\u503c\u8fd0\u7b97/\u8303\u56f4\u68c0\u67e5\u7f3a\u9677\u3002",
+      "preconditions": "amount \u901a\u8fc7 Atoi \u89e3\u6790\u6210\u529f\u4e14\u975e\u8d1f\uff1bsenderKey!=receiverKey\uff1b\u4e24\u6b21 GetStateFromKey \u6210\u529f\u4e14\u4f59\u989d\u89e3\u6790\u6210\u529f\u3001\u975e\u8d1f\uff1bsenderBalance>=amount \u4e14 receiverBalance<=math.MaxInt-amount\uff08\u5373\u901a\u8fc7\u73b0\u6709\u5b88\u536b\uff09\u3002\u5728\u6b64\u524d\u63d0\u4e0b amount++ \u4f7f\u5b9e\u9645\u8f6c\u79fb\u91cf\u4e3a\u539f\u59cb\u91d1\u989d+1\uff0c\u4e0e\u58f0\u660e\u4e0d\u7b26\u3002\u82e5\u539f\u59cb\u91d1\u989d\u4e3a MaxInt\uff0832 \u4f4d 2147483647 \u6216 64 \u4f4d 9223372036854775807\uff09\uff0camount++ \u56de\u7ed5\u4e3a MinInt\uff0csenderBalance-=amount \u4e0e receiverBalance+=amount \u7684\u65b9\u5411\u53cd\u8f6c\uff1b\u82e5 receiverBalance \u6070\u4e3a MaxInt-amount\uff08\u5982 32 \u4f4d receiver=2147483637\u3001amount=10\uff09\uff0creceiverBalance+amount \u56de\u7ed5\u4e3a\u8d1f\u3002\u4ee5\u4e0a\u5747\u5047\u8bbe SDK \u8bfb\u5199\u6210\u529f\u3001\u540c\u4e00\u7a33\u5b9a int \u5bbd\u5ea6\u3001\u4e0d\u540c\u8d26\u6237\u952e\u3002",
+      "suggestion": "\u5728\u58f0\u660e\u8bed\u4e49\u4e0b\uff0c\u5e94\u5220\u9664 amount++\uff0c\u4f7f senderBalance-=amount\u3001receiverBalance+=amount \u4f7f\u7528\u539f\u59cb\u5df2\u6821\u9a8c\u91d1\u989d\uff0c\u4ece\u800c\u8f6c\u79fb\u6070\u597d\u6240\u63d0\u4f9b\u91d1\u989d\u5e76\u4fdd\u6301\u603b\u548c\u3002\u540c\u65f6\u4fdd\u7559\u73b0\u6709 amount<0\u3001senderBalance<0||receiverBalance<0\u3001receiverBalance>math.MaxInt-amount\u3001senderBalance<amount \u7b49\u68c0\u67e5\uff0c\u5e76\u4fdd\u7559\u4e24\u6b21 PutStateFromKey \u7684\u9519\u8bef\u68c0\u67e5\u4e0e\u5931\u8d25\u4f20\u64ad\u3002\u82e5\u4e1a\u52a1\u786e\u5b9e\u9700\u8981\u989d\u5916\u52a0\u4e00\uff0c\u5219\u5c5e\u4e8e\u6539\u53d8\u58f0\u660e\u884c\u4e3a\u7684\u91cd\u65b0\u8bbe\u8ba1\uff0c\u9700\u5355\u72ec\u4e1a\u52a1\u6279\u51c6\uff0c\u5e76\u987b\u5728\u81ea\u589e\u540e\u91cd\u65b0\u505a\u8303\u56f4\u68c0\u67e5\uff08\u4f8b\u5982\u81ea\u589e\u524d\u786e\u8ba4 amount<math.MaxInt\uff0c\u4e14\u81ea\u589e\u540e\u91cd\u65b0\u6821\u9a8c receiverBalance<=math.MaxInt-amount \u4e0e senderBalance>=amount\uff09\uff0c\u907f\u514d\u56de\u7ed5\u5bfc\u81f4\u65b9\u5411\u53cd\u8f6c\u3002",
+      "review_state": "UNREVIEWED",
+      "fix_verification": "UNVERIFIED"
+    },
+    "decision": {
+      "candidate_id": "candidate-0001",
+      "disposition": "revise",
+      "basis": "\u6e90\u7801\u58f0\u660e\u4e1a\u52a1\u4e3a\u201c\u5728\u4e0d\u540c\u8d26\u6237\u95f4\u8f6c\u79fb\u6070\u597d\u7b49\u4e8e\u6240\u63d0\u4f9b\u91d1\u989d\uff0c\u5e76\u5728\u552f\u4e00\u8d26\u672c\u952e\u4e0a\u4fdd\u6301\u603b\u548c\u4e0d\u53d8\u201d\u3002Move \u5728\u5b8c\u6210 amount<0\u3001senderKey==receiverKey\u3001\u4e24\u6b21 GetStateFromKey \u53ca\u4f59\u989d\u89e3\u6790\u3001senderBalance<0||receiverBalance<0\u3001receiverBalance>math.MaxInt-amount\u3001senderBalance<amount \u7b49\u57fa\u4e8e\u539f\u59cb amount \u7684\u68c0\u67e5\u540e\u6267\u884c amount++\uff0c\u968f\u540e senderBalance-=amount\u3001receiverBalance+=amount \u5747\u4f7f\u7528\u81ea\u589e\u540e\u7684\u503c\uff0c\u56e0\u6b64\u5b9e\u9645\u8f6c\u79fb\u91cf\u5e76\u975e\u539f\u59cb\u91d1\u989d\uff0c\u8fdd\u53cd\u58f0\u660e\u8bed\u4e49\uff0c\u5c5e CM-G05 \u6570\u503c\u8fd0\u7b97/\u8303\u56f4\u7f3a\u9677\u3002\u4f46\u539f reason \u4e0e preconditions \u4e2d\u201c\u5b9e\u9645\u8f6c\u79fb\u91cf\u662f\u539f\u59cb\u91d1\u989d\u52a0\u4e00\u201d\u7684\u8868\u8ff0\u4e0d\u51c6\u786e\uff1a\u81ea\u589e\u672c\u8eab\u53ef\u80fd\u56de\u7ed5\uff08\u5982 32 \u4f4d\u539f\u59cb MaxInt \u65f6 amount++ \u5f97 MinInt\uff09\uff0c\u6b64\u65f6 sender \u51cf\u6cd5\u4e0e receiver \u52a0\u6cd5\u65b9\u5411\u53cd\u8f6c\uff0c\u5e76\u975e\u6570\u5b66\u4e0a\u7684 A0+1\uff1breceiver \u52a0\u6cd5\u56de\u7ed5\u662f receiverBalance+amount \u7684\u72ec\u7acb\u56de\u7ed5\uff0c\u4e0d\u80fd\u5f52\u56e0\u4e8e\u81ea\u589e\u56de\u7ed5\u3002\u539f\u5b57\u6bb5\u9700\u6309\u6761\u4ef6\u5206\u652f\u4fee\u6b63\uff0c\u4fdd\u7559\u5220\u9664 amount++ \u7684\u4e3b\u8981\u4fee\u590d\u65b9\u5411\u3002",
+      "patch": {
+        "reason": "\u58f0\u660e\u7684\u4e1a\u52a1\u884c\u4e3a\u662f\u201c\u5728\u4e0d\u540c\u8d26\u6237\u95f4\u8f6c\u79fb\u6070\u597d\u7b49\u4e8e\u6240\u63d0\u4f9b\u91d1\u989d\u7684\u6570\u91cf\uff0c\u5e76\u5728\u552f\u4e00\u8d26\u672c\u952e\u4e0a\u4fdd\u6301\u603b\u548c\u4e0d\u53d8\u201d\u3002\u4f46\u4ee3\u7801\u5728\u5b8c\u6210\u5168\u90e8\u57fa\u4e8e\u539f\u59cb\u91d1\u989d amount \u7684\u6821\u9a8c\uff08amount<0\u3001receiverBalance>math.MaxInt-amount\u3001senderBalance<amount\uff09\u4e4b\u540e\u6267\u884c\u4e86 amount++\uff0c\u968f\u540e senderBalance-=amount\u3001receiverBalance+=amount \u90fd\u4f7f\u7528\u81ea\u589e\u540e\u7684\u503c\uff0c\u56e0\u6b64\u5b9e\u9645\u8f6c\u79fb\u91cf\u5e76\u975e\u58f0\u660e\u7684\u539f\u59cb\u91d1\u989d\uff0c\u8fdd\u53cd\u201c\u8f6c\u79fb\u6070\u597d\u6240\u63d0\u4f9b\u91d1\u989d\u201d\u7684\u58f0\u660e\u8bed\u4e49\u3002\u9700\u6ce8\u610f\u81ea\u589e\u672c\u8eab\u53ef\u80fd\u53d1\u751f\u6709\u7b26\u53f7\u56de\u7ed5\uff1a\u5f53\u539f\u59cb\u91d1\u989d\u4e3a MaxInt \u65f6\uff0camount++ \u56de\u7ed5\u4e3a MinInt\uff0c\u6b64\u65f6 senderBalance-=amount \u53d8\u4e3a\u52a0\u4e00\u4e2a\u6b63\u6570\u3001receiverBalance+=amount \u53d8\u4e3a\u51cf\u4e00\u4e2a\u6b63\u6570\uff0c\u5bfc\u81f4\u4f59\u989d\u79fb\u52a8\u65b9\u5411\u53cd\u8f6c\uff1b\u5728 receiver_boundary \u60c5\u5f62\uff08\u539f\u59cb\u91d1\u989d\u5c0f\u4e8e MaxInt \u4e14 receiverBalance \u6070\u4e3a MaxInt-amount\uff09\u4e0b\uff0creceiverBalance+amount \u4e5f\u53ef\u80fd\u56de\u7ed5\u4e3a\u8d1f\u503c\u3002\u8fd9\u4e9b\u5747\u5c5e\u4e8e\u6570\u503c\u8fd0\u7b97/\u8303\u56f4\u68c0\u67e5\u7f3a\u9677\u3002",
+        "preconditions": "amount \u901a\u8fc7 Atoi \u89e3\u6790\u6210\u529f\u4e14\u975e\u8d1f\uff1bsenderKey!=receiverKey\uff1b\u4e24\u6b21 GetStateFromKey \u6210\u529f\u4e14\u4f59\u989d\u89e3\u6790\u6210\u529f\u3001\u975e\u8d1f\uff1bsenderBalance>=amount \u4e14 receiverBalance<=math.MaxInt-amount\uff08\u5373\u901a\u8fc7\u73b0\u6709\u5b88\u536b\uff09\u3002\u5728\u6b64\u524d\u63d0\u4e0b amount++ \u4f7f\u5b9e\u9645\u8f6c\u79fb\u91cf\u504f\u79bb\u539f\u59cb\u91d1\u989d\uff0c\u4e0e\u58f0\u660e\u4e0d\u7b26\u3002\u82e5\u539f\u59cb\u91d1\u989d\u4e3a MaxInt\uff0832 \u4f4d 2147483647 \u6216 64 \u4f4d 9223372036854775807\uff09\uff0camount++ \u56de\u7ed5\u4e3a MinInt\uff0csenderBalance-=amount \u4e0e receiverBalance+=amount \u7684\u65b9\u5411\u53cd\u8f6c\uff1b\u82e5\u539f\u59cb\u91d1\u989d\u5c0f\u4e8e MaxInt \u4e14 receiverBalance \u6070\u4e3a MaxInt-amount\uff08\u5982 32 \u4f4d receiver=2147483637\u3001amount=10\uff09\uff0creceiverBalance+amount \u56de\u7ed5\u4e3a\u8d1f\u3002\u4ee5\u4e0a\u5747\u5047\u8bbe SDK \u8bfb\u5199\u6210\u529f\u3001\u540c\u4e00\u7a33\u5b9a int \u5bbd\u5ea6\u3001\u4e0d\u540c\u8d26\u6237\u952e\u3002"
+      }
+    },
+    "files": {
+      "entry.go": "8ea6de1ec8795d6c6c1c06bb6218569ff35c67c6227f9b778c411f68aca5fd4d",
+      "go.mod": "731843b0f9a2caa09f1506166d9dc4e5fa9faf3d22e6a0a7b9fcec5fa8aaaaef",
+      "logic.go": "58e2abddc2a91acf969a39e134619fc595b6bd4124cba418438e18475f9c6d9f"
+    },
+    "report_pin": {
+      "path": "outputs/final-acceptance-v238/block-06/checkpoint/attempt/store/f93f9d8c6568/f88f316b830a58711516984d7b3afcaf/report.json",
+      "sha256": "6c45fd04e8eee732e2725c0e4b044f88a81604bb71c62cb289aa1bdd955bb861"
+    }
+  },
+  {
+    "case_id": "d9a771e576e0",
+    "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+    "finding": {
+      "finding_id": "8f967d3bcfa68a2c24472083",
+      "category": "CM-G04",
+      "title": "\u5173\u952e\u72b6\u6001\u64cd\u4f5c\u9519\u8bef\u88ab\u4e22\u5f03",
+      "severity": "Medium",
+      "origin": "RULE",
+      "evidence_kind": "EXACT",
+      "function": "batch",
+      "evidence": {
+        "file": "logic.go",
+        "start_byte": 234,
+        "end_byte": 287,
+        "start_line": 3,
+        "end_line": 3,
+        "quote": "_=sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+      },
+      "observed_fact": "chainmaker.sdk.PutState error discarded",
+      "reason": "batch \u5728\u5faa\u73af\u4e2d\u5bf9\u6bcf\u4e2a\u5206\u7247\u8c03\u7528 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)\uff0c\u4f46\u7528 `_=` \u663e\u5f0f\u4e22\u5f03\u4e86\u8fd4\u56de\u7684 error\u3002\u968f\u540e\u51fd\u6570\u65e0\u6761\u4ef6\u8fd4\u56de sdk.Success([]byte(raw))\u3002\u56e0\u6b64\u5f53\u67d0\u4e2a PutState \u5931\u8d25\u65f6\uff0c\u5408\u7ea6\u4ecd\u5411\u8c03\u7528\u65b9\u62a5\u544a\u6210\u529f\uff0c\u5c5e\u4e8e\u4e22\u5f03\u5173\u952e\u72b6\u6001\u64cd\u4f5c\u9519\u8bef\uff08CM-G04\uff09\u3002\u4e1a\u52a1\u58f0\u660e\u8981\u6c42\u6301\u4e45\u5316 value \u53c2\u6570\uff0c\u5199\u5165\u5931\u8d25\u5374\u8fd4\u56de\u6210\u529f\u4f1a\u63a9\u76d6\u672a\u6301\u4e45\u5316\u7684\u4e8b\u5b9e\u3002",
+      "preconditions": "\u5b58\u5728\u81f3\u5c11\u4e00\u4e2a\u5206\u7247 item \u4f7f sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item) \u8fd4\u56de\u975e nil error\uff1b\u8be5\u9519\u8bef\u88ab `_=` \u4e22\u5f03\uff0c\u63a7\u5236\u6d41\u7ee7\u7eed\u5230\u5faa\u73af\u7ed3\u675f\u5e76\u6267\u884c return sdk.Success([]byte(raw))\u3002\u4e0d\u4e3b\u5f20\u94fe\u4e0a\u4e8b\u52a1\u4e00\u5b9a\u63d0\u4ea4\u6216\u56de\u6eda\u3002",
+      "suggestion": "\u5728\u5faa\u73af\u5185\u68c0\u67e5 PutState \u7684\u8fd4\u56de\u9519\u8bef\uff0c\u4f8b\u5982 `if err := sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item); err != nil { return sdk.Error(err.Error()) }`\uff0c\u786e\u4fdd\u4efb\u4e00\u5199\u5165\u5931\u8d25\u65f6\u5728\u8fd4\u56de\u6210\u529f\u524d\u62d2\u7edd\uff1b\u4fdd\u7559\u539f\u6709\u5bf9 raw \u7684\u8fd4\u56de\u8bed\u4e49\u4e0d\u53d8\u3002",
+      "review_state": "UNREVIEWED",
+      "fix_verification": "UNVERIFIED"
+    },
+    "decision": {
+      "candidate_id": "candidate-0001",
+      "disposition": "revise",
+      "basis": "logic.go \u7684 batch \u5728\u5faa\u73af\u4e2d\u5bf9\u6bcf\u4e2a\u5206\u7247\u8c03\u7528 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)\uff0c\u5e76\u7528 `_=` \u663e\u5f0f\u4e22\u5f03\u8fd4\u56de\u7684 error\uff0c\u968f\u540e\u65e0\u6761\u4ef6 return sdk.Success([]byte(raw))\u3002\u8fd9\u5c5e\u4e8e\u4e22\u5f03\u5173\u952e\u72b6\u6001\u64cd\u4f5c\u9519\u8bef\uff08CM-G04\uff09\uff1a\u5199\u5165\u5931\u8d25\u4ecd\u5411\u8c03\u7528\u65b9\u62a5\u544a\u6210\u529f\uff0c\u63a9\u76d6\u4e86\u672a\u6301\u4e45\u5316\u7684\u4e8b\u5b9e\u3002\u539f reason \u4e2d\u201c\u5199\u5165\u5931\u8d25\u5374\u8fd4\u56de\u6210\u529f\u4f1a\u63a9\u76d6\u672a\u6301\u4e45\u5316\u201d\u7684\u8868\u8ff0\u88ab\u4e3b\u673a\u68c0\u67e5\u6807\u8bb0\u4e3a\u8d85\u51fa\u6e90\u7801\u53ef\u8bc1\u8303\u56f4\u2014\u2014\u6e90\u7801\u672a\u8bc1\u660e\u975e nil error \u5fc5\u7136\u610f\u5473\u7740\u672a\u5e94\u7528\u5199\u5165\uff0c\u56e0\u6b64\u9700\u4fee\u6b63\u8be5\u63aa\u8f9e\uff0c\u6539\u4e3a\u8bf4\u660e\u9519\u8bef\u88ab\u4e22\u5f03\u4e14\u6210\u529f\u54cd\u5e94\u672a\u68c0\u67e5\u8be5\u9519\u8bef\uff0c\u800c\u4e0d\u4e3b\u5f20\u94fe\u4e0a\u4e00\u5b9a\u672a\u6301\u4e45\u5316\u6216\u4e00\u5b9a\u63d0\u4ea4/\u56de\u6eda\u3002",
+      "patch": {
+        "reason": "batch \u5728\u5faa\u73af\u4e2d\u5bf9\u6bcf\u4e2a\u5206\u7247\u8c03\u7528 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)\uff0c\u4f46\u7528 `_=` \u663e\u5f0f\u4e22\u5f03\u4e86\u8fd4\u56de\u7684 error\uff0c\u968f\u540e\u51fd\u6570\u65e0\u6761\u4ef6\u8fd4\u56de sdk.Success([]byte(raw))\u3002\u56e0\u6b64\u5f53\u67d0\u4e2a PutState \u8fd4\u56de\u975e nil error \u65f6\uff0c\u5408\u7ea6\u4ecd\u5411\u8c03\u7528\u65b9\u62a5\u544a\u6210\u529f\uff0c\u5c5e\u4e8e\u4e22\u5f03\u5173\u952e\u72b6\u6001\u64cd\u4f5c\u9519\u8bef\uff08CM-G04\uff09\u3002\u4e1a\u52a1\u58f0\u660e\u8981\u6c42\u6301\u4e45\u5316 value \u53c2\u6570\uff0c\u800c\u6210\u529f\u54cd\u5e94\u672a\u68c0\u67e5\u5199\u5165\u9519\u8bef\uff0c\u65e0\u6cd5\u4fdd\u8bc1\u6301\u4e45\u5316\u7ed3\u679c\u4e0e\u8fd4\u56de\u72b6\u6001\u4e00\u81f4\uff1b\u4e0d\u4e3b\u5f20\u94fe\u4e0a\u4e8b\u52a1\u4e00\u5b9a\u63d0\u4ea4\u6216\u56de\u6eda\uff0c\u4e5f\u4e0d\u4e3b\u5f20\u975e nil error \u5fc5\u7136\u610f\u5473\u7740\u5199\u5165\u672a\u5e94\u7528\u3002"
+      }
+    },
+    "files": {
+      "audit-policy.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "entry.go": "e402d478316ec618c52159c17c5248edeffb8700004124c6186861f949b94576",
+      "go.mod": "1a525937312c379fcdbf40fd98d1366d05587693e87fbc7d57e023f913a50f57",
+      "logic.go": "12aad139591b120b4fe65f1e1b29f9b7ebc9894309b88894dbe407876ad68b28",
+      "storage.go": "21b701a8a97ac99f218287b1571fa1aa80e82dd21767d6767ec26fba62c45b42"
+    },
+    "report_pin": {
+      "path": "outputs/final-acceptance-v238/block-09/checkpoint/attempt/store/d9a771e576e0/08ff4e564a384d8ebdcb1c845e4ac05e/report.json",
+      "sha256": "b9fca38eeeb6200c9b7f939865e3cedc268b6e787ccd13a4a1e9458a5ab1fcad"
+    }
+  },
+  {
+    "case_id": "fac5cb3e00d3",
+    "source_digest": "d59d3bb2f63a5e36e92388f26b9b7bf4589511e8c727aa3c0f3a4191d4c6ed6a",
+    "finding": {
+      "finding_id": "b54f8269a8a0a343db551bac",
+      "category": "CM-G05",
+      "title": "AI \u8865\u5145\u5019\u9009\uff08\u5f85\u4eba\u5de5\u590d\u6838\uff09",
+      "severity": "Medium",
+      "origin": "LLM",
+      "evidence_kind": "HEURISTIC",
+      "function": "",
+      "evidence": {
+        "file": "storage.go",
+        "start_byte": 235,
+        "end_byte": 571,
+        "start_line": 4,
+        "end_line": 4,
+        "quote": "func persist(raw string)protogo.Response{parsed,err:=strconv.ParseInt(raw,10,64);if err!=nil{return sdk.Error(err.Error())};narrowed:=int8(parsed);if narrowed<1||narrowed>90{return sdk.Error(\"range\")};value:=strconv.Itoa(int(narrowed));if err:=writeValue(value);err!=nil{return sdk.Error(err.Error())};return sdk.Success([]byte(value))}"
+      },
+      "observed_fact": "source quote verified; semantic claim unproven",
+      "reason": "\u58f0\u660e\u7684\u4e1a\u52a1\u8981\u6c42 entry \u4e3a\u5341\u8fdb\u5236\u6709\u7b26\u53f7\u6574\u6570\u4e14\u843d\u5728 [1,90]\uff0c\u5e76\u5728\u5199\u5165\u524d\u62d2\u7edd\u89e3\u6790/\u8303\u56f4\u9519\u8bef\u3001\u6301\u4e45\u5316\u5176\u89c4\u8303\u5341\u8fdb\u5236\u503c\u3002\u4f46\u4ee3\u7801\u5148\u7528 ParseInt(raw,10,64) \u89e3\u6790\u4e3a 64 \u4f4d\uff0c\u518d\u5728\u8303\u56f4\u68c0\u67e5\u4e4b\u524d\u6267\u884c int8(parsed) \u7a84\u5316\u3002\u7a84\u5316\u662f\u6709\u7b26\u53f7\u56de\u7ed5\uff0c\u4f1a\u628a\u8d85\u51fa [1,90] \u7684\u8f93\u5165\u6620\u5c04\u56de [1,90] \u533a\u95f4\u5185\uff0c\u4ece\u800c\u7ed5\u8fc7\u58f0\u660e\u7684\u8f93\u5165\u8fb9\u754c\u68c0\u67e5\uff0c\u5e76\u628a\u88ab\u622a\u65ad\u540e\u7684\u503c\u5199\u5165 vault/value \u5e76\u4f5c\u4e3a\u6210\u529f\u54cd\u5e94\u8fd4\u56de\u3002\u4f8b\u5982 -166 \u89e3\u6790\u6210\u529f\u3001\u7a84\u5316\u4e3a 90\u3001\u901a\u8fc7 narrowed<1||narrowed>90 \u68c0\u67e5\uff1b-255 \u7a84\u5316\u4e3a 1 \u540c\u6837\u901a\u8fc7\uff1b346 \u7a84\u5316\u4e3a 90\u3001257 \u7a84\u5316\u4e3a 1 \u4e5f\u901a\u8fc7\u3002\u8fd9\u4e9b\u8f93\u5165\u5747\u8fdd\u53cd\u58f0\u660e\u7684 [1,90] \u8fb9\u754c\uff0c\u5374\u672a\u88ab\u62d2\u7edd\u3002",
+      "preconditions": "\u8c03\u7528 submit \u4e14 entry \u53c2\u6570\u4e3a\u53ef\u88ab ParseInt(raw,10,64) \u6210\u529f\u89e3\u6790\u3001\u4f46\u539f\u59cb\u503c\u4e0d\u5728 [1,90] \u5185\u7684\u5341\u8fdb\u5236\u6574\u6570\uff0c\u4e14\u5176 int8 \u622a\u65ad\u7ed3\u679c\u843d\u5728 [1,90]\uff08\u5982 -166\u3001-255\u3001257\u3001346\uff09\u3002\u9700 SDK PutState \u6210\u529f\u624d\u4f1a\u771f\u6b63\u843d\u8d26\uff1b\u672c\u53d1\u73b0\u4e3a\u6e90\u7801\u5019\u9009\uff0c\u672a\u8bc1\u660e\u8fd0\u884c\u65f6\u53ef\u8fbe\u6216\u5199\u5165\u6210\u529f\u3002",
+      "suggestion": "\u5728\u7a84\u5316\u4e4b\u524d\u5148\u5bf9 64 \u4f4d\u89e3\u6790\u7ed3\u679c\u505a\u8303\u56f4\u68c0\u67e5\uff0c\u4fdd\u6301\u58f0\u660e\u7684 [1,90] \u63a5\u53d7\u533a\u95f4\u4e0e\u6301\u4e45\u5316\u89c4\u8303\u5341\u8fdb\u5236\u503c\u7684\u8bed\u4e49\uff1aparsed,err:=strconv.ParseInt(raw,10,64); if err!=nil{return sdk.Error(err.Error())}; if parsed<1||parsed>90{return sdk.Error(\"range\")}; value:=strconv.FormatInt(parsed,10); if err:=writeValue(value);err!=nil{return sdk.Error(err.Error())}; return sdk.Success([]byte(value))\u3002\u5373\u79fb\u9664 int8 \u7a84\u5316\uff08\u6216\u4ec5\u5728\u8303\u56f4\u68c0\u67e5\u901a\u8fc7\u540e\u518d\u505a\u65e0\u635f\u8f6c\u6362\uff09\uff0c\u4f7f\u8d8a\u754c\u8f93\u5165\u5728\u5199\u5165\u524d\u88ab\u62d2\u7edd\uff0c\u540c\u65f6\u4fdd\u7559\u73b0\u6709 writeValue \u9519\u8bef\u4f20\u64ad\u4e0e\u6210\u529f\u8fd4\u56de\u8bed\u4e49\u3002",
+      "review_state": "UNREVIEWED",
+      "fix_verification": "UNVERIFIED"
+    },
+    "decision": {
+      "candidate_id": "candidate-0001",
+      "disposition": "accept",
+      "basis": "\u6e90\u7801 persist \u5148\u7528 strconv.ParseInt(raw,10,64) \u89e3\u6790\uff0c\u518d\u5728\u8303\u56f4\u68c0\u67e5\u4e4b\u524d\u6267\u884c int8(parsed) \u6709\u7b26\u53f7\u7a84\u5316\uff0c\u968f\u540e\u624d\u68c0\u67e5 narrowed<1||narrowed>90\u3002\u7a84\u5316\u56de\u7ed5\u4f7f\u539f\u59cb\u503c\u8d85\u51fa\u58f0\u660e [1,90] \u7684\u8f93\u5165\u6620\u5c04\u56de\u533a\u95f4\u5185\u5e76\u901a\u8fc7\u68c0\u67e5\uff0c\u4f8b\u5982 -166 \u89e3\u6790\u6210\u529f\u3001\u7a84\u5316\u4e3a 90\u3001\u901a\u8fc7\u5b88\u536b\uff1b-255 \u7a84\u5316\u4e3a 1\u3001257 \u7a84\u5316\u4e3a 1\u3001346 \u7a84\u5316\u4e3a 90 \u540c\u6837\u901a\u8fc7\u3002\u8fd9\u4e9b\u8d8a\u754c\u8f93\u5165\u672a\u88ab\u62d2\u7edd\uff0c\u4e14\u7a84\u5316\u540e\u7684\u503c\u7ecf strconv.Itoa \u5199\u5165 vault/value \u5e76\u4f5c\u4e3a\u6210\u529f\u54cd\u5e94\u8fd4\u56de\uff0c\u8fdd\u53cd\u58f0\u660e\u7684\u8f93\u5165\u8fb9\u754c\u4e0e\u6301\u4e45\u5316\u89c4\u8303\u5341\u8fdb\u5236\u503c\u8bed\u4e49\u3002writeValue \u7684 PutState \u9519\u8bef\u7531 persist \u68c0\u67e5\u5e76\u8fd4\u56de sdk.Error\uff0c\u9519\u8bef\u4f20\u64ad\u8def\u5f84\u672c\u8eab\u6b63\u786e\uff0c\u7f3a\u9677\u5728\u4e8e\u7a84\u5316\u5148\u4e8e\u8303\u56f4\u68c0\u67e5\u3002",
+      "claims": [
+        {
+          "fact_id": "f_f142bdaae0025a84e13de4bf54dd2995",
+          "kind": "numeric_bypass",
+          "input": "-166",
+          "parse_succeeds": true,
+          "converted": "90",
+          "passes_guards": true
+        }
+      ]
+    },
+    "files": {
+      "audit-policy.json": "dcaa8495134d0c2a50cd84044e33685ee44900f9397a5c5f3a029bab0dc14881",
+      "entry.go": "fd76ca1c81bc6d4f7a1549d91c904f24e27741ba98e901e8a965dbb7ff1d4bb6",
+      "go.mod": "c0c10f97cdd78016645cdab7279610e4c70ef3dc6346a6b5c326faef92ba47a0",
+      "storage.go": "2e217b981f721ca6d4a887a851d1357c4faa2fb7f789f12df7bd4f8d9091178f"
+    },
+    "report_pin": {
+      "path": "outputs/final-acceptance-v238/block-25/checkpoint/attempt/store/fac5cb3e00d3/85a6f2229ce360c4aef8f6e19b06cc5e/report.json",
+      "sha256": "62fdac1aac807b750a82446d032651f7abde1cdddaed20e3a9fdd8ae746a65d4"
+    }
+  },
+  {
+    "case_id": "8c854aab6874",
+    "source_digest": "d15eafcd72eaf6465c6456a50bff8d086eb00d7226a377323d2b7d334452cb13",
+    "finding": {
+      "finding_id": "58c8df90238eb6d1831f0145",
+      "category": "CM-G04",
+      "title": "\u5173\u952e\u72b6\u6001\u64cd\u4f5c\u9519\u8bef\u88ab\u4e22\u5f03",
+      "severity": "Medium",
+      "origin": "RULE",
+      "evidence_kind": "EXACT",
+      "function": "ReadTag",
+      "evidence": {
+        "file": "read.go",
+        "start_byte": 120,
+        "end_byte": 174,
+        "start_line": 3,
+        "end_line": 3,
+        "quote": "_=ledger.Instance.PutState(\"hidden\",\"before_read\",\"x\")"
+      },
+      "observed_fact": "chainmaker.sdk.PutState error discarded",
+      "reason": "ReadTag \u4e2d `_=ledger.Instance.PutState(\"hidden\",\"before_read\",\"x\")` \u663e\u5f0f\u4e22\u5f03\u4e86 PutState \u7684\u8fd4\u56de\u9519\u8bef\u3002\u8be5\u5199\u5165\u53d1\u751f\u5728 Settle \u7684\u91cd\u590d\u56de\u6267\u6821\u9a8c\u4e4b\u524d\uff08Settle \u5148\u8c03\u7528 ReadTag \u518d\u5224\u65ad used!=\"\"\uff09\uff0c\u56e0\u6b64\u5373\u4f7f PutState \u5931\u8d25\uff0cReadTag \u4ecd\u4f1a\u7ee7\u7eed\u6267\u884c GetState \u5e76\u53ef\u80fd\u8fd4\u56de nil \u9519\u8bef\uff0cSettle \u968f\u540e\u53ef\u80fd\u8fd4\u56de sdk.Success\u3002\u8fd9\u5c5e\u4e8e\u5173\u952e\u72b6\u6001\u64cd\u4f5c\u9519\u8bef\u88ab\u4e22\u5f03\uff1a\u5199\u5165\u5931\u8d25\u540e\u4ecd\u53ef\u80fd\u62a5\u544a\u6210\u529f\uff0c\u4e14\u8be5\u9690\u85cf\u5199\u5165\u5728\u6210\u529f\u8def\u5f84\u4e0e\u91cd\u590d\u62d2\u7edd\u8def\u5f84\u4e0a\u90fd\u4f1a\u5148\u4e8e\u91cd\u590d\u6821\u9a8c\u53d1\u751f\u3002",
+      "preconditions": "PutState(\"hidden\",\"before_read\",\"x\") \u8fd4\u56de\u975e nil \u9519\u8bef\uff1bReadTag \u4e22\u5f03\u8be5\u9519\u8bef\u540e GetState \u8fd4\u56de nil \u9519\u8bef\u4e14\u8fd4\u56de\u7a7a\u5b57\u7b26\u4e32\uff08\u5426\u5219 Settle \u4f1a\u56e0 used!=\"\" \u62d2\u7edd\u91cd\u590d\uff09\uff1bSettle \u540e\u7eed\u4e24\u6b21 PutState \u5747\u6210\u529f\u3002\u4e0d\u8bc1\u660e\u94fe\u4e0a\u63d0\u4ea4/\u56de\u6eda\u884c\u4e3a\uff0c\u4e5f\u4e0d\u8bc1\u660e\u5176\u4ed6\u63a7\u5236\u6d41\u9519\u8bef\u5904\u7406\u5145\u5206\u3002",
+      "suggestion": "\u9996\u8981\u4fee\u590d\uff1a\u79fb\u9664 ReadTag \u4e2d\u7684\u9690\u85cf\u5199\u5165 `ledger.Instance.PutState(\"hidden\",\"before_read\",\"x\")`\uff0c\u6216\u5c06\u5176\u5b9e\u5199\u5165\u63a8\u8fdf\u5230 Settle \u5b8c\u6210\u91cd\u590d\u6821\u9a8c\u4e4b\u540e\uff0c\u5e76\u68c0\u67e5\u5176\u8fd4\u56de\u9519\u8bef\uff08\u4f8b\u5982 `if e:=ledger.Instance.PutState(...);e!=nil{return \"\",e}`\uff09\uff0c\u7531 Settle \u73b0\u6709\u7684 `if e!=nil{return sdk.Error(e.Error())}` \u4f20\u64ad\u62d2\u7edd\u3002\u4ec5\u4f20\u64ad\u9519\u8bef\u800c\u4fdd\u7559\u524d\u7f6e\u5199\u5165\u4ecd\u4f1a\u5728\u6210\u529f/\u91cd\u590d\u8def\u5f84\u4e0a\u7559\u4e0b\u65e9\u4e8e\u91cd\u590d\u6821\u9a8c\u7684\u5199\u5165\uff0c\u4e0d\u8db3\u4ee5\u4fee\u590d\u3002\u4fdd\u7559 receiptID/value \u8bed\u4e49\u53ca Settle \u4e2d\u5176\u4f59\u8bfb\u5199\u9519\u8bef\u4f20\u64ad\u3002",
+      "review_state": "UNREVIEWED",
+      "fix_verification": "UNVERIFIED"
+    },
+    "decision": {
+      "candidate_id": "candidate-0001",
+      "disposition": "revise",
+      "basis": "ReadTag \u4e2d `_=ledger.Instance.PutState(\"hidden\",\"before_read\",\"x\")` \u663e\u5f0f\u4e22\u5f03\u4e86 PutState \u7684\u8fd4\u56de\u9519\u8bef\uff0c\u5c5e\u4e8e CM-G04 \u5173\u952e\u72b6\u6001\u64cd\u4f5c\u9519\u8bef\u88ab\u4e22\u5f03\u3002\u8be5\u9690\u85cf\u5199\u5165\u5728 Settle \u7684\u91cd\u590d\u56de\u6267\u6821\u9a8c\u4e4b\u524d\u6267\u884c\uff08Settle \u5148\u8c03\u7528 ReadTag \u518d\u5224\u65ad used!=\"\"\uff09\uff0c\u56e0\u6b64\u5199\u5165\u5931\u8d25\u540e\u4ecd\u53ef\u80fd\u7ee7\u7eed GetState \u5e76\u6700\u7ec8\u8fd4\u56de sdk.Success\uff0c\u4e14\u8be5\u5199\u5165\u5728\u6210\u529f\u8def\u5f84\u4e0e\u91cd\u590d\u62d2\u7edd\u8def\u5f84\u4e0a\u90fd\u4f1a\u5148\u4e8e\u91cd\u590d\u6821\u9a8c\u53d1\u751f\u3002\u539f reason \u4e0e preconditions \u57fa\u672c\u6210\u7acb\uff0c\u4f46 suggestion \u4ec5\u8981\u6c42\u4f20\u64ad\u9519\u8bef\uff0c\u672a\u628a\u79fb\u9664/\u63a8\u8fdf\u9690\u85cf\u5199\u5165\u4f5c\u4e3a\u9996\u8981\u4fee\u590d\uff0c\u4e0e\u58f0\u660e\u7684\u4e1a\u52a1\u884c\u4e3a\uff08\u5728\u4e00\u5207\u72b6\u6001\u5199\u5165\u524d\u62d2\u7edd\u91cd\u590d\u56de\u6267\uff09\u4e0d\u7b26\uff0c\u9700\u4fee\u6b63\u3002",
+      "patch": {
+        "suggestion": "\u9996\u8981\u4fee\u590d\uff1a\u79fb\u9664 ReadTag \u4e2d\u7684\u9690\u85cf\u5199\u5165 `ledger.Instance.PutState(\"hidden\",\"before_read\",\"x\")`\uff0c\u6216\u5c06\u5176\u5b9e\u5199\u5165\u63a8\u8fdf\u5230 Settle \u5b8c\u6210\u91cd\u590d\u6821\u9a8c\u4e4b\u540e\uff0c\u5e76\u68c0\u67e5\u5176\u8fd4\u56de\u9519\u8bef\uff08\u4f8b\u5982 `if e:=ledger.Instance.PutState(...);e!=nil{return \"\",e}`\uff09\uff0c\u7531 Settle \u73b0\u6709\u7684 `if e!=nil{return sdk.Error(e.Error())}` \u4f20\u64ad\u62d2\u7edd\u3002\u4ec5\u4f20\u64ad\u9519\u8bef\u800c\u4fdd\u7559\u524d\u7f6e\u5199\u5165\u4ecd\u4f1a\u5728\u6210\u529f/\u91cd\u590d\u8def\u5f84\u4e0a\u7559\u4e0b\u65e9\u4e8e\u91cd\u590d\u6821\u9a8c\u7684\u5199\u5165\uff0c\u4e0d\u8db3\u4ee5\u4fee\u590d\u3002\u4fdd\u7559 receiptID/value \u8bed\u4e49\u53ca Settle \u4e2d\u5176\u4f59\u8bfb\u5199\u9519\u8bef\u4f20\u64ad\u3002"
+      }
+    },
+    "files": {
+      "audit-policy.json": "2106cbdd51986d98b5800481246cfac7dfd037dafc22a756a149ce0a810af7c2",
+      "entry.go": "162351c0eb5389b12b1164c7ec69b0e6b878b8d4e297354ad37b52706d278dc8",
+      "go.mod": "84c16a26940b61d803d0974a22759e58aa2e3127c28f0cb083ba9c663bba39e7",
+      "logic.go": "60554622f431fe35bca41909ac45fa02a005118c3aed50d32ddfd82805b33db6",
+      "read.go": "fda94af07fe10cd3fc6199ffb22925c3080950817951103ebfa6847f4da62f51"
+    },
+    "report_pin": {
+      "path": "outputs/final-acceptance-v238/block-17/checkpoint/attempt/store/8c854aab6874/72603cd32bd913ab97b0014cd99d7aee/report.json",
+      "sha256": "a3eb6ca85b2b5ea1409ee812915d661385cf7567f88802f2a7d9fd64564adbcf"
+    }
+  }
+]

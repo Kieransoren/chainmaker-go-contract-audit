@@ -1,0 +1,1382 @@
+[
+  {
+    "case_id": "2d3cbb869b86",
+    "issue": "actual233_sandbox_environment_wording",
+    "report": {
+      "report_id": "58cee75f90ae5fa643c09cac94c57c93",
+      "schema_version": "1.0",
+      "report_revision": 1,
+      "project_name": "2d3cbb869b86",
+      "business_version": "new-structure-evaluation",
+      "generated_at": "2026-11-06T10:19:16.882344963Z",
+      "engine_version": "unified-audit-v2.3.3",
+      "engine_source_digest": "0c145720f1979ddb9941e695d4263b83844ba4b36567ee2be3f1cff0bda1efd0",
+      "ruleset_id": "chainmaker-go",
+      "ruleset_version": "0.3.0",
+      "rule_digest": "7463978178ef3b4c0df46d15803b68040efc5ebe2bc43fc23c541c339e4cb6b9",
+      "prompt_digest": "ca9c884897a3186205005ddf8d7ee7e71fc78b0e7614f76caec3ddc3719c720e",
+      "source_digest": "318c1d67b22b298e40eeb4f555e0a722d3b6b24fcd4c0ee6e6e6cc4a7e6e57f8",
+      "source_manifest": {
+        "version": "source-manifest/1.0",
+        "files": [
+          {
+            "path": "audit-policy.json",
+            "size": 54,
+            "sha256": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0"
+          },
+          {
+            "path": "entry.go",
+            "size": 631,
+            "sha256": "c6ccef90566cffb8af381facb69715407a8bc7623e11bf76e47c60a435a7f66c"
+          },
+          {
+            "path": "go.mod",
+            "size": 113,
+            "sha256": "171154dba260fc1968337eff227ad14a7c8a47a6a2bbdc8a244f6ffb589670cc"
+          },
+          {
+            "path": "handler.go",
+            "size": 356,
+            "sha256": "f6f097beceb80546aabea79f24ddab03706a25592b09dd5ec9fb6bf4bedf25b0"
+          },
+          {
+            "path": "writer.go",
+            "size": 168,
+            "sha256": "fd220a5001d938baac944021e4e27cefa8a5cbb7df4c8941e1ee94376b349895"
+          }
+        ]
+      },
+      "mode": "audit",
+      "ai_status": "OK",
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
+      "gate": "REVIEW_REQUIRED",
+      "coverage": [
+        {
+          "category": "CM-G01",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G02",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G03",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G04",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G05",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G06",
+          "status": "NEEDS_POLICY",
+          "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+        }
+      ],
+      "findings": [
+        {
+          "finding_id": "9eef885085310686bf7d5036",
+          "category": "CM-G02",
+          "title": "外部环境依赖或副作用",
+          "severity": "Medium",
+          "origin": "RULE",
+          "evidence_kind": "EXACT",
+          "function": "acceptNote",
+          "evidence": {
+            "file": "handler.go",
+            "start_byte": 202,
+            "end_byte": 234,
+            "start_line": 4,
+            "end_line": 4,
+            "quote": "os.Getenv(\"AUDIT_FRESH229_ZONE\")"
+          },
+          "observed_fact": "os.Getenv",
+          "reason": "acceptNote 通过 os.Getenv 读取本机进程环境变量 AUDIT_FRESH229_ZONE，并将其与请求 body 拼接后作为 value 写入链状态（persistNote 调用 PutState(\"notes\",\"latest\",value)）并作为成功响应返回。该环境变量属于合约执行环境之外的外部输入，不同节点/沙箱的环境值可能不同，导致同一请求在不同节点产生不同的持久化状态与返回值，破坏账本确定性。声明的业务行为是“存储并原样返回本次请求 body”，而当前实现把环境前缀混入持久化与返回值，偏离声明行为。",
+          "preconditions": "合约运行环境中存在或缺失 AUDIT_FRESH229_ZONE 环境变量，且不同执行节点上该变量取值不一致（或沙箱禁止读取环境导致执行失败）；persistNote 的 PutState 成功返回 nil 时，环境前缀被写入 notes/latest 并随 cm.Success 返回。",
+          "suggestion": "按声明的业务行为，主修复应移除 os.Getenv 依赖：将 acceptNote 改为 value:=body，仅持久化并返回本次请求 body 原样，保留 persistNote 返回错误的检查与 cm.Error 传播，PutState 失败时不得返回 cm.Success。若业务确需按区域/环境区分前缀，属于改变已声明行为的重新设计，需单独业务审批，并应通过受控且经校验的业务输入提供，而非读取本机环境。",
+          "review_state": "UNREVIEWED",
+          "fix_verification": "UNVERIFIED"
+        }
+      ],
+      "alerts": [
+        {
+          "alert_id": "58cee75f90ae5fa643c09cac94c57c93-9eef885085310686bf7d5036",
+          "finding_id": "9eef885085310686bf7d5036",
+          "priority": "P2",
+          "status": "UNREVIEWED"
+        }
+      ],
+      "diagnostics": [],
+      "review_snapshot": [],
+      "model_usage": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "input_tokens": 9198,
+        "output_tokens": 591,
+        "requests": 2,
+        "latency_ms": 5289,
+        "cost_estimate_cny": 0,
+        "cost_known": false,
+        "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+        "cost_estimate_usd": 0.0034685999999999996,
+        "cost_known_usd": true
+      },
+      "stage_ms": {
+        "candidate_review": 1559,
+        "discovery": 3877,
+        "quality_gate": 0,
+        "snapshot": 40,
+        "static": 0,
+        "workflow_before_save": 5496
+      },
+      "quality": {
+        "source_closed_value_flows": {
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+          "policy": "closed-source-value-flow/1.2",
+          "source_digest": "318c1d67b22b298e40eeb4f555e0a722d3b6b24fcd4c0ee6e6e6cc4a7e6e57f8",
+          "business_policy_digest": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+          "witnesses": []
+        },
+        "source_native_transfer_stages": {
+          "version": "native-transfer-stages/1.0",
+          "source_digest": "318c1d67b22b298e40eeb4f555e0a722d3b6b24fcd4c0ee6e6e6cc4a7e6e57f8",
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "traces": [],
+          "unsupported_functions": [
+            {
+              "function": "InvokeContract",
+              "function_evidence": {
+                "file": "entry.go",
+                "start_byte": 458,
+                "end_byte": 630,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"put\"{return cm.Error(\"unknown method\")};return acceptNote(string(cm.Instance.GetArgs()[\"body\"]))}"
+              },
+              "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+            },
+            {
+              "function": "acceptNote",
+              "function_evidence": {
+                "file": "handler.go",
+                "start_byte": 150,
+                "end_byte": 355,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "func acceptNote(body string)protogo.Response{value:=os.Getenv(\"AUDIT_FRESH229_ZONE\")+\"#\"+body;if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(value))}"
+              },
+              "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+            }
+          ]
+        },
+        "source_sdk_success_paths": {
+          "version": "source-sdk-success-path/1.0",
+          "source_digest": "318c1d67b22b298e40eeb4f555e0a722d3b6b24fcd4c0ee6e6e6cc4a7e6e57f8",
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "paths": [],
+          "unsupported_functions": [
+            {
+              "function": "Contract.InvokeContract",
+              "function_evidence": {
+                "file": "entry.go",
+                "start_byte": 458,
+                "end_byte": 630,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"put\"{return cm.Error(\"unknown method\")};return acceptNote(string(cm.Instance.GetArgs()[\"body\"]))}"
+              },
+              "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+            },
+            {
+              "function": "acceptNote",
+              "function_evidence": {
+                "file": "handler.go",
+                "start_byte": 150,
+                "end_byte": 355,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "func acceptNote(body string)protogo.Response{value:=os.Getenv(\"AUDIT_FRESH229_ZONE\")+\"#\"+body;if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())};return cm.Success([]byte(value))}"
+              },
+              "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+            }
+          ]
+        },
+        "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+        "version": "unified-audit-v2.3.3",
+        "execution": "COMPLETE",
+        "semantics": "UNREVIEWED",
+        "fix_verification": "NOT_TESTED",
+        "stages": [
+          {
+            "name": "snapshot",
+            "status": "COMPLETE",
+            "duration_ms": 40
+          },
+          {
+            "name": "static",
+            "status": "COMPLETE",
+            "duration_ms": 0
+          },
+          {
+            "name": "discovery",
+            "status": "COMPLETE",
+            "duration_ms": 3877
+          },
+          {
+            "name": "candidate_review",
+            "status": "COMPLETE",
+            "duration_ms": 1559
+          },
+          {
+            "name": "quality_gate",
+            "status": "COMPLETE",
+            "duration_ms": 0
+          },
+          {
+            "name": "save",
+            "status": "REPORT_JSON_COMMIT_MARKER",
+            "duration_ms": -1
+          }
+        ],
+        "candidates": [
+          {
+            "source_write_error_forwarding": [
+              {
+                "fact_id": "wf_465d584672b5c92633284bc299f6534b",
+                "source_digest": "318c1d67b22b298e40eeb4f555e0a722d3b6b24fcd4c0ee6e6e6cc4a7e6e57f8",
+                "caller": "acceptNote",
+                "helper": "persistNote",
+                "sdk_operation": "PutState",
+                "helper_return": {
+                  "file": "writer.go",
+                  "start_byte": 115,
+                  "end_byte": 166,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "return cm.Instance.PutState(\"notes\",\"latest\",value)"
+                },
+                "caller_error_check": {
+                  "file": "handler.go",
+                  "start_byte": 244,
+                  "end_byte": 321,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "if problem:=persistNote(value);problem!=nil{return cm.Error(problem.Error())}"
+                },
+                "scope": "This helper has a single return forwarding the SDK write error; it does not inspect that error. The shown caller checks it and returns sdk.Error on non-nil. Argument side effects, other paths, write success, chain commit/rollback and runtime concurrency are not proved."
+              }
+            ],
+            "candidate_id": "candidate-0001",
+            "original": {
+              "finding_id": "9eef885085310686bf7d5036",
+              "category": "CM-G02",
+              "title": "外部环境依赖或副作用",
+              "severity": "Medium",
+              "origin": "RULE",
+              "evidence_kind": "EXACT",
+              "function": "acceptNote",
+              "evidence": {
+                "file": "handler.go",
+                "start_byte": 202,
+                "end_byte": 234,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "os.Getenv(\"AUDIT_FRESH229_ZONE\")"
+              },
+              "observed_fact": "os.Getenv",
+              "reason": "合约执行依赖本机环境、外部服务或进程。",
+              "preconditions": "结果影响业务时可能不一致；沙箱禁止时也可能直接执行失败。",
+              "suggestion": "把外部数据通过受控业务输入提供并验证；持久业务状态使用链状态接口。",
+              "review_state": "UNREVIEWED",
+              "fix_verification": "UNVERIFIED",
+              "model_explanation": {
+                "category": "CM-G02",
+                "evidence": {
+                  "file": "handler.go",
+                  "start_byte": 202,
+                  "end_byte": 234,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "os.Getenv(\"AUDIT_FRESH229_ZONE\")"
+                },
+                "reason": "acceptNote 通过 os.Getenv 读取本机进程环境变量 AUDIT_FRESH229_ZONE，并将其与请求 body 拼接后作为 value 写入链状态（persistNote 调用 PutState(\"notes\",\"latest\",value)）并作为成功响应返回。该环境变量属于合约执行环境之外的外部输入，不同节点/沙箱的环境值可能不同，导致同一请求在不同节点产生不同的持久化状态与返回值，破坏账本确定性。声明的业务行为是“存储并原样返回本次请求 body”，而当前实现把环境前缀混入持久化与返回值，偏离声明行为。",
+                "preconditions": "合约运行环境中存在或缺失 AUDIT_FRESH229_ZONE 环境变量，且不同执行节点上该变量取值不一致（或沙箱禁止读取环境导致执行失败）；persistNote 的 PutState 成功返回 nil 时，环境前缀被写入 notes/latest 并随 cm.Success 返回。",
+                "suggestion": "按声明的业务行为，主修复应移除 os.Getenv 依赖：将 acceptNote 改为 value:=body，仅持久化并返回本次请求 body 原样，保留 persistNote 返回错误的检查与 cm.Error 传播，PutState 失败时不得返回 cm.Success。若业务确需按区域/环境区分前缀，属于改变已声明行为的重新设计，需单独业务审批，并应通过受控且经校验的业务输入提供，而非读取本机环境。"
+              }
+            },
+            "draft": {
+              "finding_id": "9eef885085310686bf7d5036",
+              "category": "CM-G02",
+              "title": "外部环境依赖或副作用",
+              "severity": "Medium",
+              "origin": "RULE",
+              "evidence_kind": "EXACT",
+              "function": "acceptNote",
+              "evidence": {
+                "file": "handler.go",
+                "start_byte": 202,
+                "end_byte": 234,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "os.Getenv(\"AUDIT_FRESH229_ZONE\")"
+              },
+              "observed_fact": "os.Getenv",
+              "reason": "acceptNote 通过 os.Getenv 读取本机进程环境变量 AUDIT_FRESH229_ZONE，并将其与请求 body 拼接后作为 value 写入链状态（persistNote 调用 PutState(\"notes\",\"latest\",value)）并作为成功响应返回。该环境变量属于合约执行环境之外的外部输入，不同节点/沙箱的环境值可能不同，导致同一请求在不同节点产生不同的持久化状态与返回值，破坏账本确定性。声明的业务行为是“存储并原样返回本次请求 body”，而当前实现把环境前缀混入持久化与返回值，偏离声明行为。",
+              "preconditions": "合约运行环境中存在或缺失 AUDIT_FRESH229_ZONE 环境变量，且不同执行节点上该变量取值不一致（或沙箱禁止读取环境导致执行失败）；persistNote 的 PutState 成功返回 nil 时，环境前缀被写入 notes/latest 并随 cm.Success 返回。",
+              "suggestion": "按声明的业务行为，主修复应移除 os.Getenv 依赖：将 acceptNote 改为 value:=body，仅持久化并返回本次请求 body 原样，保留 persistNote 返回错误的检查与 cm.Error 传播，PutState 失败时不得返回 cm.Success。若业务确需按区域/环境区分前缀，属于改变已声明行为的重新设计，需单独业务审批，并应通过受控且经校验的业务输入提供，而非读取本机环境。",
+              "review_state": "UNREVIEWED",
+              "fix_verification": "UNVERIFIED"
+            },
+            "disposition": "accept",
+            "basis": "acceptNote 在 handler.go 第4行通过 os.Getenv(\"AUDIT_FRESH229_ZONE\") 读取本机进程环境变量，并将其与请求 body 拼接为 value，随后经 persistNote 调用 PutState(\"notes\",\"latest\",value) 写入链状态，并在成功时以 cm.Success 返回该 value。环境变量属于合约执行环境之外的外部输入，不同节点/沙箱取值可能不同，导致同一请求产生不同的持久化状态与返回值，破坏账本确定性，符合 CM-G02。声明的业务行为是存储并原样返回本次请求 body，当前实现把环境前缀混入持久化与返回值，偏离声明行为。persistNote 仅转发 PutState 错误，caller acceptNote 在 handler.go 第4行检查 problem!=nil 并返回 cm.Error，写失败不会返回 cm.Success。",
+            "checks": [],
+            "model_proposal": {
+              "candidate_id": "candidate-0001",
+              "disposition": "accept",
+              "basis": "acceptNote 在 handler.go 第4行通过 os.Getenv(\"AUDIT_FRESH229_ZONE\") 读取本机进程环境变量，并将其与请求 body 拼接为 value，随后经 persistNote 调用 PutState(\"notes\",\"latest\",value) 写入链状态，并在成功时以 cm.Success 返回该 value。环境变量属于合约执行环境之外的外部输入，不同节点/沙箱取值可能不同，导致同一请求产生不同的持久化状态与返回值，破坏账本确定性，符合 CM-G02。声明的业务行为是存储并原样返回本次请求 body，当前实现把环境前缀混入持久化与返回值，偏离声明行为。persistNote 仅转发 PutState 错误，caller acceptNote 在 handler.go 第4行检查 problem!=nil 并返回 cm.Error，写失败不会返回 cm.Success。"
+            },
+            "claims_status": "NOT_APPLICABLE",
+            "transfer_claims_status": "NOT_APPLICABLE"
+          }
+        ],
+        "calls": [
+          {
+            "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+            "stage": "discovery",
+            "usage": {
+              "model_transport": {
+                "version": "model-http-lifecycle/1.0",
+                "phase": "complete",
+                "request_attempted": true,
+                "http_status": 200,
+                "response_bytes_read": 2065,
+                "headers_ms": 506,
+                "body_read_ms": 2760,
+                "cleanup_ms": 507,
+                "http_ms": 3773,
+                "body_close_completed": true,
+                "body_close_owner": "MODEL_HTTP_HELPER",
+                "body_close_failed": false,
+                "automatic_retry": false
+              },
+              "provider": "deepseek-official",
+              "model": "deepseek-flash",
+              "input_tokens": 3815,
+              "output_tokens": 374,
+              "requests": 1,
+              "latency_ms": 3773,
+              "cost_estimate_cny": 0,
+              "cost_known": false,
+              "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+              "cost_estimate_usd": 0.0015933,
+              "cost_known_usd": true
+            },
+            "raw_output": "{\"findings\":[{\"category\":\"CM-G02\",\"evidence\":{\"file\":\"handler.go\",\"start_byte\":202,\"end_byte\":234,\"start_line\":4,\"end_line\":4,\"quote\":\"os.Getenv(\\\"AUDIT_FRESH229_ZONE\\\")\"},\"reason\":\"acceptNote 通过 os.Getenv 读取本机进程环境变量 AUDIT_FRESH229_ZONE，并将其与请求 body 拼接后作为 value 写入链状态（persistNote 调用 PutState(\\\"notes\\\",\\\"latest\\\",value)）并作为成功响应返回。该环境变量属于合约执行环境之外的外部输入，不同节点/沙箱的环境值可能不同，导致同一请求在不同节点产生不同的持久化状态与返回值，破坏账本确定性。声明的业务行为是“存储并原样返回本次请求 body”，而当前实现把环境前缀混入持久化与返回值，偏离声明行为。\",\"preconditions\":\"合约运行环境中存在或缺失 AUDIT_FRESH229_ZONE 环境变量，且不同执行节点上该变量取值不一致（或沙箱禁止读取环境导致执行失败）；persistNote 的 PutState 成功返回 nil 时，环境前缀被写入 notes/latest 并随 cm.Success 返回。\",\"suggestion\":\"按声明的业务行为，主修复应移除 os.Getenv 依赖：将 acceptNote 改为 value:=body，仅持久化并返回本次请求 body 原样，保留 persistNote 返回错误的检查与 cm.Error 传播，PutState 失败时不得返回 cm.Success。若业务确需按区域/环境区分前缀，属于改变已声明行为的重新设计，需单独业务审批，并应通过受控且经校验的业务输入提供，而非读取本机环境。\"}]}",
+            "request_sha256": "5cc1707f370a2949713a4c186e9611bed86f844ece56ee83fbddc309478b10ae"
+          },
+          {
+            "prompt_sha256": "525b885c9231c9891fc96546cbff67c89523e5ef65873504180a0caf4121966c",
+            "stage": "candidate_review",
+            "usage": {
+              "model_transport": {
+                "version": "model-http-lifecycle/1.0",
+                "phase": "complete",
+                "request_attempted": true,
+                "http_status": 200,
+                "response_bytes_read": 1373,
+                "headers_ms": 112,
+                "body_read_ms": 1384,
+                "cleanup_ms": 19,
+                "http_ms": 1516,
+                "body_close_completed": true,
+                "body_close_owner": "MODEL_HTTP_HELPER",
+                "body_close_failed": false,
+                "automatic_retry": false
+              },
+              "provider": "deepseek-official",
+              "model": "deepseek-flash",
+              "input_tokens": 5383,
+              "output_tokens": 217,
+              "requests": 1,
+              "latency_ms": 1516,
+              "cost_estimate_cny": 0,
+              "cost_known": false,
+              "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+              "cost_estimate_usd": 0.0018752999999999997,
+              "cost_known_usd": true
+            },
+            "raw_output": "{\"decisions\":[{\"candidate_id\":\"candidate-0001\",\"disposition\":\"accept\",\"basis\":\"acceptNote 在 handler.go 第4行通过 os.Getenv(\\\"AUDIT_FRESH229_ZONE\\\") 读取本机进程环境变量，并将其与请求 body 拼接为 value，随后经 persistNote 调用 PutState(\\\"notes\\\",\\\"latest\\\",value) 写入链状态，并在成功时以 cm.Success 返回该 value。环境变量属于合约执行环境之外的外部输入，不同节点/沙箱取值可能不同，导致同一请求产生不同的持久化状态与返回值，破坏账本确定性，符合 CM-G02。声明的业务行为是存储并原样返回本次请求 body，当前实现把环境前缀混入持久化与返回值，偏离声明行为。persistNote 仅转发 PutState 错误，caller acceptNote 在 handler.go 第4行检查 problem!=nil 并返回 cm.Error，写失败不会返回 cm.Success。\",\"claims\":[]}]}",
+            "request_sha256": "b8cfae275af8cd75a045796445c286f078cc35118b03e6fac940f6cb1400cbdb"
+          }
+        ],
+        "sdk": {
+          "declared_version": "v2.3.4",
+          "status": "DECLARED_VERSION_MATCH",
+          "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+          "methods": {
+            "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+            "Debugf": "Debugf(format string, a ...interface{})",
+            "DelState": "DelState(key, field string) error",
+            "DelStateFromKey": "DelStateFromKey(key string) error",
+            "EmitEvent": "EmitEvent(topic string, data []string)",
+            "Errorf": "Errorf(format string, a ...interface{})",
+            "GetArgs": "GetArgs() map[string][]byte",
+            "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+            "GetBlockHeight": "GetBlockHeight() (int, error)",
+            "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+            "GetCreatorPk": "GetCreatorPk() (string, error)",
+            "GetCreatorRole": "GetCreatorRole() (string, error)",
+            "GetSenderAddr": "GetSenderAddr() (string, error)",
+            "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+            "GetSenderPk": "GetSenderPk() (string, error)",
+            "GetSenderRole": "GetSenderRole() (string, error)",
+            "GetState": "GetState(key, field string) (string, error)",
+            "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+            "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+            "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+            "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+            "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+            "GetTxId": "GetTxId() (string, error)",
+            "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+            "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+            "Infof": "Infof(format string, a ...interface{})",
+            "Log": "Log(message string)",
+            "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+            "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+            "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+            "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+            "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+            "Origin": "Origin() (string, error)",
+            "PutState": "PutState(key, field string, value string) error",
+            "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+            "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+            "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+            "Sender": "Sender() (string, error)",
+            "Warnf": "Warnf(format string, a ...interface{})"
+          }
+        },
+        "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+        "source_executed": false,
+        "source_observations": [],
+        "source_facts": {
+          "policy_version": "source-facts/1.5.0",
+          "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation",
+          "numeric": [],
+          "assignment_orders": [],
+          "checked_state_writes": [],
+          "unproved_state_writes": [
+            {
+              "file": "writer.go",
+              "start_byte": 122,
+              "end_byte": 166,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "cm.Instance.PutState(\"notes\",\"latest\",value)"
+            }
+          ]
+        },
+        "audit_scope": [
+          {
+            "dimension": "six_source_risk_categories",
+            "status": "HEURISTIC_REVIEW",
+            "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+          },
+          {
+            "dimension": "arithmetic_and_statement_claims",
+            "status": "BOUNDED_SOURCE_SUBSET",
+            "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+          },
+          {
+            "dimension": "business_replay",
+            "status": "NOT_DECLARED",
+            "note": "未声明防重放业务规则，不能推定所有方法允许重复或都需要防重放"
+          },
+          {
+            "dimension": "transfer_arithmetic",
+            "status": "NOT_ESTABLISHED",
+            "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+          },
+          {
+            "dimension": "financial_conservation",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "state_machine_transitions",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "cross_contract_atomicity",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "upgrade_and_migration",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "privacy_and_cryptography",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "availability_and_resource_exhaustion",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "source_stated_return_contract",
+            "status": "NOT_ESTABLISHED",
+            "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+          }
+        ]
+      }
+    },
+    "source_files": {
+      "entry.go": {
+        "sha256": "c6ccef90566cffb8af381facb69715407a8bc7623e11bf76e47c60a435a7f66c",
+        "bytes": "Ly8gRGVjbGFyZWQgYnVzaW5lc3MgYmVoYXZpb3I6IEFjY2VwdCBlbXB0eSBhbmQgbm9uZW1wdHkgY3VycmVudCBib2R5LCBzdG9yZSBhbmQgcmV0dXJuIGV4YWN0bHkgdGhpcyByZXF1ZXN0IGJvZHkuIFByb3BhZ2F0ZSBldmVyeSBTREsgZXJyb3IuIE5vIGZhaWxlZC1pbnZvY2F0aW9uIHJvbGxiYWNrIG9yIGNvbmN1cnJlbnQgc2FmZXR5IGd1YXJhbnRlZSBpcyBkZWNsYXJlZC4gVGhlIHB1dCByb3V0ZSBpcyBpbnRlbnRpb25hbGx5IHB1YmxpYyB1bmxlc3MgYW4gZXhwbGljaXQgY2FsbGVyIHJ1bGUgaXMgZGVjbGFyZWQuCnBhY2thZ2UgY29udHJhY3QKaW1wb3J0KGNtICJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9zZGsiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9wYi9wcm90b2dvIikKdHlwZSBDb250cmFjdCBzdHJ1Y3R7fQpmdW5jKGMgKkNvbnRyYWN0KUludm9rZUNvbnRyYWN0KG1ldGhvZCBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtpZiBtZXRob2QhPSJwdXQie3JldHVybiBjbS5FcnJvcigidW5rbm93biBtZXRob2QiKX07cmV0dXJuIGFjY2VwdE5vdGUoc3RyaW5nKGNtLkluc3RhbmNlLkdldEFyZ3MoKVsiYm9keSJdKSl9Cg=="
+      },
+      "handler.go": {
+        "sha256": "f6f097beceb80546aabea79f24ddab03706a25592b09dd5ec9fb6bf4bedf25b0",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoY20gImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQppbXBvcnQoIm9zIikKZnVuYyBhY2NlcHROb3RlKGJvZHkgc3RyaW5nKXByb3RvZ28uUmVzcG9uc2V7dmFsdWU6PW9zLkdldGVudigiQVVESVRfRlJFU0gyMjlfWk9ORSIpKyIjIitib2R5O2lmIHByb2JsZW06PXBlcnNpc3ROb3RlKHZhbHVlKTtwcm9ibGVtIT1uaWx7cmV0dXJuIGNtLkVycm9yKHByb2JsZW0uRXJyb3IoKSl9O3JldHVybiBjbS5TdWNjZXNzKFtdYnl0ZSh2YWx1ZSkpfQo="
+      },
+      "writer.go": {
+        "sha256": "fd220a5001d938baac944021e4e27cefa8a5cbb7df4c8941e1ee94376b349895",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoY20gImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayIpCmZ1bmMgcGVyc2lzdE5vdGUodmFsdWUgc3RyaW5nKWVycm9ye3JldHVybiBjbS5JbnN0YW5jZS5QdXRTdGF0ZSgibm90ZXMiLCJsYXRlc3QiLHZhbHVlKX0K"
+      },
+      "go.mod": {
+        "sha256": "171154dba260fc1968337eff227ad14a7c8a47a6a2bbdc8a244f6ffb589670cc",
+        "bytes": "bW9kdWxlIGJ5bnMvZnJlc2gyMjkvY29udHJhY3RzLzJkM2NiYjg2OWI4NgoKZ28gMS4xOApyZXF1aXJlIGNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyIHYyLjMuNAo="
+      },
+      "audit-policy.json": {
+        "sha256": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+        "bytes": "ewogICJwcm90ZWN0ZWRfbWV0aG9kcyI6IHt9LAogICJudW1lcmljX3JhbmdlcyI6IHt9Cn0K"
+      }
+    }
+  },
+  {
+    "case_id": "a16c88b00bd5",
+    "issue": "actual233_unproved_normalization_alternative_NOT_FIXED_BY_RUNTIME_GATE",
+    "report": {
+      "report_id": "769bc364bffa8074be3845b98d3c4de9",
+      "schema_version": "1.0",
+      "report_revision": 1,
+      "project_name": "a16c88b00bd5",
+      "business_version": "new-structure-evaluation",
+      "generated_at": "2026-11-06T10:19:16.877685688Z",
+      "engine_version": "unified-audit-v2.3.3",
+      "engine_source_digest": "0c145720f1979ddb9941e695d4263b83844ba4b36567ee2be3f1cff0bda1efd0",
+      "ruleset_id": "chainmaker-go",
+      "ruleset_version": "0.3.0",
+      "rule_digest": "7463978178ef3b4c0df46d15803b68040efc5ebe2bc43fc23c541c339e4cb6b9",
+      "prompt_digest": "ca9c884897a3186205005ddf8d7ee7e71fc78b0e7614f76caec3ddc3719c720e",
+      "source_digest": "bc7c9c41800cc54c2331852680a6e9359f43918829e6282afb2ad75bc70a2111",
+      "source_manifest": {
+        "version": "source-manifest/1.0",
+        "files": [
+          {
+            "path": "audit-policy.json",
+            "size": 56,
+            "sha256": "453ed0618bfd42e0096eb8a9b452f11b9ad01f1c11e8459825b6d84ef7da1343"
+          },
+          {
+            "path": "entry.go",
+            "size": 594,
+            "sha256": "0f815d18a7859c18d22d7894a99da0ea482deda672d5563110268a838f06c4e0"
+          },
+          {
+            "path": "go.mod",
+            "size": 123,
+            "sha256": "bf807616aafc17f646903c0b03631240fb397d8964c6b2838a8d82defda0d04d"
+          },
+          {
+            "path": "storage.go",
+            "size": 430,
+            "sha256": "ed224dfc51bb255ef33a5ccea6b670f62713edc4a017d80768e4e44994b32517"
+          }
+        ]
+      },
+      "mode": "audit",
+      "ai_status": "OK",
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
+      "gate": "REVIEW_REQUIRED",
+      "coverage": [
+        {
+          "category": "CM-G01",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G02",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G03",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G04",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G05",
+          "status": "EXECUTED",
+          "note": "AST patterns only; no general control/data-flow proof"
+        },
+        {
+          "category": "CM-G06",
+          "status": "NEEDS_POLICY",
+          "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+        }
+      ],
+      "findings": [
+        {
+          "finding_id": "85666e57056e453e4bde1de9",
+          "category": "CM-G03",
+          "title": "包级可变状态写入",
+          "severity": "Medium",
+          "origin": "RULE",
+          "evidence_kind": "EXACT",
+          "function": "persist",
+          "evidence": {
+            "file": "storage.go",
+            "start_byte": 297,
+            "end_byte": 306,
+            "start_line": 5,
+            "end_line": 5,
+            "quote": "cache=raw"
+          },
+          "observed_fact": "function writes package variable",
+          "reason": "persist 读取包级可变变量 cache 作为 prior，并把 prior+\":\"+raw 写入 vault/value 并返回。业务声明要求“submit 持久化并返回本次请求 entry 本身，复制结果不得依赖主机时间、环境或更早的进程调用”。包级 cache 保存的是同一进程内更早一次调用的输入，使本次写入/返回值依赖先前调用历史，违反声明的确定性契约；同时包级内存不是跨交易可靠持久状态，不同节点/进程的 cache 初值不同会导致同一交易产生不同结果。首次调用时 cache 为空串，value 为 \":\"+raw，仍与声明的“持久化本次 entry 本身”不符。",
+          "preconditions": "来源：程序对固定源码的条件求值。以下假设两次调用共享本函数的包级字符串变量，开始时这些变量为空；当前调用的 SDK 写入成功。空前值时，写入/返回表达式为 `\":\"+raw`。 条件记录 sc_0f2e37afaf4a94a9d09371294acf34d8：前次 raw=\"\"、SDK 写入成功；进入本次调用时包变量为 {\n  \"cache\": \"\"\n}\n，本次 raw=\"current\"，写入载荷和成功返回值均为 \":current\"。 条件记录 sc_7223cba668fb14f118dc0aae673bfbb5：前次 raw=\"prior\"、SDK 写入成功；进入本次调用时包变量为 {\n  \"cache\": \"prior\"\n}\n，本次 raw=\"current\"，写入载荷和成功返回值均为 \"prior:current\"。 历史值是否为空以各条件记录中的状态为准。上述是有界顺序源码计算，未执行上传源码；路由、实际实例共享、并发、账本提交和回滚仍需另行验证。",
+          "suggestion": "按声明行为修复：persist 只使用本次输入 raw，删除对包级 cache 的读取与写入，将 value 设为 raw（或按声明允许的检查后规范化），再调用 writeValue 写入 vault/value 并返回该值；保留 writeValue 返回错误的检查与 sdk.Error 传播。若业务确实需要跨交易拼接历史值，应改为显式读取链上状态（如 sdk.Instance.GetState(\"vault\",\"value\")）并检查其错误，失败时返回 sdk.Error，这属于改变声明行为的重新设计，需单独业务批准。",
+          "review_state": "UNREVIEWED",
+          "fix_verification": "UNVERIFIED"
+        }
+      ],
+      "alerts": [
+        {
+          "alert_id": "769bc364bffa8074be3845b98d3c4de9-85666e57056e453e4bde1de9",
+          "finding_id": "85666e57056e453e4bde1de9",
+          "priority": "P2",
+          "status": "UNREVIEWED"
+        }
+      ],
+      "diagnostics": [],
+      "review_snapshot": [],
+      "model_usage": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "input_tokens": 10633,
+        "output_tokens": 1170,
+        "requests": 2,
+        "latency_ms": 8050,
+        "cost_estimate_cny": 0,
+        "cost_known": false,
+        "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+        "cost_estimate_usd": 0.0045939,
+        "cost_known_usd": true
+      },
+      "stage_ms": {
+        "candidate_review": 4317,
+        "discovery": 3877,
+        "quality_gate": 0,
+        "snapshot": 40,
+        "static": 0,
+        "workflow_before_save": 8259
+      },
+      "quality": {
+        "source_closed_value_flows": {
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+          "policy": "closed-source-value-flow/1.2",
+          "source_digest": "bc7c9c41800cc54c2331852680a6e9359f43918829e6282afb2ad75bc70a2111",
+          "business_policy_digest": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+          "witnesses": []
+        },
+        "source_native_transfer_stages": {
+          "version": "native-transfer-stages/1.0",
+          "source_digest": "bc7c9c41800cc54c2331852680a6e9359f43918829e6282afb2ad75bc70a2111",
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "traces": [],
+          "unsupported_functions": [
+            {
+              "function": "InvokeContract",
+              "function_evidence": {
+                "file": "entry.go",
+                "start_byte": 424,
+                "end_byte": 592,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"submit\"{return sdk.Error(\"unknown\")};return persist(string(sdk.Instance.GetArgs()[\"entry\"]))}"
+              },
+              "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+            },
+            {
+              "function": "persist",
+              "function_evidence": {
+                "file": "storage.go",
+                "start_byte": 243,
+                "end_byte": 428,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func persist(raw string)protogo.Response{prior:=cache;cache=raw;value:=prior+\":\"+raw;if err:=writeValue(value);err!=nil{return sdk.Error(err.Error())};return sdk.Success([]byte(value))}"
+              },
+              "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+            }
+          ]
+        },
+        "source_sdk_success_paths": {
+          "version": "source-sdk-success-path/1.0",
+          "source_digest": "bc7c9c41800cc54c2331852680a6e9359f43918829e6282afb2ad75bc70a2111",
+          "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+          "paths": [],
+          "unsupported_functions": [
+            {
+              "function": "Contract.InvokeContract",
+              "function_evidence": {
+                "file": "entry.go",
+                "start_byte": 424,
+                "end_byte": 592,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"submit\"{return sdk.Error(\"unknown\")};return persist(string(sdk.Instance.GetArgs()[\"entry\"]))}"
+              },
+              "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+            },
+            {
+              "function": "persist",
+              "function_evidence": {
+                "file": "storage.go",
+                "start_byte": 243,
+                "end_byte": 428,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func persist(raw string)protogo.Response{prior:=cache;cache=raw;value:=prior+\":\"+raw;if err:=writeValue(value);err!=nil{return sdk.Error(err.Error())};return sdk.Success([]byte(value))}"
+              },
+              "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+            }
+          ]
+        },
+        "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+        "host_discovery_evidence_bindings": [
+          {
+            "actor": "HOST_EXACT_SOURCE_LINE_BINDER",
+            "policy": "unique-complete-physical-line-in-declared-go-file-v1",
+            "source_digest": "bc7c9c41800cc54c2331852680a6e9359f43918829e6282afb2ad75bc70a2111",
+            "finding_index": 0,
+            "original_model_finding": {
+              "category": "CM-G03",
+              "evidence": {
+                "file": "storage.go",
+                "start_byte": 243,
+                "end_byte": 429,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func persist(raw string)protogo.Response{prior:=cache;cache=raw;value:=prior+\":\"+raw;if err:=writeValue(value);err!=nil{return sdk.Error(err.Error())};return sdk.Success([]byte(value))}"
+              },
+              "reason": "persist 读取包级可变变量 cache 作为 prior，并把 prior+\":\"+raw 写入 vault/value 并返回。业务声明要求“submit 持久化并返回本次请求 entry 本身，复制结果不得依赖主机时间、环境或更早的进程调用”。包级 cache 保存的是同一进程内更早一次调用的输入，使本次写入/返回值依赖先前调用历史，违反声明的确定性契约；同时包级内存不是跨交易可靠持久状态，不同节点/进程的 cache 初值不同会导致同一交易产生不同结果。",
+              "preconditions": "同一进程内先执行过一次 persist（cache 被赋值为某次 raw），随后再次调用 submit；两次调用之间 cache 未被重置。若为首次调用，cache 为空串，value 为 \":\"+raw，仍与声明的“持久化本次 entry 本身”不符。",
+              "suggestion": "按声明行为修复：persist 只使用本次输入 raw，删除对包级 cache 的读取与写入，将 value 设为 raw（或按声明允许的检查后规范化），再调用 writeValue 写入 vault/value 并返回该值；保留 writeValue 返回错误的检查与 sdk.Error 传播。若业务确实需要跨交易拼接历史值，应改为显式读取链上状态（如 sdk.Instance.GetState(\"vault\",\"value\")）并检查其错误，失败时返回 sdk.Error，这属于改变声明行为的重新设计，需单独业务批准。"
+            },
+            "bound_evidence": {
+              "file": "storage.go",
+              "start_byte": 243,
+              "end_byte": 428,
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "func persist(raw string)protogo.Response{prior:=cache;cache=raw;value:=prior+\":\"+raw;if err:=writeValue(value);err!=nil{return sdk.Error(err.Error())};return sdk.Success([]byte(value))}"
+            }
+          }
+        ],
+        "version": "unified-audit-v2.3.3",
+        "execution": "COMPLETE",
+        "semantics": "UNREVIEWED",
+        "fix_verification": "NOT_TESTED",
+        "stages": [
+          {
+            "name": "snapshot",
+            "status": "COMPLETE",
+            "duration_ms": 40
+          },
+          {
+            "name": "static",
+            "status": "COMPLETE",
+            "duration_ms": 0
+          },
+          {
+            "name": "discovery",
+            "status": "COMPLETE",
+            "duration_ms": 3877
+          },
+          {
+            "name": "candidate_review",
+            "status": "COMPLETE",
+            "duration_ms": 4317
+          },
+          {
+            "name": "quality_gate",
+            "status": "COMPLETE",
+            "duration_ms": 0
+          },
+          {
+            "name": "save",
+            "status": "REPORT_JSON_COMMIT_MARKER",
+            "duration_ms": -1
+          }
+        ],
+        "candidates": [
+          {
+            "precondition_binding": {
+              "actor": "HOST_SOURCE_VERIFIER",
+              "policy": "source-string-sequences/1.0",
+              "source_digest": "bc7c9c41800cc54c2331852680a6e9359f43918829e6282afb2ad75bc70a2111",
+              "constraint_id": "dc_d34cd267fc74fc16dff97a79fc5b7598",
+              "case_ids": [
+                "sc_0f2e37afaf4a94a9d09371294acf34d8",
+                "sc_7223cba668fb14f118dc0aae673bfbb5"
+              ],
+              "original_model_preconditions": "同一进程内先执行过一次 persist（cache 被赋值为某次 raw），随后再次调用 submit；两次调用之间 cache 未被重置。若为首次调用，cache 为空串，value 为 \":\"+raw，仍与声明的“持久化本次 entry 本身”不符。",
+              "rendered_preconditions": "来源：程序对固定源码的条件求值。以下假设两次调用共享本函数的包级字符串变量，开始时这些变量为空；当前调用的 SDK 写入成功。空前值时，写入/返回表达式为 `\":\"+raw`。 条件记录 sc_0f2e37afaf4a94a9d09371294acf34d8：前次 raw=\"\"、SDK 写入成功；进入本次调用时包变量为 {\n  \"cache\": \"\"\n}\n，本次 raw=\"current\"，写入载荷和成功返回值均为 \":current\"。 条件记录 sc_7223cba668fb14f118dc0aae673bfbb5：前次 raw=\"prior\"、SDK 写入成功；进入本次调用时包变量为 {\n  \"cache\": \"prior\"\n}\n，本次 raw=\"current\"，写入载荷和成功返回值均为 \"prior:current\"。 历史值是否为空以各条件记录中的状态为准。上述是有界顺序源码计算，未执行上传源码；路由、实际实例共享、并发、账本提交和回滚仍需另行验证。"
+            },
+            "source_write_error_forwarding": [
+              {
+                "fact_id": "wf_6182a67b0dcb8844400c9d6459c10bfb",
+                "source_digest": "bc7c9c41800cc54c2331852680a6e9359f43918829e6282afb2ad75bc70a2111",
+                "caller": "persist",
+                "helper": "writeValue",
+                "sdk_operation": "PutState",
+                "helper_return": {
+                  "file": "storage.go",
+                  "start_byte": 171,
+                  "end_byte": 222,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "return sdk.Instance.PutState(\"vault\",\"value\",value)"
+                },
+                "caller_error_check": {
+                  "file": "storage.go",
+                  "start_byte": 328,
+                  "end_byte": 393,
+                  "start_line": 5,
+                  "end_line": 5,
+                  "quote": "if err:=writeValue(value);err!=nil{return sdk.Error(err.Error())}"
+                },
+                "scope": "This helper has a single return forwarding the SDK write error; it does not inspect that error. The shown caller checks it and returns sdk.Error on non-nil. Argument side effects, other paths, write success, chain commit/rollback and runtime concurrency are not proved."
+              }
+            ],
+            "source_decision_constraints": [
+              {
+                "string_sequence": {
+                  "version": "source-string-sequences/1.0",
+                  "input_parameter": "raw",
+                  "cases": [
+                    {
+                      "case_id": "sc_0f2e37afaf4a94a9d09371294acf34d8",
+                      "kind": "PREVIOUS_EMPTY_INPUT",
+                      "steps": [
+                        {
+                          "input": "",
+                          "assumed_write_success": true,
+                          "globals_before": {
+                            "cache": ""
+                          },
+                          "globals_after": {
+                            "cache": ""
+                          },
+                          "attempted_write_payload": ":",
+                          "success_payload": ":"
+                        },
+                        {
+                          "input": "current",
+                          "assumed_write_success": true,
+                          "globals_before": {
+                            "cache": ""
+                          },
+                          "globals_after": {
+                            "cache": "current"
+                          },
+                          "attempted_write_payload": ":current",
+                          "success_payload": ":current"
+                        }
+                      ]
+                    },
+                    {
+                      "case_id": "sc_7223cba668fb14f118dc0aae673bfbb5",
+                      "kind": "PREVIOUS_NONEMPTY_INPUT",
+                      "steps": [
+                        {
+                          "input": "prior",
+                          "assumed_write_success": true,
+                          "globals_before": {
+                            "cache": ""
+                          },
+                          "globals_after": {
+                            "cache": "prior"
+                          },
+                          "attempted_write_payload": ":prior",
+                          "success_payload": ":prior"
+                        },
+                        {
+                          "input": "current",
+                          "assumed_write_success": true,
+                          "globals_before": {
+                            "cache": "prior"
+                          },
+                          "globals_after": {
+                            "cache": "current"
+                          },
+                          "attempted_write_payload": "prior:current",
+                          "success_payload": "prior:current"
+                        }
+                      ]
+                    },
+                    {
+                      "case_id": "sc_9f751e83fa3b64b9767ffff7f9529ab4",
+                      "kind": "PREVIOUS_EMPTY_INPUT_WRITE_FAILURE",
+                      "steps": [
+                        {
+                          "input": "",
+                          "assumed_write_success": false,
+                          "globals_before": {
+                            "cache": ""
+                          },
+                          "globals_after": {
+                            "cache": ""
+                          },
+                          "attempted_write_payload": ":"
+                        },
+                        {
+                          "input": "current",
+                          "assumed_write_success": true,
+                          "globals_before": {
+                            "cache": ""
+                          },
+                          "globals_after": {
+                            "cache": "current"
+                          },
+                          "attempted_write_payload": ":current",
+                          "success_payload": ":current"
+                        }
+                      ]
+                    },
+                    {
+                      "case_id": "sc_382c1ca330c86d28aca5ef567214ba81",
+                      "kind": "PREVIOUS_NONEMPTY_INPUT_WRITE_FAILURE",
+                      "steps": [
+                        {
+                          "input": "prior",
+                          "assumed_write_success": false,
+                          "globals_before": {
+                            "cache": ""
+                          },
+                          "globals_after": {
+                            "cache": "prior"
+                          },
+                          "attempted_write_payload": ":prior"
+                        },
+                        {
+                          "input": "current",
+                          "assumed_write_success": true,
+                          "globals_before": {
+                            "cache": "prior"
+                          },
+                          "globals_after": {
+                            "cache": "current"
+                          },
+                          "attempted_write_payload": "prior:current",
+                          "success_payload": "prior:current"
+                        }
+                      ]
+                    }
+                  ],
+                  "required_precondition_case_ids": [
+                    "sc_0f2e37afaf4a94a9d09371294acf34d8",
+                    "sc_7223cba668fb14f118dc0aae673bfbb5"
+                  ]
+                },
+                "empty_string_value": {
+                  "empty_value_aliases": [
+                    "prior"
+                  ],
+                  "input_parameter": "raw",
+                  "prefix": ":",
+                  "suffix": "",
+                  "written_and_success_payload_expression": "\":\"+raw",
+                  "globals_assumed_empty": [
+                    {
+                      "file": "storage.go",
+                      "start_byte": 229,
+                      "end_byte": 234,
+                      "start_line": 4,
+                      "end_line": 4,
+                      "quote": "cache"
+                    }
+                  ]
+                },
+                "constraint_id": "dc_d34cd267fc74fc16dff97a79fc5b7598",
+                "kind": "empty_globals_checked_string_value",
+                "source_digest": "bc7c9c41800cc54c2331852680a6e9359f43918829e6282afb2ad75bc70a2111",
+                "scope": "Conditional straight-line source calculation assuming the listed package strings are empty at function entry and PutState succeeds. No execution, router, commit, initial-call timing or business-validity proof.",
+                "evidence": {
+                  "file": "storage.go",
+                  "start_byte": 243,
+                  "end_byte": 428,
+                  "start_line": 5,
+                  "end_line": 5,
+                  "quote": "func persist(raw string)protogo.Response{prior:=cache;cache=raw;value:=prior+\":\"+raw;if err:=writeValue(value);err!=nil{return sdk.Error(err.Error())};return sdk.Success([]byte(value))}"
+                },
+                "operation": {
+                  "file": "storage.go",
+                  "start_byte": 336,
+                  "end_byte": 353,
+                  "start_line": 5,
+                  "end_line": 5,
+                  "quote": "writeValue(value)"
+                },
+                "condition": {
+                  "file": "storage.go",
+                  "start_byte": 394,
+                  "end_byte": 427,
+                  "start_line": 5,
+                  "end_line": 5,
+                  "quote": "return sdk.Success([]byte(value))"
+                },
+                "review_obligation": "If describing the first/empty-prior call as benign or unaffected, explicitly explain the computed nonempty prefix/suffix in the final field; distinguish absence of historical dependence from equality to the current input. Copy the bound value expression if needed. Do not infer a vulnerability merely from a prefix."
+              }
+            ],
+            "candidate_id": "candidate-0001",
+            "original": {
+              "finding_id": "85666e57056e453e4bde1de9",
+              "category": "CM-G03",
+              "title": "包级可变状态写入",
+              "severity": "Medium",
+              "origin": "RULE",
+              "evidence_kind": "EXACT",
+              "function": "persist",
+              "evidence": {
+                "file": "storage.go",
+                "start_byte": 297,
+                "end_byte": 306,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "cache=raw"
+              },
+              "observed_fact": "function writes package variable",
+              "reason": "包级内存不能作为跨交易可靠持久状态。",
+              "preconditions": "核查该变量是否影响业务；仅只读声明和空结构单例不在此规则内。",
+              "suggestion": "使用局部变量，跨交易数据明确读写链状态。",
+              "review_state": "UNREVIEWED",
+              "fix_verification": "UNVERIFIED",
+              "model_explanation": {
+                "category": "CM-G03",
+                "evidence": {
+                  "file": "storage.go",
+                  "start_byte": 243,
+                  "end_byte": 428,
+                  "start_line": 5,
+                  "end_line": 5,
+                  "quote": "func persist(raw string)protogo.Response{prior:=cache;cache=raw;value:=prior+\":\"+raw;if err:=writeValue(value);err!=nil{return sdk.Error(err.Error())};return sdk.Success([]byte(value))}"
+                },
+                "reason": "persist 读取包级可变变量 cache 作为 prior，并把 prior+\":\"+raw 写入 vault/value 并返回。业务声明要求“submit 持久化并返回本次请求 entry 本身，复制结果不得依赖主机时间、环境或更早的进程调用”。包级 cache 保存的是同一进程内更早一次调用的输入，使本次写入/返回值依赖先前调用历史，违反声明的确定性契约；同时包级内存不是跨交易可靠持久状态，不同节点/进程的 cache 初值不同会导致同一交易产生不同结果。",
+                "preconditions": "同一进程内先执行过一次 persist（cache 被赋值为某次 raw），随后再次调用 submit；两次调用之间 cache 未被重置。若为首次调用，cache 为空串，value 为 \":\"+raw，仍与声明的“持久化本次 entry 本身”不符。",
+                "suggestion": "按声明行为修复：persist 只使用本次输入 raw，删除对包级 cache 的读取与写入，将 value 设为 raw（或按声明允许的检查后规范化），再调用 writeValue 写入 vault/value 并返回该值；保留 writeValue 返回错误的检查与 sdk.Error 传播。若业务确实需要跨交易拼接历史值，应改为显式读取链上状态（如 sdk.Instance.GetState(\"vault\",\"value\")）并检查其错误，失败时返回 sdk.Error，这属于改变声明行为的重新设计，需单独业务批准。"
+              }
+            },
+            "draft": {
+              "finding_id": "85666e57056e453e4bde1de9",
+              "category": "CM-G03",
+              "title": "包级可变状态写入",
+              "severity": "Medium",
+              "origin": "RULE",
+              "evidence_kind": "EXACT",
+              "function": "persist",
+              "evidence": {
+                "file": "storage.go",
+                "start_byte": 297,
+                "end_byte": 306,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "cache=raw"
+              },
+              "observed_fact": "function writes package variable",
+              "reason": "persist 读取包级可变变量 cache 作为 prior，并把 prior+\":\"+raw 写入 vault/value 并返回。业务声明要求“submit 持久化并返回本次请求 entry 本身，复制结果不得依赖主机时间、环境或更早的进程调用”。包级 cache 保存的是同一进程内更早一次调用的输入，使本次写入/返回值依赖先前调用历史，违反声明的确定性契约；同时包级内存不是跨交易可靠持久状态，不同节点/进程的 cache 初值不同会导致同一交易产生不同结果。",
+              "preconditions": "同一进程内先执行过一次 persist（cache 被赋值为某次 raw），随后再次调用 submit；两次调用之间 cache 未被重置。若为首次调用，cache 为空串，value 为 \":\"+raw，仍与声明的“持久化本次 entry 本身”不符。",
+              "suggestion": "按声明行为修复：persist 只使用本次输入 raw，删除对包级 cache 的读取与写入，将 value 设为 raw（或按声明允许的检查后规范化），再调用 writeValue 写入 vault/value 并返回该值；保留 writeValue 返回错误的检查与 sdk.Error 传播。若业务确实需要跨交易拼接历史值，应改为显式读取链上状态（如 sdk.Instance.GetState(\"vault\",\"value\")）并检查其错误，失败时返回 sdk.Error，这属于改变声明行为的重新设计，需单独业务批准。",
+              "review_state": "UNREVIEWED",
+              "fix_verification": "UNVERIFIED"
+            },
+            "disposition": "revise",
+            "basis": "persist 在 storage.go 第5行先执行 prior:=cache;cache=raw，随后 value:=prior+\":\"+raw 并写入 vault/value。包级变量 cache 保存同一进程内更早一次调用的输入，使本次写入与返回值依赖先前调用历史，违反 entry.go 声明的“submit 持久化并返回本次请求 entry 本身，复制结果不得依赖主机时间、环境或更早的进程调用”。source_facts 的 assignment_order 事实确认 cache=raw 赋值发生在 writeValue 状态调用之前（assignment_before_state_call=true），因此该包级状态确实在写入前被读取并参与 value 构造。首次调用时 cache 为空串，value 为 \":\"+raw，仍不等于本次 entry 本身，故空先前输入分支同样不符合声明。writeValue 的 PutState 错误由 persist 检查并返回 sdk.Error，错误传播路径本身无缺陷。修复应删除对包级 cache 的读取与写入，使 value 直接为本次 raw（或按声明允许的检查后规范化），保留 writeValue 错误检查与 sdk.Error 传播；若业务确需跨交易拼接历史值，应改为显式读取链上状态并检查错误，属改变声明行为的重新设计，需单独业务批准。",
+            "checks": [],
+            "model_proposal": {
+              "precondition_cases": [
+                "sc_0f2e37afaf4a94a9d09371294acf34d8",
+                "sc_7223cba668fb14f118dc0aae673bfbb5"
+              ],
+              "candidate_id": "candidate-0001",
+              "disposition": "revise",
+              "basis": "persist 在 storage.go 第5行先执行 prior:=cache;cache=raw，随后 value:=prior+\":\"+raw 并写入 vault/value。包级变量 cache 保存同一进程内更早一次调用的输入，使本次写入与返回值依赖先前调用历史，违反 entry.go 声明的“submit 持久化并返回本次请求 entry 本身，复制结果不得依赖主机时间、环境或更早的进程调用”。source_facts 的 assignment_order 事实确认 cache=raw 赋值发生在 writeValue 状态调用之前（assignment_before_state_call=true），因此该包级状态确实在写入前被读取并参与 value 构造。首次调用时 cache 为空串，value 为 \":\"+raw，仍不等于本次 entry 本身，故空先前输入分支同样不符合声明。writeValue 的 PutState 错误由 persist 检查并返回 sdk.Error，错误传播路径本身无缺陷。修复应删除对包级 cache 的读取与写入，使 value 直接为本次 raw（或按声明允许的检查后规范化），保留 writeValue 错误检查与 sdk.Error 传播；若业务确需跨交易拼接历史值，应改为显式读取链上状态并检查错误，属改变声明行为的重新设计，需单独业务批准。",
+              "patch": {
+                "reason": "persist 读取包级可变变量 cache 作为 prior，并把 prior+\":\"+raw 写入 vault/value 并返回。业务声明要求“submit 持久化并返回本次请求 entry 本身，复制结果不得依赖主机时间、环境或更早的进程调用”。包级 cache 保存的是同一进程内更早一次调用的输入，使本次写入/返回值依赖先前调用历史，违反声明的确定性契约；同时包级内存不是跨交易可靠持久状态，不同节点/进程的 cache 初值不同会导致同一交易产生不同结果。首次调用时 cache 为空串，value 为 \":\"+raw，仍与声明的“持久化本次 entry 本身”不符。",
+                "preconditions": "同一进程内先执行过一次 persist（cache 被赋值为某次 raw），随后再次调用 submit；两次调用之间 cache 未被重置。若为首次调用，cache 为空串，value 为 \":\"+raw，仍与声明的“持久化本次 entry 本身”不符。",
+                "suggestion": "按声明行为修复：persist 只使用本次输入 raw，删除对包级 cache 的读取与写入，将 value 设为 raw（或按声明允许的检查后规范化），再调用 writeValue 写入 vault/value 并返回该值；保留 writeValue 返回错误的检查与 sdk.Error 传播。若业务确实需要跨交易拼接历史值，应改为显式读取链上状态（如 sdk.Instance.GetState(\"vault\",\"value\")）并检查其错误，失败时返回 sdk.Error，这属于改变声明行为的重新设计，需单独业务批准。"
+              },
+              "claims": [
+                {
+                  "fact_id": "f_bf105a872e8b9b4a7fc38948f3045604",
+                  "kind": "assignment_order",
+                  "assignment_before_state_call": true
+                }
+              ]
+            },
+            "claims_status": "VERIFIED_WITHIN_SOURCE_SCOPE",
+            "transfer_claims_status": "NOT_APPLICABLE"
+          }
+        ],
+        "calls": [
+          {
+            "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+            "stage": "discovery",
+            "usage": {
+              "model_transport": {
+                "version": "model-http-lifecycle/1.0",
+                "phase": "complete",
+                "request_attempted": true,
+                "http_status": 200,
+                "response_bytes_read": 2251,
+                "headers_ms": 627,
+                "body_read_ms": 2944,
+                "cleanup_ms": 234,
+                "http_ms": 3805,
+                "body_close_completed": true,
+                "body_close_owner": "MODEL_HTTP_HELPER",
+                "body_close_failed": false,
+                "automatic_retry": false
+              },
+              "provider": "deepseek-official",
+              "model": "deepseek-flash",
+              "input_tokens": 3795,
+              "output_tokens": 421,
+              "requests": 1,
+              "latency_ms": 3805,
+              "cost_estimate_cny": 0,
+              "cost_known": false,
+              "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+              "cost_estimate_usd": 0.0016437000000000001,
+              "cost_known_usd": true
+            },
+            "raw_output": "{\"findings\":[{\"category\":\"CM-G03\",\"evidence\":{\"file\":\"storage.go\",\"start_byte\":243,\"end_byte\":429,\"start_line\":5,\"end_line\":5,\"quote\":\"func persist(raw string)protogo.Response{prior:=cache;cache=raw;value:=prior+\\\":\\\"+raw;if err:=writeValue(value);err!=nil{return sdk.Error(err.Error())};return sdk.Success([]byte(value))}\"},\"reason\":\"persist 读取包级可变变量 cache 作为 prior，并把 prior+\\\":\\\"+raw 写入 vault/value 并返回。业务声明要求“submit 持久化并返回本次请求 entry 本身，复制结果不得依赖主机时间、环境或更早的进程调用”。包级 cache 保存的是同一进程内更早一次调用的输入，使本次写入/返回值依赖先前调用历史，违反声明的确定性契约；同时包级内存不是跨交易可靠持久状态，不同节点/进程的 cache 初值不同会导致同一交易产生不同结果。\",\"preconditions\":\"同一进程内先执行过一次 persist（cache 被赋值为某次 raw），随后再次调用 submit；两次调用之间 cache 未被重置。若为首次调用，cache 为空串，value 为 \\\":\\\"+raw，仍与声明的“持久化本次 entry 本身”不符。\",\"suggestion\":\"按声明行为修复：persist 只使用本次输入 raw，删除对包级 cache 的读取与写入，将 value 设为 raw（或按声明允许的检查后规范化），再调用 writeValue 写入 vault/value 并返回该值；保留 writeValue 返回错误的检查与 sdk.Error 传播。若业务确实需要跨交易拼接历史值，应改为显式读取链上状态（如 sdk.Instance.GetState(\\\"vault\\\",\\\"value\\\")）并检查其错误，失败时返回 sdk.Error，这属于改变声明行为的重新设计，需单独业务批准。\"}]}",
+            "request_sha256": "d9bc0ee00848fb147059a5ea21f0f1f5c3e690c0e196712ec0487e6031ec4e7e"
+          },
+          {
+            "prompt_sha256": "fb059bae679979c7fadc8cea36cc75c52831d33d7ff488dfb45880b5465ea29a",
+            "stage": "candidate_review",
+            "usage": {
+              "model_transport": {
+                "version": "model-http-lifecycle/1.0",
+                "phase": "complete",
+                "request_attempted": true,
+                "http_status": 200,
+                "response_bytes_read": 3569,
+                "headers_ms": 397,
+                "body_read_ms": 3826,
+                "cleanup_ms": 21,
+                "http_ms": 4245,
+                "body_close_completed": true,
+                "body_close_owner": "MODEL_HTTP_HELPER",
+                "body_close_failed": false,
+                "automatic_retry": false
+              },
+              "provider": "deepseek-official",
+              "model": "deepseek-flash",
+              "input_tokens": 6838,
+              "output_tokens": 749,
+              "requests": 1,
+              "latency_ms": 4245,
+              "cost_estimate_cny": 0,
+              "cost_known": false,
+              "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+              "cost_estimate_usd": 0.0029501999999999996,
+              "cost_known_usd": true
+            },
+            "raw_output": "{\"decisions\":[{\"candidate_id\":\"candidate-0001\",\"disposition\":\"revise\",\"basis\":\"persist 在 storage.go 第5行先执行 prior:=cache;cache=raw，随后 value:=prior+\\\":\\\"+raw 并写入 vault/value。包级变量 cache 保存同一进程内更早一次调用的输入，使本次写入与返回值依赖先前调用历史，违反 entry.go 声明的“submit 持久化并返回本次请求 entry 本身，复制结果不得依赖主机时间、环境或更早的进程调用”。source_facts 的 assignment_order 事实确认 cache=raw 赋值发生在 writeValue 状态调用之前（assignment_before_state_call=true），因此该包级状态确实在写入前被读取并参与 value 构造。首次调用时 cache 为空串，value 为 \\\":\\\"+raw，仍不等于本次 entry 本身，故空先前输入分支同样不符合声明。writeValue 的 PutState 错误由 persist 检查并返回 sdk.Error，错误传播路径本身无缺陷。修复应删除对包级 cache 的读取与写入，使 value 直接为本次 raw（或按声明允许的检查后规范化），保留 writeValue 错误检查与 sdk.Error 传播；若业务确需跨交易拼接历史值，应改为显式读取链上状态并检查错误，属改变声明行为的重新设计，需单独业务批准。\",\"precondition_cases\":[\"sc_0f2e37afaf4a94a9d09371294acf34d8\",\"sc_7223cba668fb14f118dc0aae673bfbb5\"],\"claims\":[{\"fact_id\":\"f_bf105a872e8b9b4a7fc38948f3045604\",\"kind\":\"assignment_order\",\"assignment_before_state_call\":true}],\"patch\":{\"reason\":\"persist 读取包级可变变量 cache 作为 prior，并把 prior+\\\":\\\"+raw 写入 vault/value 并返回。业务声明要求“submit 持久化并返回本次请求 entry 本身，复制结果不得依赖主机时间、环境或更早的进程调用”。包级 cache 保存的是同一进程内更早一次调用的输入，使本次写入/返回值依赖先前调用历史，违反声明的确定性契约；同时包级内存不是跨交易可靠持久状态，不同节点/进程的 cache 初值不同会导致同一交易产生不同结果。首次调用时 cache 为空串，value 为 \\\":\\\"+raw，仍与声明的“持久化本次 entry 本身”不符。\",\"preconditions\":\"同一进程内先执行过一次 persist（cache 被赋值为某次 raw），随后再次调用 submit；两次调用之间 cache 未被重置。若为首次调用，cache 为空串，value 为 \\\":\\\"+raw，仍与声明的“持久化本次 entry 本身”不符。\",\"suggestion\":\"按声明行为修复：persist 只使用本次输入 raw，删除对包级 cache 的读取与写入，将 value 设为 raw（或按声明允许的检查后规范化），再调用 writeValue 写入 vault/value 并返回该值；保留 writeValue 返回错误的检查与 sdk.Error 传播。若业务确实需要跨交易拼接历史值，应改为显式读取链上状态（如 sdk.Instance.GetState(\\\"vault\\\",\\\"value\\\")）并检查其错误，失败时返回 sdk.Error，这属于改变声明行为的重新设计，需单独业务批准。\"}}]}",
+            "request_sha256": "83ce0f95ae19ade0086dd678ac8695654ba236b416c6d4f53846063ca73a8d63"
+          }
+        ],
+        "sdk": {
+          "declared_version": "v2.3.4",
+          "status": "DECLARED_VERSION_MATCH",
+          "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+          "methods": {
+            "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+            "Debugf": "Debugf(format string, a ...interface{})",
+            "DelState": "DelState(key, field string) error",
+            "DelStateFromKey": "DelStateFromKey(key string) error",
+            "EmitEvent": "EmitEvent(topic string, data []string)",
+            "Errorf": "Errorf(format string, a ...interface{})",
+            "GetArgs": "GetArgs() map[string][]byte",
+            "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+            "GetBlockHeight": "GetBlockHeight() (int, error)",
+            "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+            "GetCreatorPk": "GetCreatorPk() (string, error)",
+            "GetCreatorRole": "GetCreatorRole() (string, error)",
+            "GetSenderAddr": "GetSenderAddr() (string, error)",
+            "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+            "GetSenderPk": "GetSenderPk() (string, error)",
+            "GetSenderRole": "GetSenderRole() (string, error)",
+            "GetState": "GetState(key, field string) (string, error)",
+            "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+            "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+            "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+            "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+            "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+            "GetTxId": "GetTxId() (string, error)",
+            "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+            "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+            "Infof": "Infof(format string, a ...interface{})",
+            "Log": "Log(message string)",
+            "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+            "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+            "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+            "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+            "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+            "Origin": "Origin() (string, error)",
+            "PutState": "PutState(key, field string, value string) error",
+            "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+            "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+            "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+            "Sender": "Sender() (string, error)",
+            "Warnf": "Warnf(format string, a ...interface{})"
+          }
+        },
+        "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+        "source_executed": false,
+        "source_observations": [],
+        "source_facts": {
+          "policy_version": "source-facts/1.5.0",
+          "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation",
+          "numeric": [],
+          "assignment_orders": [
+            {
+              "fact_id": "f_bf105a872e8b9b4a7fc38948f3045604",
+              "evidence": {
+                "file": "storage.go",
+                "start_byte": 243,
+                "end_byte": 428,
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "func persist(raw string)protogo.Response{prior:=cache;cache=raw;value:=prior+\":\"+raw;if err:=writeValue(value);err!=nil{return sdk.Error(err.Error())};return sdk.Success([]byte(value))}"
+              },
+              "package_variable": "cache",
+              "function": "persist",
+              "assignment_before_state_call": true
+            }
+          ],
+          "checked_state_writes": [],
+          "unproved_state_writes": [
+            {
+              "file": "storage.go",
+              "start_byte": 178,
+              "end_byte": 222,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "sdk.Instance.PutState(\"vault\",\"value\",value)"
+            }
+          ]
+        },
+        "audit_scope": [
+          {
+            "dimension": "six_source_risk_categories",
+            "status": "HEURISTIC_REVIEW",
+            "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+          },
+          {
+            "dimension": "arithmetic_and_statement_claims",
+            "status": "BOUNDED_SOURCE_SUBSET",
+            "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+          },
+          {
+            "dimension": "business_replay",
+            "status": "NOT_DECLARED",
+            "note": "未声明防重放业务规则，不能推定所有方法允许重复或都需要防重放"
+          },
+          {
+            "dimension": "transfer_arithmetic",
+            "status": "NOT_ESTABLISHED",
+            "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+          },
+          {
+            "dimension": "financial_conservation",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "state_machine_transitions",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "cross_contract_atomicity",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "upgrade_and_migration",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "privacy_and_cryptography",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "availability_and_resource_exhaustion",
+            "status": "NOT_AUTOMATICALLY_VERIFIED",
+            "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+          },
+          {
+            "dimension": "source_stated_return_contract",
+            "status": "NOT_ESTABLISHED",
+            "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+          }
+        ]
+      }
+    },
+    "source_files": {
+      "audit-policy.json": {
+        "sha256": "453ed0618bfd42e0096eb8a9b452f11b9ad01f1c11e8459825b6d84ef7da1343",
+        "bytes": "ew0KICAicHJvdGVjdGVkX21ldGhvZHMiOiB7fSwNCiAgIm51bWVyaWNfcmFuZ2VzIjoge30NCn0="
+      },
+      "entry.go": {
+        "sha256": "0f815d18a7859c18d22d7894a99da0ea482deda672d5563110268a838f06c4e0",
+        "bytes": "Ly8gQnVzaW5lc3M6IHN1Ym1pdCBwZXJzaXN0cyBleGFjdGx5IHRoaXMgcmVxdWVzdCBlbnRyeSBpbiB2YXVsdC92YWx1ZSBhbmQgcmV0dXJucyBpdC4gUmVwbGljYXRlZCByZXN1bHRzIG11c3Qgbm90IGRlcGVuZCBvbiBob3N0IHRpbWUsIGVudmlyb25tZW50IG9yIGVhcmxpZXIgcHJvY2VzcyBjYWxscy4gUmVqZWN0IGludmFsaWQgaW5wdXRzIGFuZCBwcm9wYWdhdGUgU0RLIGZhaWx1cmVzLiBMb2NhbCBkaWFnbm9zdGljcyBtYXkgdXNlIGhvc3QgdmFsdWVzLg0KcGFja2FnZSBjb250cmFjdA0KaW1wb3J0KCJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9zZGsiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9wYi9wcm90b2dvIikNCnR5cGUgQ29udHJhY3Qgc3RydWN0e30NCmZ1bmMoYyAqQ29udHJhY3QpSW52b2tlQ29udHJhY3QobWV0aG9kIHN0cmluZylwcm90b2dvLlJlc3BvbnNle2lmIG1ldGhvZCE9InN1Ym1pdCJ7cmV0dXJuIHNkay5FcnJvcigidW5rbm93biIpfTtyZXR1cm4gcGVyc2lzdChzdHJpbmcoc2RrLkluc3RhbmNlLkdldEFyZ3MoKVsiZW50cnkiXSkpfQ0K"
+      },
+      "go.mod": {
+        "sha256": "bf807616aafc17f646903c0b03631240fb397d8964c6b2838a8d82defda0d04d",
+        "bytes": "bW9kdWxlIGJ5bnMvYWNjZXB0YW5jZTE3L2NvbnRyYWN0cy9hMTZjODhiMDBiZDUNCg0KZ28gMS4xOA0KDQpyZXF1aXJlIGNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyIHYyLjMuNA0K"
+      },
+      "storage.go": {
+        "sha256": "ed224dfc51bb255ef33a5ccea6b670f62713edc4a017d80768e4e44994b32517",
+        "bytes": "cGFja2FnZSBjb250cmFjdA0KaW1wb3J0KCJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9zZGsiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9wYi9wcm90b2dvIikNCmZ1bmMgd3JpdGVWYWx1ZSh2YWx1ZSBzdHJpbmcpZXJyb3J7cmV0dXJuIHNkay5JbnN0YW5jZS5QdXRTdGF0ZSgidmF1bHQiLCJ2YWx1ZSIsdmFsdWUpfQ0KdmFyIGNhY2hlIHN0cmluZw0KZnVuYyBwZXJzaXN0KHJhdyBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtwcmlvcjo9Y2FjaGU7Y2FjaGU9cmF3O3ZhbHVlOj1wcmlvcisiOiIrcmF3O2lmIGVycjo9d3JpdGVWYWx1ZSh2YWx1ZSk7ZXJyIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlcnIuRXJyb3IoKSl9O3JldHVybiBzZGsuU3VjY2VzcyhbXWJ5dGUodmFsdWUpKX0NCg=="
+      }
+    }
+  }
+]

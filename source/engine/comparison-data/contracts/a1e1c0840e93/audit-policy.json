@@ -1,0 +1,5 @@
+{
+  "protected_methods": {
+    "record": "authorize"
+  }
+}

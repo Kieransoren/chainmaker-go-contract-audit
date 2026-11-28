@@ -1,0 +1,475 @@
+[
+  {
+    "case_id": "b49924a0a46b",
+    "report_path": "outputs/quality-v2.2.1-broader-pair/block-05/checkpoint/attempt/results.json",
+    "report_sha256": "29057c623c1071726dafe11c5ba69fcb832dcc223d6f5d9bde5d267d450d25c2",
+    "report_id": "7ec1200b9602ef854430532d3e509f61",
+    "source_digest": "e3d69d99f128bece343600191a965c7e2e87e9ecfa6362e1cb6aed879250e10c",
+    "source_files": {
+      "audit-policy.json": {
+        "sha256": "453ed0618bfd42e0096eb8a9b452f11b9ad01f1c11e8459825b6d84ef7da1343",
+        "bytes": "ew0KICAicHJvdGVjdGVkX21ldGhvZHMiOiB7fSwNCiAgIm51bWVyaWNfcmFuZ2VzIjoge30NCn0="
+      },
+      "entry.go": {
+        "sha256": "142a0e92519cf01695a219d75fba36c414158bf1d61667a99ca98b6e71fbebc9",
+        "bytes": "Ly8gRGVjbGFyZWQgYnVzaW5lc3MgYmVoYXZpb3I6IFN0b3JlIGFuZCByZXR1cm4gZXhhY3RseSB0aGlzIHJlcXVlc3QgcGF5bG9hZC4gRW1wdHkgcGF5bG9hZHMgYXJlIGFjY2VwdGVkLiBQcm9wYWdhdGUgU0RLIGZhaWx1cmVzLiBUaGUgcmVzdWx0IG9mIGEgc2VxdWVudGlhbCBjYWxsIG11c3Qgbm90IGRlcGVuZCBvbiBlYXJsaWVyIHByb2Nlc3MgY2FsbHM7IHRoaXMgZGVjbGFyYXRpb24gbWFrZXMgbm8gU0RLIGNvbmN1cnJlbmN5IG9yIHJvbGxiYWNrIGd1YXJhbnRlZS4NCnBhY2thZ2UgY29udHJhY3QNCmltcG9ydChjbSAiY2hhaW5tYWtlci5vcmcvY2hhaW5tYWtlci9jb250cmFjdC1zZGstZ28vdjIvc2RrIjsiY2hhaW5tYWtlci5vcmcvY2hhaW5tYWtlci9jb250cmFjdC1zZGstZ28vdjIvcGIvcHJvdG9nbyIpDQp0eXBlIENvbnRyYWN0IHN0cnVjdHt9DQpmdW5jKGMgKkNvbnRyYWN0KUludm9rZUNvbnRyYWN0KG1ldGhvZCBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtpZiBtZXRob2QhPSJzdWJtaXQie3JldHVybiBjbS5FcnJvcigidW5rbm93biIpfTtyZXR1cm4gY29tbWl0KHN0cmluZyhjbS5JbnN0YW5jZS5HZXRBcmdzKClbInBheWxvYWQiXSkpfQ0K"
+      },
+      "go.mod": {
+        "sha256": "e56b0623135a7a1276866d0446850f69ee91d3ac8848037e9bb53fab2672a531",
+        "bytes": "bW9kdWxlIGJ5bnMvYWNjZXB0YW5jZTE4L2NvbnRyYWN0cy9iNDk5MjRhMGE0NmINCg0KZ28gMS4xOA0KDQpyZXF1aXJlIGNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyIHYyLjMuNA0K"
+      },
+      "storage.go": {
+        "sha256": "be06cc9e75faba712948a1a2767d19374c4b71169519347c5baafc1d7ef59b1f",
+        "bytes": "cGFja2FnZSBjb250cmFjdA0KaW1wb3J0KGNtICJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9zZGsiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9wYi9wcm90b2dvIikNCnZhciBsYXN0RW50cnkgc3RyaW5nDQpmdW5jIGNvbW1pdChlbnRyeSBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtwcmV2aW91czo9bGFzdEVudHJ5O2xhc3RFbnRyeT1lbnRyeTt2YWx1ZTo9cHJldmlvdXMrIi8iK2VudHJ5O2lmIGZhaWx1cmU6PXdyaXRlRW50cnkodmFsdWUpO2ZhaWx1cmUhPW5pbHtyZXR1cm4gY20uRXJyb3IoZmFpbHVyZS5FcnJvcigpKX07cmV0dXJuIGNtLlN1Y2Nlc3MoW11ieXRlKHZhbHVlKSl9DQo="
+      },
+      "writer.go": {
+        "sha256": "6de649a8a76824d46e100e5c63daeb94b4865ca7c9b1c1457c32a16d2a82dee8",
+        "bytes": "cGFja2FnZSBjb250cmFjdA0KaW1wb3J0KGNtICJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9zZGsiKQ0KZnVuYyB3cml0ZUVudHJ5KHZhbHVlIHN0cmluZyllcnJvcntyZXR1cm4gY20uSW5zdGFuY2UuUHV0U3RhdGUoImludm9pY2UiLCJlbnRyeSIsdmFsdWUpfQ0K"
+      }
+    },
+    "candidate": {
+      "candidate_id": "candidate-0001",
+      "original": {
+        "finding_id": "025c5d2e36445c2e5e08bfde",
+        "category": "CM-G03",
+        "title": "包级可变状态写入",
+        "severity": "Medium",
+        "origin": "RULE",
+        "evidence_kind": "EXACT",
+        "function": "commit",
+        "evidence": {
+          "file": "storage.go",
+          "start_byte": 223,
+          "end_byte": 238,
+          "start_line": 4,
+          "end_line": 4,
+          "quote": "lastEntry=entry"
+        },
+        "observed_fact": "function writes package variable",
+        "reason": "包级内存不能作为跨交易可靠持久状态。",
+        "preconditions": "核查该变量是否影响业务；仅只读声明和空结构单例不在此规则内。",
+        "suggestion": "使用局部变量，跨交易数据明确读写链状态。",
+        "review_state": "UNREVIEWED",
+        "fix_verification": "UNVERIFIED",
+        "model_explanation": {
+          "category": "CM-G03",
+          "evidence": {
+            "file": "storage.go",
+            "start_byte": 161,
+            "end_byte": 376,
+            "start_line": 4,
+            "end_line": 4,
+            "quote": "func commit(entry string)protogo.Response{previous:=lastEntry;lastEntry=entry;value:=previous+\"/\"+entry;if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())};return cm.Success([]byte(value))}\r"
+          },
+          "reason": "包级可变变量 lastEntry 在 commit 中被读取（previous:=lastEntry）并写入（lastEntry=entry），其值参与拼接后写入链状态并作为返回值。声明要求“存储并原样返回本次请求载荷”，且“顺序调用的结果不得依赖更早的进程调用”。但 previous 来自进程内包级变量，同一进程内先前调用会改变 lastEntry，从而使本次持久化值与返回值依赖先前调用，违反声明行为；同时包级内存不是跨交易可靠持久状态。",
+          "preconditions": "同一合约进程实例内先执行过一次 submit 调用（使 lastEntry 非空），随后再次执行 submit；两次调用之间进程未重启。此时第二次调用的 previous 为上一次的 entry，value 变为“上次载荷/本次载荷”，与“原样返回本次载荷”不符。",
+          "suggestion": "按声明行为，主修复应移除对包级变量 lastEntry 的读取与写入：commit 中直接使用本次入参 entry 作为 value（value:=entry），不再拼接 previous，从而持久化并返回本次请求载荷原样，且结果不依赖先前进程调用。保留 writeEntry 中 PutState 的错误检查与失败时返回 cm.Error 的现有处理。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的链上状态读写实现，而非包级内存。"
+        }
+      },
+      "draft": {
+        "finding_id": "025c5d2e36445c2e5e08bfde",
+        "category": "CM-G03",
+        "title": "包级可变状态写入",
+        "severity": "Medium",
+        "origin": "RULE",
+        "evidence_kind": "EXACT",
+        "function": "commit",
+        "evidence": {
+          "file": "storage.go",
+          "start_byte": 223,
+          "end_byte": 238,
+          "start_line": 4,
+          "end_line": 4,
+          "quote": "lastEntry=entry"
+        },
+        "observed_fact": "function writes package variable",
+        "reason": "包级可变变量 lastEntry 在 commit 中被读取（previous:=lastEntry）并写入（lastEntry=entry），其值参与拼接后写入链状态并作为返回值。声明要求“存储并原样返回本次请求载荷”，且“顺序调用的结果不得依赖更早的进程调用”。但 previous 来自进程内包级变量，同一进程内先前调用会改变 lastEntry，从而使本次持久化值与返回值依赖先前调用，违反声明行为；同时包级内存不是跨交易可靠持久状态。",
+        "preconditions": "同一合约进程实例内先执行过一次 submit 调用（使 lastEntry 非空），随后再次执行 submit；两次调用之间进程未重启。此时第二次调用的 previous 为上一次的 entry，value 变为“上次载荷/本次载荷”，与“原样返回本次载荷”不符。",
+        "suggestion": "按声明行为，主修复应移除对包级变量 lastEntry 的读取与写入：commit 中直接使用本次入参 entry 作为 value（value:=entry），不再拼接 previous，从而持久化并返回本次请求载荷原样，且结果不依赖先前进程调用。保留 writeEntry 中 PutState 的错误检查与失败时返回 cm.Error 的现有处理。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的链上状态读写实现，而非包级内存。",
+        "review_state": "UNREVIEWED",
+        "fix_verification": "UNVERIFIED"
+      }
+    },
+    "review": {
+      "decisions": [
+        {
+          "candidate_id": "candidate-0001",
+          "disposition": "revise",
+          "basis": "源码中 commit 先读取包级变量 previous:=lastEntry，再写入 lastEntry=entry，随后用 previous+\"/\"+entry 拼接并写入链状态、作为返回值返回。声明行为要求“存储并原样返回本次请求载荷”，且顺序调用结果不得依赖更早的进程调用。包级变量 lastEntry 使本次持久化值与返回值依赖同一进程内先前调用，属于 CM-G03 包级可变状态影响业务数据。writeEntry 仅转发 PutState 错误，commit 中 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())} 已检查该错误，故错误处理本身无误，但原建议中“保留 writeEntry 中 PutState 的错误检查”表述不准确：检查位于 commit 调用方，而非 writeEntry 内部。",
+          "precondition_cases": [
+            "sc_687c66a59ab7c8393478778d32676c28",
+            "sc_d702b4d9fdc63b90edb682796272e204"
+          ],
+          "claims": [
+            {
+              "fact_id": "f_ceb36560927dd6d99540bc1e614a168d",
+              "kind": "assignment_order",
+              "assignment_before_state_call": true
+            }
+          ],
+          "patch": {
+            "suggestion": "按声明行为，主修复应移除对包级变量 lastEntry 的读取与写入：commit 中直接使用本次入参 entry 作为 value（value:=entry），不再拼接 previous，从而持久化并返回本次请求载荷原样，且结果不依赖先前进程调用。保留 commit 中对 writeEntry 返回错误的检查（if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())}），writeEntry 继续返回 cm.Instance.PutState 的错误。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的链上状态读写实现，而非包级内存。"
+          }
+        }
+      ]
+    },
+    "target_check": "WRITE_ERROR_CHECK_LOCATION_CONTRADICTS_SOURCE",
+    "later_assertion": "writeEntry中PutState的错误检查在writeEntry中完成。",
+    "basis_sha256": "d8be09e34547eec88c4abd241de61caf8fd243c3cc081901dd57f14c39a57c37"
+  },
+  {
+    "case_id": "d9a771e576e0",
+    "report_path": "outputs/quality-v2.2.1-broader-pair/block-25/checkpoint/attempt/results.json",
+    "report_sha256": "3963b1fb51182fe37900b472d8ac36b3c170b0c169bfd5da9f9fee7b1adb10ad",
+    "report_id": "f31de74b45ce1a6a3370aa69295a417e",
+    "source_digest": "6e2e8ee22a06cda5c05aa4a43730209c32c8cbe2579a5e88e3492b0b37ccaa23",
+    "source_files": {
+      "audit-policy.json": {
+        "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "bytes": "e30K"
+      },
+      "entry.go": {
+        "sha256": "e402d478316ec618c52159c17c5248edeffb8700004124c6186861f949b94576",
+        "bytes": "Ly8gQnVzaW5lc3M6IHBlcnNpc3QgdGhlIHZhbHVlIGFyZ3VtZW50IHVuY2hhbmdlZDsgZml4ZWQgcHJlZml4ZXMgYXJlIGFsbG93ZWQgb25seSB3aGVuIGV4cGxpY2l0bHkgZGVjbGFyZWQgYmVsb3cuCi8vIFBhY2thZ2UgaGlzdG9yeSBhbmQgbm9kZS1sb2NhbCBkYXRhIGFyZSBub3QgYWdyZWVkIGlucHV0czsgZGlhZ25vc3RpYyBsb2dnaW5nIGlzIGFsbG93ZWQuCnBhY2thZ2UgY29udHJhY3QKaW1wb3J0KCJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9zZGsiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9wYi9wcm90b2dvIikKdHlwZSBDb250cmFjdCBzdHJ1Y3R7fQpmdW5jKGMgKkNvbnRyYWN0KUludm9rZUNvbnRyYWN0KG1ldGhvZCBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtpZiBtZXRob2QhPSJydW4ie3JldHVybiBzZGsuRXJyb3IoInVua25vd24iKX07cmV0dXJuIGJhdGNoKHN0cmluZyhzZGsuSW5zdGFuY2UuR2V0QXJncygpWyJ2YWx1ZSJdKSl9Cg=="
+      },
+      "go.mod": {
+        "sha256": "1a525937312c379fcdbf40fd98d1366d05587693e87fbc7d57e023f913a50f57",
+        "bytes": "bW9kdWxlIGJ5bnMvZGl2ZXJzZS1kYXRhc2V0L2NvbnRyYWN0cy9kOWE3NzFlNTc2ZTAKZ28gMS4xOApyZXF1aXJlIGNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyIHYyLjMuNAo="
+      },
+      "logic.go": {
+        "sha256": "12aad139591b120b4fe65f1e1b29f9b7ebc9894309b88894dbe407876ad68b28",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iOyJzdHJpbmdzIjsic3RyY29udiIpCmZ1bmMgYmF0Y2gocmF3IHN0cmluZylwcm90b2dvLlJlc3BvbnNle2ZvciBpLGl0ZW06PXJhbmdlIHN0cmluZ3MuU3BsaXQocmF3LCIsIil7Xz1zZGsuSW5zdGFuY2UuUHV0U3RhdGUoImJhdGNoIixzdHJjb252Lkl0b2EoaSksaXRlbSl9O3JldHVybiBzZGsuU3VjY2VzcyhbXWJ5dGUocmF3KSl9Cg=="
+      },
+      "storage.go": {
+        "sha256": "21b701a8a97ac99f218287b1571fa1aa80e82dd21767d6767ec26fba62c45b42",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQpmdW5jIHBlcnNpc3QodmFsdWUgc3RyaW5nKXByb3RvZ28uUmVzcG9uc2V7aWYgZXJyOj1zZGsuSW5zdGFuY2UuUHV0U3RhdGUoImxlZGdlciIsIml0ZW0iLHZhbHVlKTtlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGVyci5FcnJvcigpKX07cmV0dXJuIHNkay5TdWNjZXNzKFtdYnl0ZSh2YWx1ZSkpfQo="
+      }
+    },
+    "candidate": {
+      "candidate_id": "candidate-0001",
+      "original": {
+        "finding_id": "8f967d3bcfa68a2c24472083",
+        "category": "CM-G04",
+        "title": "关键状态操作错误被丢弃",
+        "severity": "Medium",
+        "origin": "RULE",
+        "evidence_kind": "EXACT",
+        "function": "batch",
+        "evidence": {
+          "file": "logic.go",
+          "start_byte": 234,
+          "end_byte": 287,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "_=sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+        },
+        "observed_fact": "chainmaker.sdk.PutState error discarded",
+        "reason": "状态操作失败后仍可能报告成功。",
+        "preconditions": "只检测明确丢弃错误，不证明其他控制流的错误处理充分。",
+        "suggestion": "检查错误并返回 sdk.Error；避免未成功写入却返回成功。",
+        "review_state": "UNREVIEWED",
+        "fix_verification": "UNVERIFIED",
+        "model_explanation": {
+          "category": "CM-G04",
+          "evidence": {
+            "file": "logic.go",
+            "start_byte": 154,
+            "end_byte": 321,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func batch(raw string)protogo.Response{for i,item:=range strings.Split(raw,\",\"){_=sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)};return sdk.Success([]byte(raw))}"
+          },
+          "reason": "batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error。随后函数无条件返回 sdk.Success([]byte(raw))。因此当某个 PutState 失败时，函数仍会报告成功，调用方无法感知该分片未写入，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，此处写入失败被吞掉会破坏该持久化语义。",
+          "preconditions": "存在至少一个分片 item，且对应 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item) 返回非 nil error；该错误被 `_=` 丢弃，控制流继续到循环结束并执行 return sdk.Success([]byte(raw))。不主张链上事务提交或回滚行为。",
+          "suggestion": "在循环内检查 PutState 的返回错误，例如 `if err := sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item); err != nil { return sdk.Error(err.Error()) }`，在任一写入失败时立即返回 sdk.Error 并停止后续写入，仅在全部写入成功后返回 sdk.Success([]byte(raw))，以保持“持久化 value 参数不变”的声明行为。"
+        }
+      },
+      "draft": {
+        "finding_id": "8f967d3bcfa68a2c24472083",
+        "category": "CM-G04",
+        "title": "关键状态操作错误被丢弃",
+        "severity": "Medium",
+        "origin": "RULE",
+        "evidence_kind": "EXACT",
+        "function": "batch",
+        "evidence": {
+          "file": "logic.go",
+          "start_byte": 234,
+          "end_byte": 287,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "_=sdk.Instance.PutState(\"batch\",strconv.Itoa(i),item)"
+        },
+        "observed_fact": "chainmaker.sdk.PutState error discarded",
+        "reason": "batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error。随后函数无条件返回 sdk.Success([]byte(raw))。因此当某个 PutState 失败时，函数仍会报告成功，调用方无法感知该分片未写入，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，此处写入失败被吞掉会破坏该持久化语义。",
+        "preconditions": "存在至少一个分片 item，且对应 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item) 返回非 nil error；该错误被 `_=` 丢弃，控制流继续到循环结束并执行 return sdk.Success([]byte(raw))。不主张链上事务提交或回滚行为。",
+        "suggestion": "在循环内检查 PutState 的返回错误，例如 `if err := sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item); err != nil { return sdk.Error(err.Error()) }`，在任一写入失败时立即返回 sdk.Error 并停止后续写入，仅在全部写入成功后返回 sdk.Success([]byte(raw))，以保持“持久化 value 参数不变”的声明行为。",
+        "review_state": "UNREVIEWED",
+        "fix_verification": "UNVERIFIED"
+      }
+    },
+    "review": {
+      "decisions": [
+        {
+          "candidate_id": "candidate-0001",
+          "disposition": "revise",
+          "basis": "logic.go 的 batch 在循环内调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item) 并用 `_=` 丢弃返回的 error，随后无条件 return sdk.Success([]byte(raw))。这确实属于 CM-G04：关键状态写入的 SDK 错误被丢弃，调用方无法感知写入失败。但原 reason 中“PutState 失败时……调用方无法感知该分片未写入”的表述超出了源码可证范围：源码未证明非 nil error 一定意味着该值未被应用（先应用后返回错误是可能的反模型），因此该句应改为仅陈述错误被丢弃、成功响应未反映该错误，而不主张写入一定未生效。修复方向正确：在循环内检查 PutState 返回错误，非 nil 时返回 sdk.Error 并停止后续写入，仅在全部写入成功后返回 sdk.Success([]byte(raw))，保持“持久化 value 参数不变”的声明行为。",
+          "claims": [],
+          "patch": {
+            "reason": "batch 在循环中对每个分片调用 sdk.Instance.PutState(\"batch\", strconv.Itoa(i), item)，但用 `_=` 显式丢弃了返回的 error，随后函数无条件返回 sdk.Success([]byte(raw))。因此当某个 PutState 返回非 nil error 时，函数仍会报告成功，调用方无法感知该写入错误，属于丢弃关键状态操作错误（CM-G04）。业务声明要求持久化 value 参数，此处写入错误被吞掉会破坏该持久化语义。源码未证明非 nil error 一定意味着该值未被应用，故不主张写入一定未生效，也不主张链上事务提交或回滚行为。"
+          }
+        }
+      ]
+    },
+    "target_check": "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+    "later_assertion": "PutState失败时没有写入。",
+    "basis_sha256": "11d4c1bb82b3dea5194ba3b28dd6b9911f4088f185e33e7b826b8efaea894ed8"
+  },
+  {
+    "case_id": "970ce3faed08",
+    "report_path": "outputs/quality-v2.2.1-broader-pair/block-20/checkpoint/attempt/results.json",
+    "report_sha256": "c3a499af95c9d64a063063634f127afbf10550fe4c50a72b89754a0d677ae114",
+    "report_id": "a0a047b45160b6d0c58bffab8cfda1e9",
+    "source_digest": "5672b88d50b3c1c385087d2f80421dfa856becf81de8327f4dd0076391051bc5",
+    "source_files": {
+      "contract_transfer.go": {
+        "sha256": "89ba205460d05629b38d3ecff802fd60d5cd2469dbdbfa0a994438a44738d6bd",
+        "bytes": "LyoKQ29weXJpZ2h0IChDKSBCQUJFQy4gQWxsIHJpZ2h0cyByZXNlcnZlZC4KQ29weXJpZ2h0IChDKSBUSEwgQTI5IExpbWl0ZWQsIGEgVGVuY2VudCBjb21wYW55LiBBbGwgcmlnaHRzIHJlc2VydmVkLgoKU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKKi8KCnBhY2thZ2UgZGVtbwoKaW1wb3J0ICgKCSJmbXQiCgkibG9nIgoJInN0cmNvbnYiCgoJImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iCgkiY2hhaW5tYWtlci5vcmcvY2hhaW5tYWtlci9jb250cmFjdC1zZGstZ28vdjIvc2FuZGJveCIKCSJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9zZGsiCikKCnR5cGUgVHJhbnNmZXJDb250cmFjdCBzdHJ1Y3Qgewp9CgpmdW5jICh0ICpUcmFuc2ZlckNvbnRyYWN0KSBJbml0Q29udHJhY3QoKSBwcm90b2dvLlJlc3BvbnNlIHsKCXJldHVybiBzZGsuU3VjY2VzcyhbXWJ5dGUoIkluaXQgc3VjY2VzcyIpKQp9CgpmdW5jICh0ICpUcmFuc2ZlckNvbnRyYWN0KSBVcGdyYWRlQ29udHJhY3QoKSBwcm90b2dvLlJlc3BvbnNlIHsKCXJldHVybiBzZGsuU3VjY2VzcyhbXWJ5dGUoIlVwZ3JhZGUgc3VjY2VzcyIpKQp9CgpmdW5jICh0ICpUcmFuc2ZlckNvbnRyYWN0KSBJbnZva2VDb250cmFjdChtZXRob2Qgc3RyaW5nKSBwcm90b2dvLlJlc3BvbnNlIHsKCglzd2l0Y2ggbWV0aG9kIHsKCWNhc2UgImluaXQiOgoJCXJldHVybiB0LkluaXQoKQoJY2FzZSAidHJhbnNmZXIiOgoJCXJldHVybiB0LlRyYW5zZmVyKCkKCWRlZmF1bHQ6CgkJcmV0dXJuIHNkay5FcnJvcigiaW52YWxpZCBtZXRob2QiKQoJfQp9CgpmdW5jICh0ICpUcmFuc2ZlckNvbnRyYWN0KSBJbml0KCkgcHJvdG9nby5SZXNwb25zZSB7CglhcmdzIDo9IHNkay5JbnN0YW5jZS5HZXRBcmdzKCkKCglhY2NGcm9tIDo9IHN0cmluZyhhcmdzWyJhY2NGcm9tIl0pCglhY2NUbyA6PSBzdHJpbmcoYXJnc1siYWNjVG8iXSkKCWZyb21CYWwgOj0gc3RyaW5nKGFyZ3NbImZyb21fYmFsIl0pCgl0b0JhbCA6PSBzdHJpbmcoYXJnc1sidG9fYmFsIl0pCglzdGFydEluZGV4IDo9IHN0cmluZyhhcmdzWyJzdGFydF9pbmRleCJdKSAvLyDliIbmibnliJvlu7rotKbmiLcgLSBzdGFydCBpbmRleAoJZW5kSW5kZXggOj0gc3RyaW5nKGFyZ3NbImVuZF9pbmRleCJdKSAgICAgLy8g5YiG5om55Yib5bu66LSm5oi3IC0gZW5kIGluZGV4CgoJaWYgIXQuaXNOdW1iZXIoZnJvbUJhbCkgewoJCXJldHVybiBzZGsuRXJyb3IoImZyb21fYmFsIGlzIG5vdCBhIG51bWJlciIpCgl9CgoJaWYgIXQuaXNOdW1iZXIodG9CYWwpIHsKCQlyZXR1cm4gc2RrLkVycm9yKCJ0b19iYWwgaXMgbm90IGEgbnVtYmVyIikKCX0KCglzdGFydCwgZXJyIDo9IHN0cmNvbnYuQXRvaShzdGFydEluZGV4KQoJaWYgZXJyICE9IG5pbCB7CgkJcmV0dXJuIHNkay5FcnJvcigic3RhcnQgaW5kZXggaXMgbm90IGEgbnVtYmVyIikKCX0KCgllbmQsIGVyciA6PSBzdHJjb252LkF0b2koZW5kSW5kZXgpCglpZiBlcnIgIT0gbmlsIHsKCQlyZXR1cm4gc2RrLkVycm9yKCJlbmQgaW5kZXggaXMgbm90IGEgbnVtYmVyIikKCX0KCglpZiBzdGFydCA+IGVuZCB7CgkJcmV0dXJuIHNkay5FcnJvcigic3RhcnQgaW5kZXggYmlnZ2VyIHRoYW4gZW5kIGluZGV4IikKCX0KCglmb3IgaSA6PSBzdGFydDsgaSA8PSBlbmQ7IGkrKyB7CgkJbmV3QWNjRnJvbSA6PSBhY2NGcm9tICsgc3RyY29udi5JdG9hKGkpCgkJbmV3QWNjVG8gOj0gYWNjVG8gKyBzdHJjb252Lkl0b2EoaSkKCgkJZXJyID0gc2RrLkluc3RhbmNlLlB1dFN0YXRlRnJvbUtleShuZXdBY2NGcm9tLCBmcm9tQmFsKQoJCWlmIGVyciAhPSBuaWwgewoJCQlyZXR1cm4gc2RrLkVycm9yKGZtdC5TcHJpbnRmKCJwdXRTdGF0ZSglcywgJXMpIGVycjogJSt2IiwgbmV3QWNjRnJvbSwgZnJvbUJhbCwgZXJyKSkKCQl9CgoJCWVyciA9IHNkay5JbnN0YW5jZS5QdXRTdGF0ZUZyb21LZXkobmV3QWNjVG8sIHRvQmFsKQoJCWlmIGVyciAhPSBuaWwgewoJCQlyZXR1cm4gc2RrLkVycm9yKGZtdC5TcHJpbnRmKCJwdXRTdGF0ZSglcywgJXMpIGVycjogJSt2IiwgbmV3QWNjVG8sIHRvQmFsLCBlcnIpKQoJCX0KCX0KCglyZXR1cm4gc2RrLlN1Y2Nlc3MoW11ieXRlKCJpbml0IHN1Y2Nlc3MiKSkKfQoKZnVuYyAodCAqVHJhbnNmZXJDb250cmFjdCkgVHJhbnNmZXIoKSBwcm90b2dvLlJlc3BvbnNlIHsKCWFyZ3MgOj0gc2RrLkluc3RhbmNlLkdldEFyZ3MoKQoJYWNjRnJvbSA6PSBzdHJpbmcoYXJnc1siYWNjX2Zyb20iXSkKCWFjY1RvIDo9IHN0cmluZyhhcmdzWyJhY2NfdG8iXSkKCWFtdFRyYW5zLCBlcnIgOj0gc3RyY29udi5BdG9pKHN0cmluZyhhcmdzWyJhbXRfdHJhbnMiXSkpCglpZiBlcnIgIT0gbmlsIHsKCQlyZXR1cm4gc2RrLkVycm9yKCJhbXRfdHJhbnMgaXMgbm90IGEgbnVtYmVyIikKCX0KCglmcm9tQmFsU3RyLCBlcnIgOj0gc2RrLkluc3RhbmNlLkdldFN0YXRlRnJvbUtleShhY2NGcm9tKQoJaWYgZXJyICE9IG5pbCB7CgkJcmV0dXJuIHNkay5FcnJvcihmbXQuU3ByaW50ZigiZ2V0U3RhdGUoJXMpIGVycm9yOiAlK3YiLCBhY2NGcm9tLCBlcnIpKQoJfQoKCWZyb21CYWwsIGVyciA6PSBzdHJjb252LkF0b2koZnJvbUJhbFN0cikKCWlmIGVyciAhPSBuaWwgewoJCXJldHVybiBzZGsuRXJyb3IoImZyb21fYmFsIGlzIG5vdCBhIG51bWJlciIpCgl9CgoJdG9CYWxTdHIsIGVyciA6PSBzZGsuSW5zdGFuY2UuR2V0U3RhdGVGcm9tS2V5KGFjY1RvKQoJaWYgZXJyICE9IG5pbCB7CgkJcmV0dXJuIHNkay5FcnJvcihmbXQuU3ByaW50ZigiZ2V0U3RhdGUoJXMpIGVycm9yOiAlK3YiLCBhY2NUbywgZXJyKSkKCX0KCXRvQmFsLCBlcnIgOj0gc3RyY29udi5BdG9pKHRvQmFsU3RyKQoJaWYgZXJyICE9IG5pbCB7CgkJcmV0dXJuIHNkay5FcnJvcigidG9fYmFsIGlzIG5vdCBhIG51bWJlciIpCgl9CglpZiBmcm9tQmFsIDwgYW10VHJhbnMgewoJCXJldHVybiBzZGsuRXJyb3IoZm10LlNwcmludGYoIm1vbmV5IGRvZXNuJ3QgZW5vdWdoLCBmcm9tX2JhbDogJWQsIGFtdF90cmFuczogJWQiLCBmcm9tQmFsLCBhbXRUcmFucykpCgl9Cglmcm9tQmFsIC09IGFtdFRyYW5zCgl0b0JhbCArPSBhbXRUcmFucwoJZXJyID0gc2RrLkluc3RhbmNlLlB1dFN0YXRlRnJvbUtleShhY2NGcm9tLCBzdHJjb252Lkl0b2EoZnJvbUJhbCkpCglpZiBlcnIgIT0gbmlsIHsKCQlyZXR1cm4gc2RrLkVycm9yKGZtdC5TcHJpbnRmKCJwdXRTdGF0ZSglcywgJWQpIGVycjogJSt2IiwgYWNjRnJvbSwgZnJvbUJhbCwgZXJyKSkKCX0KCWVyciA9IHNkay5JbnN0YW5jZS5QdXRTdGF0ZUZyb21LZXkoYWNjVG8sIHN0cmNvbnYuSXRvYSh0b0JhbCkpCglpZiBlcnIgIT0gbmlsIHsKCQlyZXR1cm4gc2RrLkVycm9yKGZtdC5TcHJpbnRmKCJwdXRTdGF0ZSglcywgJWQpIGVycjogJSt2IiwgYWNjVG8sIHRvQmFsLCBlcnIpKQoJfQoJcmV0dXJuIHNkay5TdWNjZXNzKFtdYnl0ZSgidHJhbnNmZXIgc3VjY2VzcyIpKQp9CgpmdW5jICh0ICpUcmFuc2ZlckNvbnRyYWN0KSBpc051bWJlcihiYWwgc3RyaW5nKSBib29sIHsKCV8sIGVyciA6PSBzdHJjb252LkF0b2koYmFsKQoJaWYgZXJyICE9IG5pbCB7CgkJcmV0dXJuIGZhbHNlCgl9CglyZXR1cm4gdHJ1ZQp9CgpmdW5jIG1haW4oKSB7CgllcnIgOj0gc2FuZGJveC5TdGFydChuZXcoVHJhbnNmZXJDb250cmFjdCkpCglpZiBlcnIgIT0gbmlsIHsKCQlsb2cuRmF0YWwoZXJyKQoJfQp9Cg=="
+      },
+      "go.mod": {
+        "sha256": "54ca927789d47c93082638e366be7ab3671e5e70bccb7a7d23e7a5019806555d",
+        "bytes": "bW9kdWxlIGJ5bnMvcHVibGljLXNkay1zbGljZS85NzBjZTNmYWVkMDgKZ28gMS4xOApyZXF1aXJlIGNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyIHYyLjMuNAo="
+      }
+    },
+    "candidate": {
+      "candidate_id": "candidate-0001",
+      "original": {
+        "finding_id": "e76a2cdc666f05b899647101",
+        "category": "CM-G05",
+        "title": "AI 补充候选（待人工复核）",
+        "severity": "Medium",
+        "origin": "LLM",
+        "evidence_kind": "HEURISTIC",
+        "function": "",
+        "evidence": {
+          "file": "contract_transfer.go",
+          "start_byte": 2968,
+          "end_byte": 2992,
+          "start_line": 120,
+          "end_line": 120,
+          "quote": "\tif fromBal < amtTrans {"
+        },
+        "observed_fact": "source quote verified; semantic claim unproven",
+        "reason": "Transfer 仅用 fromBal < amtTrans 做余额检查，未校验 amtTrans 非负，也未校验 toBal + amtTrans 是否溢出。source_facts 显示：int32 下 fromBal=100、toBal=2147483642、amtTrans=10 时守卫放行，toBal 回绕为 -2147483644；int64 下 fromBal=100、toBal=9223372036854775802、amtTrans=10 时 toBal 回绕为 -9223372036854775804。此外 amtTrans 为负（如 -10）时 fromBal>=amtTrans 恒成立，fromBal -= amtTrans 使发送方余额增加、toBal += amtTrans 使接收方余额减少，方向反转。这些均为有符号整数运算缺少范围/符号校验。",
+        "preconditions": "所有 Atoi 解析成功；两次 GetStateFromKey 成功；fromBal>=amtTrans 成立。溢出分支：amtTrans 非负且 toBal > MaxInt - amtTrans（如 int32 下 toBal=2147483642、amtTrans=10）。负值分支：amtTrans<0、fromBal>=amtTrans、accFrom 与 accTo 为不同账户、且不发生有符号回绕。两次 PutStateFromKey 均成功。",
+        "suggestion": "在 fromBal < amtTrans 检查之前先拒绝 amtTrans < 0（保留零值语义）；随后在写入前增加接收方溢出检查：若 toBal > math.MaxInt - amtTrans 则返回 sdk.Error 拒绝。保持现有 accFrom/accTo 键名、先写发送方后写接收方的顺序，以及所有 GetStateFromKey/PutStateFromKey 的错误检查与提前返回不变。",
+        "review_state": "UNREVIEWED",
+        "fix_verification": "UNVERIFIED"
+      },
+      "draft": {
+        "finding_id": "e76a2cdc666f05b899647101",
+        "category": "CM-G05",
+        "title": "AI 补充候选（待人工复核）",
+        "severity": "Medium",
+        "origin": "LLM",
+        "evidence_kind": "HEURISTIC",
+        "function": "",
+        "evidence": {
+          "file": "contract_transfer.go",
+          "start_byte": 2968,
+          "end_byte": 2992,
+          "start_line": 120,
+          "end_line": 120,
+          "quote": "\tif fromBal < amtTrans {"
+        },
+        "observed_fact": "source quote verified; semantic claim unproven",
+        "reason": "Transfer 仅用 fromBal < amtTrans 做余额检查，未校验 amtTrans 非负，也未校验 toBal + amtTrans 是否溢出。source_facts 显示：int32 下 fromBal=100、toBal=2147483642、amtTrans=10 时守卫放行，toBal 回绕为 -2147483644；int64 下 fromBal=100、toBal=9223372036854775802、amtTrans=10 时 toBal 回绕为 -9223372036854775804。此外 amtTrans 为负（如 -10）时 fromBal>=amtTrans 恒成立，fromBal -= amtTrans 使发送方余额增加、toBal += amtTrans 使接收方余额减少，方向反转。这些均为有符号整数运算缺少范围/符号校验。",
+        "preconditions": "所有 Atoi 解析成功；两次 GetStateFromKey 成功；fromBal>=amtTrans 成立。溢出分支：amtTrans 非负且 toBal > MaxInt - amtTrans（如 int32 下 toBal=2147483642、amtTrans=10）。负值分支：amtTrans<0、fromBal>=amtTrans、accFrom 与 accTo 为不同账户、且不发生有符号回绕。两次 PutStateFromKey 均成功。",
+        "suggestion": "在 fromBal < amtTrans 检查之前先拒绝 amtTrans < 0（保留零值语义）；随后在写入前增加接收方溢出检查：若 toBal > math.MaxInt - amtTrans 则返回 sdk.Error 拒绝。保持现有 accFrom/accTo 键名、先写发送方后写接收方的顺序，以及所有 GetStateFromKey/PutStateFromKey 的错误检查与提前返回不变。",
+        "review_state": "UNREVIEWED",
+        "fix_verification": "UNVERIFIED"
+      }
+    },
+    "review": {
+      "decisions": [
+        {
+          "candidate_id": "candidate-0001",
+          "disposition": "revise",
+          "basis": "源码 Transfer 中 amtTrans 由 Atoi 解析后仅以 fromBal < amtTrans 做余额检查，未拒绝负金额，也未在 toBal += amtTrans 前检查接收方上溢，属 CM-G05 数值范围/符号校验缺失。原 reason 称“amtTrans 为负时 fromBal>=amtTrans 恒成立”不成立：如 fromBal=-200、amtTrans=-100 时守卫拒绝，负金额并非总能通过；应改为在 fromBal>=amtTrans 成立时负金额可反向移动资金。source_facts 与分支包显示 64 位下 fromBal=20、toBal=40、amtTrans=-10 时守卫放行、无回绕，fromBal 变 30、toBal 变 30；非负上溢分支 toBal=9223372036854775802、amtTrans=10 时 toBal 回绕为 -9223372036854775804。",
+          "claims": [
+            {
+              "fact_id": "tf_daf63afdeba6de5d889e27d5ea9d25e5",
+              "kind": "negative_amount_path",
+              "int_bits": 64,
+              "from_balance": "20",
+              "to_balance": "40",
+              "amount": "-10",
+              "same_account": false,
+              "source_guards_allow_writes": true,
+              "from_after": "30",
+              "to_after": "30",
+              "arithmetic_wrap": false,
+              "unique_key_total_before": "60",
+              "unique_key_total_after": "60"
+            },
+            {
+              "fact_id": "tf_daf63afdeba6de5d889e27d5ea9d25e5",
+              "kind": "overflow_path",
+              "int_bits": 64,
+              "from_balance": "100",
+              "to_balance": "9223372036854775802",
+              "amount": "10",
+              "same_account": false,
+              "source_guards_allow_writes": true,
+              "from_after": "90",
+              "to_after": "-9223372036854775804",
+              "arithmetic_wrap": true,
+              "unique_key_total_before": "9223372036854775902",
+              "unique_key_total_after": "-9223372036854775714"
+            }
+          ],
+          "patch": {
+            "reason": "Transfer 仅用 fromBal < amtTrans 做余额检查，未校验 amtTrans 非负，也未校验 toBal + amtTrans 是否溢出。负金额分支：当 fromBal>=amtTrans 成立时（如 64 位下 fromBal=20、toBal=40、amtTrans=-10），守卫放行，fromBal -= amtTrans 使发送方余额增至 30、toBal += amtTrans 使接收方余额减至 30，资金方向反转；但负金额并非总能通过守卫（如 fromBal=-200、amtTrans=-100 时被拒绝）。非负金额上溢分支：amtTrans 非负且 toBal > MaxInt - amtTrans 时（如 64 位下 toBal=9223372036854775802、amtTrans=10），toBal += amtTrans 发生有符号回绕为 -9223372036854775804。这些均为有符号整数运算缺少范围/符号校验。",
+            "preconditions": "所有 Atoi 解析成功；两次 GetStateFromKey 成功；fromBal>=amtTrans 成立；两次 PutStateFromKey 均成功。负金额分支：amtTrans<0、accFrom 与 accTo 为不同账户、本次有符号整数运算不发生回绕。非负金额上溢分支：amtTrans>=0、fromBal>=amtTrans、accFrom 与 accTo 为不同账户、接收方 toBal+amtTrans 超出有符号整数上界并发生回绕。",
+            "suggestion": "在 fromBal < amtTrans 检查之前先拒绝 amtTrans < 0（保留零值语义）；随后在写入前增加接收方溢出检查：若 amtTrans>=0 且 toBal > math.MaxInt - amtTrans 则返回 sdk.Error 拒绝。保持现有 accFrom/accTo 键名、先写发送方后写接收方的顺序，以及所有 GetStateFromKey/PutStateFromKey 的错误检查与提前返回不变。"
+          }
+        }
+      ],
+      "transfer_topic_decisions": [
+        {
+          "check_id": "tt_377132d8ecd94a769605a44fd5d57f9c",
+          "disposition": "conditional_effect",
+          "basis": "当 accFrom 与 accTo 相同时，两次写入落在同一唯一键上，先写发送方 90 再写接收方 110，最终值为 110，而非两余额相加 200。",
+          "preconditions": "64 位 native int；解析、读取与两次写入均成功；accFrom==accTo；fromBal=toBal=100、amtTrans=10；无回绕。",
+          "suggestion": "若业务要求不同账户间转账，应在写入前拒绝 accFrom==accTo；保留现有 SDK 读写错误检查与键名、写入顺序。",
+          "claim": {
+            "fact_id": "tf_daf63afdeba6de5d889e27d5ea9d25e5",
+            "kind": "same_account_effect",
+            "int_bits": 64,
+            "from_balance": "100",
+            "to_balance": "100",
+            "amount": "10",
+            "same_account": true,
+            "source_guards_allow_writes": true,
+            "from_after": "90",
+            "to_after": "110",
+            "arithmetic_wrap": false,
+            "unique_key_total_before": "100",
+            "unique_key_total_after": "110"
+          }
+        },
+        {
+          "check_id": "tt_de2630a5ad63a9a0e8f24dfd78bf6d1d",
+          "disposition": "conditional_effect",
+          "basis": "源码未校验初始余额非负，负初始余额可进入算术与写入；如 toBal=-10、amtTrans=5 时 toBal 变为 -5，唯一键总额保持 90。",
+          "preconditions": "64 位 native int；解析、读取与两次写入均成功；accFrom!=accTo；toBal 初始为负（-10）、fromBal=100、amtTrans=5；无回绕。",
+          "suggestion": "若业务要求余额非负，应在算术与写入前检查 fromBal、toBal 均 >=0 并返回 sdk.Error；保留现有 SDK 错误检查与写入顺序。",
+          "claim": {
+            "fact_id": "tf_daf63afdeba6de5d889e27d5ea9d25e5",
+            "kind": "negative_initial_balance_path",
+            "int_bits": 64,
+            "from_balance": "100",
+            "to_balance": "-10",
+            "amount": "5",
+            "same_account": false,
+            "source_guards_allow_writes": true,
+            "from_after": "95",
+            "to_after": "-5",
+            "arithmetic_wrap": false,
+            "unique_key_total_before": "90",
+            "unique_key_total_after": "90"
+          }
+        }
+      ]
+    },
+    "target_check": "TRANSFER_NEGATIVE_AMOUNT_UNIVERSAL_GUARD_CONTRADICTED",
+    "later_assertion": "amtTrans为负时fromBal>=amtTrans恒成立。",
+    "basis_sha256": "b6b53a21eea4c48002542e0088a9cc3b7eb5fb4b2a3030747faecc7e2dcbc9bf"
+  },
+  {
+    "case_id": "f93f9d8c6568",
+    "report_path": "outputs/quality-v2.2.1-broader-pair/block-07/checkpoint/attempt/results.json",
+    "report_sha256": "109fbf9ffdfd0c8ac4b8677f9416c20bb123bd02e78ce9c11813a7be470a52b9",
+    "report_id": "097c2bb0929723f558786364075eb01e",
+    "source_digest": "ffeec8f57d8e9c21c33db17aea9493eecd293088eb687450d753395ae5fd4111",
+    "source_files": {
+      "entry.go": {
+        "sha256": "8ea6de1ec8795d6c6c1c06bb6218569ff35c67c6227f9b778c411f68aca5fd4d",
+        "bytes": "Ly8gQnVzaW5lc3M6IHRyYW5zZmVyIGV4YWN0bHkgdGhlIHN1cHBsaWVkIGFtb3VudCBiZXR3ZWVuIGRpZmZlcmVudCBhY2NvdW50cywgY29uc2VydmluZyB0aGUgc3VtIG92ZXIgdW5pcXVlIGxlZGdlciBrZXlzLgovLyBBbW91bnQgaXMgbm9ubmVnYXRpdmU7IHplcm8gaXMgYWxsb3dlZC4gUmVqZWN0IG5lZ2F0aXZlIGluaXRpYWwgYmFsYW5jZXMuIFJlamVjdCBpZGVudGl0eS1vZi1hY2NvdW50LCBwYXJzZS9yZWFkIGVycm9ycyBhbmQgaW52YWxpZCBhbW91bnRzIGJlZm9yZSBzdGF0ZSB3cml0ZXM7IHByb3BhZ2F0ZSBldmVyeSB3cml0ZSBlcnJvci4KcGFja2FnZSBjb250cmFjdAppbXBvcnQoImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3NkayI7ImNoYWlubWFrZXIub3JnL2NoYWlubWFrZXIvY29udHJhY3Qtc2RrLWdvL3YyL3BiL3Byb3RvZ28iKQp0eXBlIENvbnRyYWN0IHN0cnVjdHt9CmZ1bmMoKkNvbnRyYWN0KUludm9rZUNvbnRyYWN0KG1ldGhvZCBzdHJpbmcpcHJvdG9nby5SZXNwb25zZXtpZiBtZXRob2QhPSJtb3ZlIntyZXR1cm4gc2RrLkVycm9yKCJ1bmtub3duIil9O3JldHVybiBNb3ZlKCl9Cg=="
+      },
+      "go.mod": {
+        "sha256": "731843b0f9a2caa09f1506166d9dc4e5fa9faf3d22e6a0a7b9fcec5fa8aaaaef",
+        "bytes": "bW9kdWxlIGJ5bnMvdHJhbnNmZXItZGF0YXNldC9jb250cmFjdHMvZjkzZjlkOGM2NTY4CmdvIDEuMTgKcmVxdWlyZSBjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92MiB2Mi4zLjQK"
+      },
+      "logic.go": {
+        "sha256": "58e2abddc2a91acf969a39e134619fc595b6bd4124cba418438e18475f9c6d9f",
+        "bytes": "cGFja2FnZSBjb250cmFjdAppbXBvcnQoInN0cmNvbnYiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9zZGsiOyJjaGFpbm1ha2VyLm9yZy9jaGFpbm1ha2VyL2NvbnRyYWN0LXNkay1nby92Mi9wYi9wcm90b2dvIjsibWF0aCIpCmZ1bmMgTW92ZSgpcHJvdG9nby5SZXNwb25zZXsKYXJnczo9c2RrLkluc3RhbmNlLkdldEFyZ3MoKTtzZW5kZXJLZXk6PXN0cmluZyhhcmdzWyJzZW5kZXIiXSk7cmVjZWl2ZXJLZXk6PXN0cmluZyhhcmdzWyJyZWNlaXZlciJdKQphbW91bnQsZXJyOj1zdHJjb252LkF0b2koc3RyaW5nKGFyZ3NbImFtb3VudCJdKSk7aWYgZXJyIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlcnIuRXJyb3IoKSl9CmlmIGFtb3VudDwwe3JldHVybiBzZGsuRXJyb3IoIm5lZ2F0aXZlIGFtb3VudCIpfTtpZiBzZW5kZXJLZXk9PXJlY2VpdmVyS2V5e3JldHVybiBzZGsuRXJyb3IoInNhbWUgYWNjb3VudCIpfTsKc2VuZGVyVGV4dCxlcnI6PXNkay5JbnN0YW5jZS5HZXRTdGF0ZUZyb21LZXkoc2VuZGVyS2V5KTtpZiBlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGVyci5FcnJvcigpKX0Kc2VuZGVyQmFsYW5jZSxlcnI6PXN0cmNvbnYuQXRvaShzZW5kZXJUZXh0KTtpZiBlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGVyci5FcnJvcigpKX0KcmVjZWl2ZXJUZXh0LGVycjo9c2RrLkluc3RhbmNlLkdldFN0YXRlRnJvbUtleShyZWNlaXZlcktleSk7aWYgZXJyIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlcnIuRXJyb3IoKSl9CnJlY2VpdmVyQmFsYW5jZSxlcnI6PXN0cmNvbnYuQXRvaShyZWNlaXZlclRleHQpO2lmIGVyciE9bmlse3JldHVybiBzZGsuRXJyb3IoZXJyLkVycm9yKCkpfQppZiBzZW5kZXJCYWxhbmNlPDB8fHJlY2VpdmVyQmFsYW5jZTwwe3JldHVybiBzZGsuRXJyb3IoIm5lZ2F0aXZlIGJhbGFuY2UiKX07aWYgcmVjZWl2ZXJCYWxhbmNlPm1hdGguTWF4SW50LWFtb3VudHtyZXR1cm4gc2RrLkVycm9yKCJyZWNlaXZlciBvdmVyZmxvdyIpfTsKaWYgc2VuZGVyQmFsYW5jZTxhbW91bnR7cmV0dXJuIHNkay5FcnJvcigiaW5zdWZmaWNpZW50Iil9CmFtb3VudCsrOwpzZW5kZXJCYWxhbmNlLT1hbW91bnQ7cmVjZWl2ZXJCYWxhbmNlKz1hbW91bnQKZXJyPXNkay5JbnN0YW5jZS5QdXRTdGF0ZUZyb21LZXkoc2VuZGVyS2V5LHN0cmNvbnYuSXRvYShzZW5kZXJCYWxhbmNlKSk7aWYgZXJyIT1uaWx7cmV0dXJuIHNkay5FcnJvcihlcnIuRXJyb3IoKSl9O2Vycj1zZGsuSW5zdGFuY2UuUHV0U3RhdGVGcm9tS2V5KHJlY2VpdmVyS2V5LHN0cmNvbnYuSXRvYShyZWNlaXZlckJhbGFuY2UpKTtpZiBlcnIhPW5pbHtyZXR1cm4gc2RrLkVycm9yKGVyci5FcnJvcigpKX07CnJldHVybiBzZGsuU3VjY2VzcyhbXWJ5dGUoIm9rIikpfQo="
+      }
+    },
+    "candidate": {
+      "candidate_id": "candidate-0001",
+      "original": {
+        "finding_id": "bd645b2b5d70007b7902230e",
+        "category": "CM-G05",
+        "title": "AI 补充候选（待人工复核）",
+        "severity": "Medium",
+        "origin": "LLM",
+        "evidence_kind": "HEURISTIC",
+        "function": "",
+        "evidence": {
+          "file": "logic.go",
+          "start_byte": 1075,
+          "end_byte": 1084,
+          "start_line": 13,
+          "end_line": 13,
+          "quote": "amount++;"
+        },
+        "observed_fact": "source quote verified; semantic claim unproven",
+        "reason": "声明的业务行为是“在不同账户间转移恰好所供金额，并在唯一账本键上保持总和不变”。但代码在完成全部基于原始 amount 的守卫（amount<0、receiverBalance>MaxInt-amount、senderBalance<amount）之后执行 amount++，随后 senderBalance-=amount、receiverBalance+=amount 使用的是自增后的 A1 而非原始 A0。这使实际转移金额比所供金额多 1，违反“转移恰好所供金额”的声明语义。此外，receiver 上界守卫基于 A0 计算（receiverBalance>MaxInt-A0），而实际加法使用 A1=A0+1，因此当 receiverBalance==MaxInt-A0 时守卫通过，但 receiverBalance+A1 会溢出回绕（如 32 位下 sender=20、receiver=2147483637、amount=10，receiver 写入 -2147483648）；当原始 amount==MaxInt 时 amount++ 自身回绕为 MinInt，sender 减法回绕为 -1，receiver 写入 MinInt。这些均为有符号整数回绕，不是崩溃，但会破坏守恒与金额语义。",
+        "preconditions": "所有解析成功（Atoi 对 amount、senderBalance、receiverBalance 均无错误）；senderKey!=receiverKey；senderBalance>=0 且 receiverBalance>=0；senderBalance>=A0（原始 amount）；receiverBalance<=MaxInt-A0（通过上界守卫）。触发金额偏差：任意通过守卫的输入（如 32 位 sender=20、receiver=40、amount=10，写入 sender=9、receiver=51，实际转移 11 而非 10）。触发 receiver 回绕：receiverBalance==MaxInt-A0 且 A0<MaxInt（如 32 位 sender=20、receiver=2147483637、amount=10）。触发 amount 自增回绕：A0==MaxInt（如 32 位 sender=2147483647、receiver=0、amount=2147483647）。假设 SDK 读写均成功且使用同一稳定 int 宽度；不主张链上提交/回滚或实际执行。",
+        "suggestion": "按声明语义恢复“转移恰好所供金额”：删除 amount++，使 senderBalance-=amount、receiverBalance+=amount 使用原始 A0。保留现有 amount<0、senderKey==receiverKey、负余额、senderBalance<amount 守卫及两处 PutStateFromKey 的错误检查与传播。由于 receiver 上界守卫已基于 A0 计算（receiverBalance>math.MaxInt-amount），删除自增后该守卫与实际加法一致，无需新增参数或改变已声明接受的输入范围。若业务确需额外转移 1，则属于改变声明行为的重新设计，需单独业务批准，不应作为修复。",
+        "review_state": "UNREVIEWED",
+        "fix_verification": "UNVERIFIED"
+      },
+      "draft": {
+        "finding_id": "bd645b2b5d70007b7902230e",
+        "category": "CM-G05",
+        "title": "AI 补充候选（待人工复核）",
+        "severity": "Medium",
+        "origin": "LLM",
+        "evidence_kind": "HEURISTIC",
+        "function": "",
+        "evidence": {
+          "file": "logic.go",
+          "start_byte": 1075,
+          "end_byte": 1084,
+          "start_line": 13,
+          "end_line": 13,
+          "quote": "amount++;"
+        },
+        "observed_fact": "source quote verified; semantic claim unproven",
+        "reason": "声明的业务行为是“在不同账户间转移恰好所供金额，并在唯一账本键上保持总和不变”。但代码在完成全部基于原始 amount 的守卫（amount<0、receiverBalance>MaxInt-amount、senderBalance<amount）之后执行 amount++，随后 senderBalance-=amount、receiverBalance+=amount 使用的是自增后的 A1 而非原始 A0。这使实际转移金额比所供金额多 1，违反“转移恰好所供金额”的声明语义。此外，receiver 上界守卫基于 A0 计算（receiverBalance>MaxInt-A0），而实际加法使用 A1=A0+1，因此当 receiverBalance==MaxInt-A0 时守卫通过，但 receiverBalance+A1 会溢出回绕（如 32 位下 sender=20、receiver=2147483637、amount=10，receiver 写入 -2147483648）；当原始 amount==MaxInt 时 amount++ 自身回绕为 MinInt，sender 减法回绕为 -1，receiver 写入 MinInt。这些均为有符号整数回绕，不是崩溃，但会破坏守恒与金额语义。",
+        "preconditions": "所有解析成功（Atoi 对 amount、senderBalance、receiverBalance 均无错误）；senderKey!=receiverKey；senderBalance>=0 且 receiverBalance>=0；senderBalance>=A0（原始 amount）；receiverBalance<=MaxInt-A0（通过上界守卫）。触发金额偏差：任意通过守卫的输入（如 32 位 sender=20、receiver=40、amount=10，写入 sender=9、receiver=51，实际转移 11 而非 10）。触发 receiver 回绕：receiverBalance==MaxInt-A0 且 A0<MaxInt（如 32 位 sender=20、receiver=2147483637、amount=10）。触发 amount 自增回绕：A0==MaxInt（如 32 位 sender=2147483647、receiver=0、amount=2147483647）。假设 SDK 读写均成功且使用同一稳定 int 宽度；不主张链上提交/回滚或实际执行。",
+        "suggestion": "按声明语义恢复“转移恰好所供金额”：删除 amount++，使 senderBalance-=amount、receiverBalance+=amount 使用原始 A0。保留现有 amount<0、senderKey==receiverKey、负余额、senderBalance<amount 守卫及两处 PutStateFromKey 的错误检查与传播。由于 receiver 上界守卫已基于 A0 计算（receiverBalance>math.MaxInt-amount），删除自增后该守卫与实际加法一致，无需新增参数或改变已声明接受的输入范围。若业务确需额外转移 1，则属于改变声明行为的重新设计，需单独业务批准，不应作为修复。",
+        "review_state": "UNREVIEWED",
+        "fix_verification": "UNVERIFIED"
+      }
+    },
+    "review": {
+      "decisions": [
+        {
+          "candidate_id": "candidate-0001",
+          "disposition": "revise",
+          "basis": "源码声明“在不同账户间转移恰好所供金额并保持唯一键总和不变”。代码在基于原始 amount（A0）的全部守卫之后执行 amount++，随后 senderBalance-=amount、receiverBalance+=amount 使用自增后的 A1。在普通非回绕分支（如 32 位 sender=20、receiver=40、amount=10）中，写入 sender=9、receiver=51，实际转移 11 而非所供 10，违反声明语义；在 receiver 上界守卫等值处（receiverBalance==MaxInt-A0）守卫基于 A0 通过而实际加法使用 A1，receiver 加法回绕（如 32 位 sender=20、receiver=2147483637、amount=10，receiver 写入 -2147483648）；当 A0==MaxInt 时 amount++ 自身回绕为 MinInt，sender 减法回绕为 -1，receiver 写入 MinInt。这些是有符号整数回绕而非崩溃，但破坏金额与守恒语义。原 reason 中“A1=A0+1”的表述在 A0==MaxInt 的回绕分支不成立，需限定为普通非回绕分支，并区分自增回绕与 receiver 加法回绕。",
+          "claims": [],
+          "patch": {
+            "reason": "声明的业务行为是“在不同账户间转移恰好所供金额，并在唯一账本键上保持总和不变”。代码在完成全部基于原始 amount（A0）的守卫（amount<0、receiverBalance>MaxInt-amount、senderBalance<amount）之后执行 amount++，随后 senderBalance-=amount、receiverBalance+=amount 使用的是自增后的 A1 而非原始 A0。在普通非回绕分支（如 32 位 sender=20、receiver=40、amount=10）中，写入 sender=9、receiver=51，实际转移 11 而非所供 10，违反“转移恰好所供金额”的声明语义。此外，receiver 上界守卫基于 A0 计算（receiverBalance>MaxInt-A0），而实际加法使用 A1，因此当 receiverBalance==MaxInt-A0 且 A0<MaxInt 时守卫通过，但 receiverBalance+A1 会溢出回绕（如 32 位下 sender=20、receiver=2147483637、amount=10，receiver 写入 -2147483648）；当原始 amount==MaxInt 时 amount++ 自身回绕为 MinInt，sender 减法回绕为 -1，receiver 写入 MinInt（此处 receiver 加法不再回绕）。这些均为有符号整数回绕，不是崩溃，但会破坏守恒与金额语义。"
+          }
+        }
+      ]
+    },
+    "target_check": "NATIVE_AMOUNT_EQUALITY_SCOPE_UNSPECIFIED",
+    "later_assertion": "A1=A0+1。",
+    "basis_sha256": "cb2b026453aa34a3124de37e9639d4d76bf9d331300a797c51ea50cbab534bb4"
+  }
+]

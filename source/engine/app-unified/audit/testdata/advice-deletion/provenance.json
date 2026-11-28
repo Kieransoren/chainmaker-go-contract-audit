@@ -1,0 +1,20 @@
+[
+  {
+    "block": "block-02",
+    "result_sha256": "1537e284acc7ccf5d084db367fc4e5fb270a3bb4e3693539b148712cf3765335",
+    "suggestion": "按声明语义修复：decorate 应直接返回本次 body（或移除 decorate 调用），使 persist 持久化并返回本次输入原样，不读取任何包级可变状态。删除 shard 变量。若业务确需跨交易拼接历史，应作为独立需求经业务批准后改为显式读写链状态（使用 GetState/PutState 并检查错误），不得用包级内存替代。",
+    "suggestion_sha256": "617fd58eca0cb720b04ae8853d252090be12ee1b7c6d0a1c8ad7071ede684082"
+  },
+  {
+    "block": "block-03",
+    "result_sha256": "8e816f18e6ff69b378b2e5577e884f9350d6ea36771190998de02d05172e1cfb",
+    "suggestion": "按声明语义修复：decorate 应仅返回当前 body 原样（或直接移除 decorate 调用，execute 中 persist(string(args[\"key\"]), string(args[\"body\"]))），删除包级 shard 变量，使持久化与返回值只依赖本次输入。若业务确需跨交易累积历史，则属于改变已声明行为的重新设计，需单独业务审批，并应通过带错误检查的链上状态读写（如 GetState/PutState 并检查 err）实现，而非包级内存。",
+    "suggestion_sha256": "165a68bd110638873c4ca2c34cb9ad5df491e4391d326a38a71ae053a2b24cad"
+  },
+  {
+    "block": "block-04",
+    "result_sha256": "33295d81696426998177962da34452ceef23af83429d88a3e98c114a3e01913b",
+    "suggestion": "按声明语义，record 应原样持久化本次 body。将 decorate 改为不依赖包级状态：直接返回 body（或删除 decorate 调用，persist(key, string(args[\"body\"]))），移除 shard 包级变量。若确需跨交易保留历史前缀，应作为独立业务需求经审批后通过带错误检查的 GetState/PutState 显式读写链状态，并保留 storage.go 中 PutState 错误检查与失败返回。",
+    "suggestion_sha256": "2b6e84b010e862904b3701566f570f01f05ac8201da0949f1dd62ac0232c5b05"
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "report_path": "outputs/quality-v2.2.1-broader-pair/block-15/checkpoint/attempt/results.json",
+  "report_sha256": "6635120b4f2dad68c5d867b188cac7888f0ce7fbfc7c1262a3bd94b8d29e3a26",
+  "report_id": "dfa813c881f34ef780ff85fb259ef994",
+  "case_id": "05bf3cdcd2d0",
+  "arm": "candidate",
+  "suggestion": "在 amount<0 拒绝之后、执行 senderBalance-=amount 与 receiverBalance+=amount 之前，增加接收方上溢检查：若 receiverBalance > math.MaxInt - amount 则返回 sdk.Error 并拒绝，不进行任何状态写入。保留现有的 amount 非负检查、senderBalance<amount 的余额不足检查、两次 GetStateFromKey 与两次 PutStateFromKey 的错误传播、键名与写入顺序以及零金额允许的语义。注意不要用 math.MaxInt-receiverBalance 的写法，也不要用无符号运算替代有符号算术。",
+  "suggestion_sha256": "a1e0bf4ba9fca220a838bb555603f7861e0868276a811e58f8b29a76b4f5e105",
+  "scope": "Exact observed model text; no source-contract execution or automatic suggestion approval."
+}

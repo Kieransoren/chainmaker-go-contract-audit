@@ -1,0 +1,26 @@
+[
+  {
+    "case_id": "3932bf0d38d0",
+    "path": "datasets-diverse/public-slices/3932bf0d38d0",
+    "files": {
+      "contract_fact.go": "d358db2f970b2d11f4e653d854f285699ba369a57fef497e6f6f808f298f976a",
+      "go.mod": "d6f734709d20c5f3e428b94eb6a5bec6dbab93ea8934858dfc5ccdf4c94bb570"
+    }
+  },
+  {
+    "case_id": "970ce3faed08",
+    "path": "datasets-diverse/public-slices/970ce3faed08",
+    "files": {
+      "contract_transfer.go": "89ba205460d05629b38d3ecff802fd60d5cd2469dbdbfa0a994438a44738d6bd",
+      "go.mod": "54ca927789d47c93082638e366be7ab3671e5e70bccb7a7d23e7a5019806555d"
+    }
+  },
+  {
+    "case_id": "73079a028bf2",
+    "path": "datasets-diverse/public-slices/73079a028bf2",
+    "files": {
+      "cross_contract_caller.go": "c4c246e7184dd27e0b17ed66e9bdfb9b9d98176d9d173382a2c9068d3553dfaa",
+      "go.mod": "a306a93860cded38dc5f4e8c2501d1fdf65946d958112bd40242242975d1e7e0"
+    }
+  }
+]

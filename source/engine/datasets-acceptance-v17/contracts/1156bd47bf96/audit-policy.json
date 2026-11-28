@@ -1,0 +1,13 @@
+{
+  "protected_methods": {
+    "persist": "verifyActor"
+  },
+  "numeric_ranges": {},
+  "caller_requirements": {
+    "persist": {
+      "organization": "acceptance.owner.chain",
+      "public_key": "8888888888888888888888888888888888888888888888888888888888888888",
+      "match": "all"
+    }
+  }
+}

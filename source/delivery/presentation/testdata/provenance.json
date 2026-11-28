@@ -1,0 +1,5 @@
+{
+  "source": "D:\\ChainMaker项目\\AI辅助合约审计\\outputs\\delivery-r07-model-comparison\\block-01\\checkpoint\\attempt\\results.json",
+  "source_sha256": "2214dbe76fdb697b292019b25a0dd4694b2ca9253ed0ee634ce4e50bce6e09af",
+  "scope": "Original observed model reports; no target execution, no new inference; partial trial"
+}

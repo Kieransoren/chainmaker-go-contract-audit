@@ -1,0 +1,9 @@
+{
+  "protected_methods": {},
+  "numeric_ranges": {
+    "entry": {
+      "min": 1,
+      "max": 90
+    }
+  }
+}

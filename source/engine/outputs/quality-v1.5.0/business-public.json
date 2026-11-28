@@ -1,0 +1,90 @@
+[
+  {
+    "case_id": "5ae9ffdcaae4",
+    "path": "datasets-diverse/contracts/5ae9ffdcaae4",
+    "files": {
+      "entry.go": "d18cf01f6740e7ad0268eb03992bf445f6b3954816edd8a6f483c92e7a5dd900",
+      "logic.go": "ce6b00fb5f9aa87cd4291e0665e020f087e0e0209b88d9284078aba170e0356b",
+      "storage.go": "21b701a8a97ac99f218287b1571fa1aa80e82dd21767d6767ec26fba62c45b42",
+      "audit-policy.json": "f97495a230657fc300267fac03a7835d0c429460d1414664e55a2985334fccea",
+      "go.mod": "328e2c052ca7b25f002453ca63c1dff50f413e135dd4022140d990e5e68309ed"
+    }
+  },
+  {
+    "case_id": "73998826a744",
+    "path": "datasets-diverse/contracts/73998826a744",
+    "files": {
+      "entry.go": "d18cf01f6740e7ad0268eb03992bf445f6b3954816edd8a6f483c92e7a5dd900",
+      "logic.go": "53f22fb622ed42047cf3060501aaf964004e1c695850064e0d7988c24c6a157d",
+      "storage.go": "21b701a8a97ac99f218287b1571fa1aa80e82dd21767d6767ec26fba62c45b42",
+      "audit-policy.json": "f97495a230657fc300267fac03a7835d0c429460d1414664e55a2985334fccea",
+      "go.mod": "77951d9a8ce3035f1171cbbca414a6111f83ea3fb88d34dcd1880039ee5ac222"
+    }
+  },
+  {
+    "case_id": "959a6fd82069",
+    "path": "datasets-diverse/contracts/959a6fd82069",
+    "files": {
+      "entry.go": "d18cf01f6740e7ad0268eb03992bf445f6b3954816edd8a6f483c92e7a5dd900",
+      "logic.go": "bddfc2582ca8ccd0ce4cd395bfe6f1129a6dfe62e0f7d5749c6a1ea534d81956",
+      "storage.go": "21b701a8a97ac99f218287b1571fa1aa80e82dd21767d6767ec26fba62c45b42",
+      "audit-policy.json": "f97495a230657fc300267fac03a7835d0c429460d1414664e55a2985334fccea",
+      "go.mod": "6e1bf21c628380fd9c597018a2e993c324590dc9979aa9833e93d0804c1db4b1"
+    }
+  },
+  {
+    "case_id": "eab9197f55d7",
+    "path": "datasets-diverse/contracts/eab9197f55d7",
+    "files": {
+      "entry.go": "d18cf01f6740e7ad0268eb03992bf445f6b3954816edd8a6f483c92e7a5dd900",
+      "logic.go": "d5f687162a2313405532364fd60ce5566ec7b922cbdec0946c394c199c8af0eb",
+      "storage.go": "21b701a8a97ac99f218287b1571fa1aa80e82dd21767d6767ec26fba62c45b42",
+      "audit-policy.json": "f97495a230657fc300267fac03a7835d0c429460d1414664e55a2985334fccea",
+      "go.mod": "46c7667fc2bccfe83598388a756fe09637f8e8ed819b73a39e00be609a8d7bc2"
+    }
+  },
+  {
+    "case_id": "a8f875938201",
+    "path": "datasets-transfer-v15/contracts/a8f875938201",
+    "files": {
+      "entry.go": "162351c0eb5389b12b1164c7ec69b0e6b878b8d4e297354ad37b52706d278dc8",
+      "logic.go": "60554622f431fe35bca41909ac45fa02a005118c3aed50d32ddfd82805b33db6",
+      "read.go": "155064db75665ceb06165859edc0b7c66c6ec29fb4f45add4e586cc4dcb99e9e",
+      "audit-policy.json": "2106cbdd51986d98b5800481246cfac7dfd037dafc22a756a149ce0a810af7c2",
+      "go.mod": "bed4237648d54469e8babdb7a156b41f45a2784ec50c597594c9f76ad826d2c2"
+    }
+  },
+  {
+    "case_id": "683c9804a840",
+    "path": "datasets-transfer-v15/contracts/683c9804a840",
+    "files": {
+      "entry.go": "162351c0eb5389b12b1164c7ec69b0e6b878b8d4e297354ad37b52706d278dc8",
+      "logic.go": "60554622f431fe35bca41909ac45fa02a005118c3aed50d32ddfd82805b33db6",
+      "read.go": "66e468ff18bfc931336d9ba00077cf542f0cbcb31bd798850dbfcd3c3fe7678f",
+      "audit-policy.json": "2106cbdd51986d98b5800481246cfac7dfd037dafc22a756a149ce0a810af7c2",
+      "go.mod": "d41c0e8ea4b5bd36895ea799b6aa53b0f9cae0115d2cee86b0bfbf15a145a557"
+    }
+  },
+  {
+    "case_id": "fccb293a5d78",
+    "path": "datasets-transfer-v15/contracts/fccb293a5d78",
+    "files": {
+      "entry.go": "162351c0eb5389b12b1164c7ec69b0e6b878b8d4e297354ad37b52706d278dc8",
+      "logic.go": "60554622f431fe35bca41909ac45fa02a005118c3aed50d32ddfd82805b33db6",
+      "read.go": "ae4f5a19637ec99f52b6ec2bef045a3114bf55f06cb0e972f16e08f69022eb81",
+      "audit-policy.json": "2106cbdd51986d98b5800481246cfac7dfd037dafc22a756a149ce0a810af7c2",
+      "go.mod": "2ae63b1a7e2cb38ae8db2d1aeaed1a23ca3cc74ef7645e1ebcdac7c84ce86dda"
+    }
+  },
+  {
+    "case_id": "8c854aab6874",
+    "path": "datasets-transfer-v15/contracts/8c854aab6874",
+    "files": {
+      "entry.go": "162351c0eb5389b12b1164c7ec69b0e6b878b8d4e297354ad37b52706d278dc8",
+      "logic.go": "60554622f431fe35bca41909ac45fa02a005118c3aed50d32ddfd82805b33db6",
+      "read.go": "fda94af07fe10cd3fc6199ffb22925c3080950817951103ebfa6847f4da62f51",
+      "audit-policy.json": "2106cbdd51986d98b5800481246cfac7dfd037dafc22a756a149ce0a810af7c2",
+      "go.mod": "84c16a26940b61d803d0974a22759e58aa2e3127c28f0cb083ba9c663bba39e7"
+    }
+  }
+]

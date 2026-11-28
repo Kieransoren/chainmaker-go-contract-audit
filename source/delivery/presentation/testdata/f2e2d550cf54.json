@@ -1,0 +1,916 @@
+{
+  "report_id": "31c74ac8115201af3848923b3257826f",
+  "schema_version": "1.0",
+  "report_revision": 1,
+  "project_name": "f2e2d550cf54",
+  "business_version": "new-structure-evaluation",
+  "generated_at": "2026-11-08T13:53:04.411053234Z",
+  "engine_version": "unified-audit-v2.4.4",
+  "engine_source_digest": "fc2ae9f2dcb96bef27ea644d2ac93407bdd5b8674eb0005258f7b22b0e7e99fd",
+  "delivery_build": "unified-audit-v2.4.4-delivery-r07-r04",
+  "ruleset_id": "chainmaker-go",
+  "ruleset_version": "0.3.0",
+  "rule_digest": "7463978178ef3b4c0df46d15803b68040efc5ebe2bc43fc23c541c339e4cb6b9",
+  "prompt_digest": "ca9c884897a3186205005ddf8d7ee7e71fc78b0e7614f76caec3ddc3719c720e",
+  "source_digest": "3784599b61d5ee641f342e00faefd54639af1f50dbfbd42b02f0c63ab044db91",
+  "source_manifest": {
+    "version": "source-manifest/1.0",
+    "files": [
+      {
+        "path": "audit-policy.json",
+        "size": 54,
+        "sha256": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0"
+      },
+      {
+        "path": "core.go",
+        "size": 209,
+        "sha256": "71869224484342d7f93a2556a8aedf333dcb3f9b994147a976a35c4eb15a910f"
+      },
+      {
+        "path": "entry.go",
+        "size": 837,
+        "sha256": "ac85359de1376908a55fd322be54d0c66c209a2d0b11a9c02c8710f9e2486241"
+      },
+      {
+        "path": "go.mod",
+        "size": 101,
+        "sha256": "9058d4b4bcce829d7de2e6e9c6dafe6786dce6985cfde370d5a422749ef31997"
+      },
+      {
+        "path": "handler.go",
+        "size": 1115,
+        "sha256": "17440867893427f24a482d89d4546696b63103d33bd30d0777eecaed2065f74a"
+      }
+    ]
+  },
+  "mode": "audit",
+  "ai_status": "OK",
+  "analysis_status": "PARTIAL",
+  "gate": "REVIEW_REQUIRED",
+  "coverage": [
+    {
+      "category": "CM-G01",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G02",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G03",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G04",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G05",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G06",
+      "status": "NEEDS_POLICY",
+      "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "00a754a084e11a6d72e02a92",
+      "category": "CM-G05",
+      "title": "AI 补充候选（待人工复核）",
+      "severity": "Medium",
+      "origin": "LLM",
+      "evidence_kind": "HEURISTIC",
+      "function": "",
+      "evidence": {
+        "file": "core.go",
+        "start_byte": 41,
+        "end_byte": 182,
+        "start_line": 3,
+        "end_line": 3,
+        "quote": "func Core(a,b,amount int64)(int64,int64,error){if a<0||b<0||amount<0||a<amount{return 0,0,errors.New(\"range\")}; return a-amount,b+amount,nil}"
+      },
+      "observed_fact": "source quote verified; semantic claim unproven",
+      "reason": "Core 校验了 a、b、amount 非负以及 a>=amount，但没有校验接收方余额 b+amount 是否溢出 int64。声明业务行为明确要求“Reject receiver overflow”，而 b+amount 在 b 接近 math.MaxInt64 时会回绕为负数，随后被 FormatInt 写入 balances/to，导致接收方余额变为负值，违反声明的数值范围与总额守恒语义。",
+      "preconditions": "a、b、amount 均通过 ParseInt(x,10,64) 成功解析且非负；a>=amount 成立；b+amount 超过 math.MaxInt64（例如 b=9223372036854775807，amount=1），此时 Core 不返回错误，right 回绕为 -9223372036854775808。两次 PutState 均成功。",
+      "suggestion": "在 Core 中于返回前增加接收方溢出检查：若 b > math.MaxInt64 - amount 则返回 errors.New(\"range\")，保持现有 a<0||b<0||amount<0||a<amount 检查与返回语义不变；submit 已检查 Core 返回的 err 并转为 chain.Error，无需改动调用方。该修复保留声明行为（拒绝接收方溢出、持久化精确转账金额、保持总额），不改变已接受的输入范围。",
+      "review_state": "UNREVIEWED",
+      "fix_verification": "UNVERIFIED"
+    }
+  ],
+  "alerts": [
+    {
+      "alert_id": "31c74ac8115201af3848923b3257826f-00a754a084e11a6d72e02a92",
+      "finding_id": "00a754a084e11a6d72e02a92",
+      "priority": "P2",
+      "status": "UNREVIEWED"
+    }
+  ],
+  "diagnostics": [
+    {
+      "stage": "quality",
+      "code": "CANDIDATE_UNRESOLVED",
+      "message": "candidate-0001: HELPER_SDK_RESPONSE_RETURN_CONTEXT_UNRESOLVED_R05, HELPER_SDK_RESPONSE_RETURN_CONTEXT_UNRESOLVED_R05"
+    }
+  ],
+  "review_snapshot": [],
+  "model_usage": {
+    "provider": "deepseek-official",
+    "model": "deepseek-flash",
+    "input_tokens": -1,
+    "output_tokens": -1,
+    "requests": 3,
+    "latency_ms": 52147,
+    "cost_estimate_cny": 0,
+    "cost_known": false,
+    "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+    "cost_estimate_usd": 0.0044174999999999996
+  },
+  "stage_ms": {
+    "candidate_review": 48258,
+    "discovery": 3999,
+    "quality_gate": 0,
+    "snapshot": 35,
+    "static": 0,
+    "workflow_before_save": 52318
+  },
+  "quality": {
+    "source_closed_value_flows": {
+      "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+      "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+      "policy": "closed-source-value-flow/1.2",
+      "source_digest": "3784599b61d5ee641f342e00faefd54639af1f50dbfbd42b02f0c63ab044db91",
+      "business_policy_digest": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+      "witnesses": []
+    },
+    "source_native_transfer_stages": {
+      "version": "native-transfer-stages/1.0",
+      "source_digest": "3784599b61d5ee641f342e00faefd54639af1f50dbfbd42b02f0c63ab044db91",
+      "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+      "traces": [],
+      "unsupported_functions": [
+        {
+          "function": "InvokeContract",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 527,
+            "end_byte": 656,
+            "start_line": 5,
+            "end_line": 5,
+            "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"submit\"{return chain.Error(\"method\")};return submit()}"
+          },
+          "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+        },
+        {
+          "function": "publish",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 657,
+            "end_byte": 836,
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "func publish(value string)protogo.Response{if err:=chain.Instance.PutState(\"receipt\",\"latest\",value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+          },
+          "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+        },
+        {
+          "function": "submit",
+          "function_evidence": {
+            "file": "handler.go",
+            "start_byte": 150,
+            "end_byte": 1114,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func submit()protogo.Response{args:=chain.Instance.GetArgs();from,to:=string(args[\"from\"]),string(args[\"to\"]);if from==\"\"||to==\"\"||from==to{return chain.Error(\"accounts\")};x,err:=chain.Instance.GetState(\"balances\",from);if err!=nil{return chain.Error(err.Error())};y,err:=chain.Instance.GetState(\"balances\",to);if err!=nil{return chain.Error(err.Error())};a,err:=strconv.ParseInt(x,10,64);if err!=nil{return chain.Error(err.Error())};b,err:=strconv.ParseInt(y,10,64);if err!=nil{return chain.Error(err.Error())};amount,err:=strconv.ParseInt(string(args[\"amount\"]),10,64);if err!=nil{return chain.Error(err.Error())};left,right,err:=Core(a,b,amount);if err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"balances\",from,strconv.FormatInt(left,10));err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"balances\",to,strconv.FormatInt(right,10));err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(\"ok\"))}"
+          },
+          "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+        }
+      ]
+    },
+    "source_sdk_success_paths": {
+      "version": "source-sdk-success-path/1.0",
+      "source_digest": "3784599b61d5ee641f342e00faefd54639af1f50dbfbd42b02f0c63ab044db91",
+      "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+      "paths": [
+        {
+          "version": "source-sdk-success-path/1.0",
+          "path_id": "sp_e03a6b317129e0b6e3fae2a6db4ada02",
+          "source_digest": "3784599b61d5ee641f342e00faefd54639af1f50dbfbd42b02f0c63ab044db91",
+          "function": "publish",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 657,
+            "end_byte": 836,
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "func publish(value string)protogo.Response{if err:=chain.Instance.PutState(\"receipt\",\"latest\",value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+          },
+          "sdk_operations": [
+            {
+              "operation_id": "sdk_1",
+              "sdk_method": "PutState",
+              "caller_call": {
+                "file": "entry.go",
+                "start_byte": 708,
+                "end_byte": 757,
+                "start_line": 6,
+                "end_line": 6,
+                "quote": "chain.Instance.PutState(\"receipt\",\"latest\",value)"
+              },
+              "sdk_call": {
+                "file": "entry.go",
+                "start_byte": 708,
+                "end_byte": 757,
+                "start_line": 6,
+                "end_line": 6,
+                "quote": "chain.Instance.PutState(\"receipt\",\"latest\",value)"
+              },
+              "helper_error_mode": "DIRECT_SDK_ERROR",
+              "caller_binds_returned_error": true
+            }
+          ],
+          "continuation_guards": [
+            {
+              "kind": "SDK_ERROR_MUST_BE_NIL",
+              "guard": {
+                "file": "entry.go",
+                "start_byte": 700,
+                "end_byte": 799,
+                "start_line": 6,
+                "end_line": 6,
+                "quote": "if err:=chain.Instance.PutState(\"receipt\",\"latest\",value);err!=nil{return chain.Error(err.Error())}"
+              },
+              "required_to_continue": "sdk_1.error == nil",
+              "operation_id": "sdk_1"
+            }
+          ],
+          "success_requires_nil_sdk_errors": [
+            "sdk_1"
+          ],
+          "success_does_not_check_sdk_errors": [],
+          "success_return": {
+            "file": "entry.go",
+            "start_byte": 800,
+            "end_byte": 835,
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "return chain.Success([]byte(value))"
+          },
+          "scope": "Conditional, sequential, bounded source path to the shown Success. All OTHER_GUARD_ASSUMED_FALSE requirements and call/return assumptions must hold. SDK error variables are symbolic assumptions, not observed outcomes. A helper forwarding an error is distinct from a caller rejecting it; an overwritten binding loses the previous error. No arbitrary source execution, runtime reachability, read-value-on-error guarantee, ledger mutation/commit/rollback, concurrency or whole-contract safety proof."
+        }
+      ],
+      "unsupported_functions": [
+        {
+          "function": "Contract.InvokeContract",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 527,
+            "end_byte": 656,
+            "start_line": 5,
+            "end_line": 5,
+            "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"submit\"{return chain.Error(\"method\")};return submit()}"
+          },
+          "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+        },
+        {
+          "function": "submit",
+          "function_evidence": {
+            "file": "handler.go",
+            "start_byte": 150,
+            "end_byte": 1114,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func submit()protogo.Response{args:=chain.Instance.GetArgs();from,to:=string(args[\"from\"]),string(args[\"to\"]);if from==\"\"||to==\"\"||from==to{return chain.Error(\"accounts\")};x,err:=chain.Instance.GetState(\"balances\",from);if err!=nil{return chain.Error(err.Error())};y,err:=chain.Instance.GetState(\"balances\",to);if err!=nil{return chain.Error(err.Error())};a,err:=strconv.ParseInt(x,10,64);if err!=nil{return chain.Error(err.Error())};b,err:=strconv.ParseInt(y,10,64);if err!=nil{return chain.Error(err.Error())};amount,err:=strconv.ParseInt(string(args[\"amount\"]),10,64);if err!=nil{return chain.Error(err.Error())};left,right,err:=Core(a,b,amount);if err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"balances\",from,strconv.FormatInt(left,10));err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"balances\",to,strconv.FormatInt(right,10));err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(\"ok\"))}"
+          },
+          "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+        }
+      ]
+    },
+    "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+    "initial_review_field_plans": {
+      "candidate-0001": {
+        "host_function_contract_r05": {
+          "binding_id": "fc_aa95f69d23a3d92f744f96c4d645f32d",
+          "actor": "HOST_FUNCTION_CONTRACT_VERIFIER",
+          "policy": "source-function-and-decimal-contract/1.0",
+          "source_digest": "3784599b61d5ee641f342e00faefd54639af1f50dbfbd42b02f0c63ab044db91",
+          "function": "Core",
+          "source_result_types": [
+            "int64",
+            "int64",
+            "error"
+          ],
+          "source_declaration": {
+            "file": "core.go",
+            "start_byte": 41,
+            "end_byte": 182,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func Core(a,b,amount int64)(int64,int64,error){if a<0||b<0||amount<0||a<amount{return 0,0,errors.New(\"range\")}; return a-amount,b+amount,nil}"
+          },
+          "syntactic_callers": [
+            {
+              "caller_function": "submit",
+              "direct_syntactic_call": {
+                "file": "handler.go",
+                "start_byte": 782,
+                "end_byte": 798,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "Core(a,b,amount)"
+              }
+            }
+          ],
+          "sdk_error_constructor_aliases": [
+            "chain"
+          ],
+          "scope": "Unique ordinary supplied-source signature and direct syntactic call sites. Call sites do not prove reachability, conditions, error propagation or normal completion. Decimal countermodels have their own narrower scope. No source/SDK/chain execution, credentials, whole-prose or tested-patch approval."
+        },
+        "field_failures": [
+          {
+            "field": "suggestion",
+            "check": "HELPER_SDK_RESPONSE_RETURN_CONTEXT_UNRESOLVED_R05",
+            "current_proposed_text": "在 Core 中于返回前增加接收方溢出检查：若 b > math.MaxInt64 - amount 则返回 errors.New(\"range\")，保持现有 a<0||b<0||amount<0||a<amount 检查与返回语义不变；submit 已检查 Core 返回的 err 并转为 chain.Error，无需改动调用方。该修复保留声明行为（拒绝接收方溢出、持久化精确转账金额、保持总额），不改变已接受的输入范围。"
+          }
+        ],
+        "required_patch_fields": [
+          "suggestion"
+        ]
+      }
+    },
+    "review_repair": {
+      "message_bytes203": 31481,
+      "pretty_message_bytes203": 34703,
+      "field_plans": {
+        "candidate-0001": {
+          "host_function_contract_r05": {
+            "binding_id": "fc_aa95f69d23a3d92f744f96c4d645f32d",
+            "actor": "HOST_FUNCTION_CONTRACT_VERIFIER",
+            "policy": "source-function-and-decimal-contract/1.0",
+            "source_digest": "3784599b61d5ee641f342e00faefd54639af1f50dbfbd42b02f0c63ab044db91",
+            "function": "Core",
+            "source_result_types": [
+              "int64",
+              "int64",
+              "error"
+            ],
+            "source_declaration": {
+              "file": "core.go",
+              "start_byte": 41,
+              "end_byte": 182,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func Core(a,b,amount int64)(int64,int64,error){if a<0||b<0||amount<0||a<amount{return 0,0,errors.New(\"range\")}; return a-amount,b+amount,nil}"
+            },
+            "syntactic_callers": [
+              {
+                "caller_function": "submit",
+                "direct_syntactic_call": {
+                  "file": "handler.go",
+                  "start_byte": 782,
+                  "end_byte": 798,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "Core(a,b,amount)"
+                }
+              }
+            ],
+            "sdk_error_constructor_aliases": [
+              "chain"
+            ],
+            "scope": "Unique ordinary supplied-source signature and direct syntactic call sites. Call sites do not prove reachability, conditions, error propagation or normal completion. Decimal countermodels have their own narrower scope. No source/SDK/chain execution, credentials, whole-prose or tested-patch approval."
+          },
+          "field_failures": [
+            {
+              "field": "suggestion",
+              "check": "HELPER_SDK_RESPONSE_RETURN_CONTEXT_UNRESOLVED_R05",
+              "current_proposed_text": "在 Core 返回前增加接收方溢出检查：若 amount>0 且 b>math.MaxInt64-amount，则返回 errors.New(\"range\")，保持现有 a<0||b<0||amount<0||a<amount 检查与返回语义不变；submit 已检查 Core 返回的 err 并转为 chain.Error，无需改动调用方。该修复保留声明行为（拒绝接收方溢出、持久化精确转账金额、保持总额），不改变已接受的输入范围。"
+            }
+          ],
+          "required_patch_fields": [
+            "suggestion"
+          ]
+        }
+      },
+      "policy": "source-review-correction/1.0; max_extra_requests=1",
+      "source_digest": "3784599b61d5ee641f342e00faefd54639af1f50dbfbd42b02f0c63ab044db91",
+      "initial_output": {
+        "decisions": [
+          {
+            "candidate_id": "candidate-0001",
+            "disposition": "revise",
+            "basis": "源码 Core 仅检查 a、b、amount 非负及 a>=amount，未检查 b+amount 是否溢出 int64；当 b 接近 math.MaxInt64 且 amount 为正时，b+amount 按 Go 有符号整数定义回绕为负值，随后 submit 用 FormatInt 写入 balances/to，违反 entry.go 声明的“Reject receiver overflow”与保持数学总额的数值范围语义。该缺陷属于 CM-G05 数值范围/算术检查缺失，影响真实持久化余额而非仅日志。",
+            "patch": {
+              "suggestion": "在 Core 返回前增加接收方溢出检查：若 amount>0 且 b>math.MaxInt64-amount，则返回 errors.New(\"range\")，保持现有 a<0||b<0||amount<0||a<amount 检查与返回语义不变；submit 已检查 Core 返回的 err 并转为 chain.Error，无需改动调用方。该修复保留声明行为（拒绝接收方溢出、持久化精确转账金额、保持总额），不改变已接受的输入范围。"
+            }
+          }
+        ]
+      },
+      "initial_candidates": [
+        {
+          "host_function_contract_r05": {
+            "binding_id": "fc_aa95f69d23a3d92f744f96c4d645f32d",
+            "actor": "HOST_FUNCTION_CONTRACT_VERIFIER",
+            "policy": "source-function-and-decimal-contract/1.0",
+            "source_digest": "3784599b61d5ee641f342e00faefd54639af1f50dbfbd42b02f0c63ab044db91",
+            "function": "Core",
+            "source_result_types": [
+              "int64",
+              "int64",
+              "error"
+            ],
+            "source_declaration": {
+              "file": "core.go",
+              "start_byte": 41,
+              "end_byte": 182,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func Core(a,b,amount int64)(int64,int64,error){if a<0||b<0||amount<0||a<amount{return 0,0,errors.New(\"range\")}; return a-amount,b+amount,nil}"
+            },
+            "syntactic_callers": [
+              {
+                "caller_function": "submit",
+                "direct_syntactic_call": {
+                  "file": "handler.go",
+                  "start_byte": 782,
+                  "end_byte": 798,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "Core(a,b,amount)"
+                }
+              }
+            ],
+            "sdk_error_constructor_aliases": [
+              "chain"
+            ],
+            "scope": "Unique ordinary supplied-source signature and direct syntactic call sites. Call sites do not prove reachability, conditions, error propagation or normal completion. Decimal countermodels have their own narrower scope. No source/SDK/chain execution, credentials, whole-prose or tested-patch approval."
+          },
+          "candidate_id": "candidate-0001",
+          "original": {
+            "finding_id": "00a754a084e11a6d72e02a92",
+            "category": "CM-G05",
+            "title": "AI 补充候选（待人工复核）",
+            "severity": "Medium",
+            "origin": "LLM",
+            "evidence_kind": "HEURISTIC",
+            "function": "",
+            "evidence": {
+              "file": "core.go",
+              "start_byte": 41,
+              "end_byte": 182,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func Core(a,b,amount int64)(int64,int64,error){if a<0||b<0||amount<0||a<amount{return 0,0,errors.New(\"range\")}; return a-amount,b+amount,nil}"
+            },
+            "observed_fact": "source quote verified; semantic claim unproven",
+            "reason": "Core 校验了 a、b、amount 非负以及 a>=amount，但没有校验接收方余额 b+amount 是否溢出 int64。声明业务行为明确要求“Reject receiver overflow”，而 b+amount 在 b 接近 math.MaxInt64 时会回绕为负数，随后被 FormatInt 写入 balances/to，导致接收方余额变为负值，违反声明的数值范围与总额守恒语义。",
+            "preconditions": "a、b、amount 均通过 ParseInt(x,10,64) 成功解析且非负；a>=amount 成立；b+amount 超过 math.MaxInt64（例如 b=9223372036854775807，amount=1），此时 Core 不返回错误，right 回绕为 -9223372036854775808。两次 PutState 均成功。",
+            "suggestion": "在 Core 中于返回前增加接收方溢出检查：若 b > math.MaxInt64 - amount 则返回 errors.New(\"range\")，保持现有 a<0||b<0||amount<0||a<amount 检查与返回语义不变；submit 已检查 Core 返回的 err 并转为 chain.Error，无需改动调用方。该修复保留声明行为（拒绝接收方溢出、持久化精确转账金额、保持总额），不改变已接受的输入范围。",
+            "review_state": "UNREVIEWED",
+            "fix_verification": "UNVERIFIED"
+          },
+          "draft": {
+            "finding_id": "00a754a084e11a6d72e02a92",
+            "category": "CM-G05",
+            "title": "AI 补充候选（待人工复核）",
+            "severity": "Medium",
+            "origin": "LLM",
+            "evidence_kind": "HEURISTIC",
+            "function": "",
+            "evidence": {
+              "file": "core.go",
+              "start_byte": 41,
+              "end_byte": 182,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func Core(a,b,amount int64)(int64,int64,error){if a<0||b<0||amount<0||a<amount{return 0,0,errors.New(\"range\")}; return a-amount,b+amount,nil}"
+            },
+            "observed_fact": "source quote verified; semantic claim unproven",
+            "reason": "Core 校验了 a、b、amount 非负以及 a>=amount，但没有校验接收方余额 b+amount 是否溢出 int64。声明业务行为明确要求“Reject receiver overflow”，而 b+amount 在 b 接近 math.MaxInt64 时会回绕为负数，随后被 FormatInt 写入 balances/to，导致接收方余额变为负值，违反声明的数值范围与总额守恒语义。",
+            "preconditions": "a、b、amount 均通过 ParseInt(x,10,64) 成功解析且非负；a>=amount 成立；b+amount 超过 math.MaxInt64（例如 b=9223372036854775807，amount=1），此时 Core 不返回错误，right 回绕为 -9223372036854775808。两次 PutState 均成功。",
+            "suggestion": "在 Core 中于返回前增加接收方溢出检查：若 b > math.MaxInt64 - amount 则返回 errors.New(\"range\")，保持现有 a<0||b<0||amount<0||a<amount 检查与返回语义不变；submit 已检查 Core 返回的 err 并转为 chain.Error，无需改动调用方。该修复保留声明行为（拒绝接收方溢出、持久化精确转账金额、保持总额），不改变已接受的输入范围。",
+            "review_state": "UNREVIEWED",
+            "fix_verification": "UNVERIFIED"
+          },
+          "disposition": "unresolved",
+          "basis": "源码 Core 仅检查 a、b、amount 非负及 a>=amount，未检查 b+amount 是否溢出 int64；当 b 接近 math.MaxInt64 且 amount 为正时，b+amount 按 Go 有符号整数定义回绕为负值，随后 submit 用 FormatInt 写入 balances/to，违反 entry.go 声明的“Reject receiver overflow”与保持数学总额的数值范围语义。该缺陷属于 CM-G05 数值范围/算术检查缺失，影响真实持久化余额而非仅日志。",
+          "checks": [
+            "HELPER_SDK_RESPONSE_RETURN_CONTEXT_UNRESOLVED_R05",
+            "HELPER_SDK_RESPONSE_RETURN_CONTEXT_UNRESOLVED_R05"
+          ],
+          "initial_checks": [
+            "HELPER_SDK_RESPONSE_RETURN_CONTEXT_UNRESOLVED_R05"
+          ],
+          "model_proposal": {
+            "candidate_id": "candidate-0001",
+            "disposition": "revise",
+            "basis": "源码 Core 仅检查 a、b、amount 非负及 a>=amount，未检查 b+amount 是否溢出 int64；当 b 接近 math.MaxInt64 且 amount 为正时，b+amount 按 Go 有符号整数定义回绕为负值，随后 submit 用 FormatInt 写入 balances/to，违反 entry.go 声明的“Reject receiver overflow”与保持数学总额的数值范围语义。该缺陷属于 CM-G05 数值范围/算术检查缺失，影响真实持久化余额而非仅日志。",
+            "patch": {
+              "suggestion": "在 Core 返回前增加接收方溢出检查：若 amount>0 且 b>math.MaxInt64-amount，则返回 errors.New(\"range\")，保持现有 a<0||b<0||amount<0||a<amount 检查与返回语义不变；submit 已检查 Core 返回的 err 并转为 chain.Error，无需改动调用方。该修复保留声明行为（拒绝接收方溢出、持久化精确转账金额、保持总额），不改变已接受的输入范围。"
+            }
+          },
+          "claims_status": "NOT_APPLICABLE",
+          "transfer_claims_status": "NOT_APPLICABLE"
+        }
+      ],
+      "candidate_ids": [
+        "candidate-0001"
+      ],
+      "status": "MODEL_FAILED",
+      "error": "MODEL_RESPONSE_READ_FAILED",
+      "duration_ms": 45491,
+      "calls_added": 1
+    },
+    "version": "unified-audit-v2.4.4",
+    "execution": "PARTIAL",
+    "semantics": "UNREVIEWED",
+    "fix_verification": "NOT_TESTED",
+    "stages": [
+      {
+        "name": "snapshot",
+        "status": "COMPLETE",
+        "duration_ms": 35
+      },
+      {
+        "name": "static",
+        "status": "COMPLETE",
+        "duration_ms": 0
+      },
+      {
+        "name": "discovery",
+        "status": "COMPLETE",
+        "duration_ms": 3999
+      },
+      {
+        "name": "candidate_review",
+        "status": "COMPLETE",
+        "duration_ms": 48258
+      },
+      {
+        "name": "quality_gate",
+        "status": "COMPLETE",
+        "duration_ms": 0
+      },
+      {
+        "name": "save",
+        "status": "REPORT_JSON_COMMIT_MARKER",
+        "duration_ms": -1
+      }
+    ],
+    "candidates": [
+      {
+        "host_function_contract_r05": {
+          "binding_id": "fc_aa95f69d23a3d92f744f96c4d645f32d",
+          "actor": "HOST_FUNCTION_CONTRACT_VERIFIER",
+          "policy": "source-function-and-decimal-contract/1.0",
+          "source_digest": "3784599b61d5ee641f342e00faefd54639af1f50dbfbd42b02f0c63ab044db91",
+          "function": "Core",
+          "source_result_types": [
+            "int64",
+            "int64",
+            "error"
+          ],
+          "source_declaration": {
+            "file": "core.go",
+            "start_byte": 41,
+            "end_byte": 182,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func Core(a,b,amount int64)(int64,int64,error){if a<0||b<0||amount<0||a<amount{return 0,0,errors.New(\"range\")}; return a-amount,b+amount,nil}"
+          },
+          "syntactic_callers": [
+            {
+              "caller_function": "submit",
+              "direct_syntactic_call": {
+                "file": "handler.go",
+                "start_byte": 782,
+                "end_byte": 798,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "Core(a,b,amount)"
+              }
+            }
+          ],
+          "sdk_error_constructor_aliases": [
+            "chain"
+          ],
+          "scope": "Unique ordinary supplied-source signature and direct syntactic call sites. Call sites do not prove reachability, conditions, error propagation or normal completion. Decimal countermodels have their own narrower scope. No source/SDK/chain execution, credentials, whole-prose or tested-patch approval."
+        },
+        "candidate_id": "candidate-0001",
+        "original": {
+          "finding_id": "00a754a084e11a6d72e02a92",
+          "category": "CM-G05",
+          "title": "AI 补充候选（待人工复核）",
+          "severity": "Medium",
+          "origin": "LLM",
+          "evidence_kind": "HEURISTIC",
+          "function": "",
+          "evidence": {
+            "file": "core.go",
+            "start_byte": 41,
+            "end_byte": 182,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func Core(a,b,amount int64)(int64,int64,error){if a<0||b<0||amount<0||a<amount{return 0,0,errors.New(\"range\")}; return a-amount,b+amount,nil}"
+          },
+          "observed_fact": "source quote verified; semantic claim unproven",
+          "reason": "Core 校验了 a、b、amount 非负以及 a>=amount，但没有校验接收方余额 b+amount 是否溢出 int64。声明业务行为明确要求“Reject receiver overflow”，而 b+amount 在 b 接近 math.MaxInt64 时会回绕为负数，随后被 FormatInt 写入 balances/to，导致接收方余额变为负值，违反声明的数值范围与总额守恒语义。",
+          "preconditions": "a、b、amount 均通过 ParseInt(x,10,64) 成功解析且非负；a>=amount 成立；b+amount 超过 math.MaxInt64（例如 b=9223372036854775807，amount=1），此时 Core 不返回错误，right 回绕为 -9223372036854775808。两次 PutState 均成功。",
+          "suggestion": "在 Core 中于返回前增加接收方溢出检查：若 b > math.MaxInt64 - amount 则返回 errors.New(\"range\")，保持现有 a<0||b<0||amount<0||a<amount 检查与返回语义不变；submit 已检查 Core 返回的 err 并转为 chain.Error，无需改动调用方。该修复保留声明行为（拒绝接收方溢出、持久化精确转账金额、保持总额），不改变已接受的输入范围。",
+          "review_state": "UNREVIEWED",
+          "fix_verification": "UNVERIFIED"
+        },
+        "draft": {
+          "finding_id": "00a754a084e11a6d72e02a92",
+          "category": "CM-G05",
+          "title": "AI 补充候选（待人工复核）",
+          "severity": "Medium",
+          "origin": "LLM",
+          "evidence_kind": "HEURISTIC",
+          "function": "",
+          "evidence": {
+            "file": "core.go",
+            "start_byte": 41,
+            "end_byte": 182,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func Core(a,b,amount int64)(int64,int64,error){if a<0||b<0||amount<0||a<amount{return 0,0,errors.New(\"range\")}; return a-amount,b+amount,nil}"
+          },
+          "observed_fact": "source quote verified; semantic claim unproven",
+          "reason": "Core 校验了 a、b、amount 非负以及 a>=amount，但没有校验接收方余额 b+amount 是否溢出 int64。声明业务行为明确要求“Reject receiver overflow”，而 b+amount 在 b 接近 math.MaxInt64 时会回绕为负数，随后被 FormatInt 写入 balances/to，导致接收方余额变为负值，违反声明的数值范围与总额守恒语义。",
+          "preconditions": "a、b、amount 均通过 ParseInt(x,10,64) 成功解析且非负；a>=amount 成立；b+amount 超过 math.MaxInt64（例如 b=9223372036854775807，amount=1），此时 Core 不返回错误，right 回绕为 -9223372036854775808。两次 PutState 均成功。",
+          "suggestion": "在 Core 中于返回前增加接收方溢出检查：若 b > math.MaxInt64 - amount 则返回 errors.New(\"range\")，保持现有 a<0||b<0||amount<0||a<amount 检查与返回语义不变；submit 已检查 Core 返回的 err 并转为 chain.Error，无需改动调用方。该修复保留声明行为（拒绝接收方溢出、持久化精确转账金额、保持总额），不改变已接受的输入范围。",
+          "review_state": "UNREVIEWED",
+          "fix_verification": "UNVERIFIED"
+        },
+        "disposition": "unresolved",
+        "basis": "源码 Core 仅检查 a、b、amount 非负及 a>=amount，未检查 b+amount 是否溢出 int64；当 b 接近 math.MaxInt64 且 amount 为正时，b+amount 按 Go 有符号整数定义回绕为负值，随后 submit 用 FormatInt 写入 balances/to，违反 entry.go 声明的“Reject receiver overflow”与保持数学总额的数值范围语义。该缺陷属于 CM-G05 数值范围/算术检查缺失，影响真实持久化余额而非仅日志。",
+        "checks": [
+          "HELPER_SDK_RESPONSE_RETURN_CONTEXT_UNRESOLVED_R05",
+          "HELPER_SDK_RESPONSE_RETURN_CONTEXT_UNRESOLVED_R05"
+        ],
+        "initial_checks": [
+          "HELPER_SDK_RESPONSE_RETURN_CONTEXT_UNRESOLVED_R05"
+        ],
+        "model_proposal": {
+          "candidate_id": "candidate-0001",
+          "disposition": "revise",
+          "basis": "源码 Core 仅检查 a、b、amount 非负及 a>=amount，未检查 b+amount 是否溢出 int64；当 b 接近 math.MaxInt64 且 amount 为正时，b+amount 按 Go 有符号整数定义回绕为负值，随后 submit 用 FormatInt 写入 balances/to，违反 entry.go 声明的“Reject receiver overflow”与保持数学总额的数值范围语义。该缺陷属于 CM-G05 数值范围/算术检查缺失，影响真实持久化余额而非仅日志。",
+          "patch": {
+            "suggestion": "在 Core 返回前增加接收方溢出检查：若 amount>0 且 b>math.MaxInt64-amount，则返回 errors.New(\"range\")，保持现有 a<0||b<0||amount<0||a<amount 检查与返回语义不变；submit 已检查 Core 返回的 err 并转为 chain.Error，无需改动调用方。该修复保留声明行为（拒绝接收方溢出、持久化精确转账金额、保持总额），不改变已接受的输入范围。"
+          }
+        },
+        "claims_status": "NOT_APPLICABLE",
+        "transfer_claims_status": "NOT_APPLICABLE"
+      }
+    ],
+    "calls": [
+      {
+        "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+        "stage": "discovery",
+        "usage": {
+          "model_transport": {
+            "version": "model-http-lifecycle/1.0",
+            "phase": "complete",
+            "request_attempted": true,
+            "http_status": 200,
+            "response_bytes_read": 1880,
+            "headers_ms": 717,
+            "body_read_ms": 3216,
+            "cleanup_ms": 33,
+            "http_ms": 3967,
+            "body_close_completed": true,
+            "body_close_owner": "MODEL_HTTP_HELPER",
+            "body_close_failed": false,
+            "automatic_retry": false
+          },
+          "provider": "deepseek-official",
+          "model": "deepseek-flash",
+          "input_tokens": 5275,
+          "output_tokens": 388,
+          "requests": 1,
+          "latency_ms": 3967,
+          "cost_estimate_cny": 0,
+          "cost_known": false,
+          "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+          "cost_estimate_usd": 0.0020480999999999997,
+          "cost_known_usd": true
+        },
+        "raw_output": "{\"findings\":[{\"category\":\"CM-G05\",\"evidence\":{\"file\":\"core.go\",\"start_byte\":41,\"end_byte\":182,\"start_line\":3,\"end_line\":3,\"quote\":\"func Core(a,b,amount int64)(int64,int64,error){if a<0||b<0||amount<0||a<amount{return 0,0,errors.New(\\\"range\\\")}; return a-amount,b+amount,nil}\"},\"reason\":\"Core 校验了 a、b、amount 非负以及 a>=amount，但没有校验接收方余额 b+amount 是否溢出 int64。声明业务行为明确要求“Reject receiver overflow”，而 b+amount 在 b 接近 math.MaxInt64 时会回绕为负数，随后被 FormatInt 写入 balances/to，导致接收方余额变为负值，违反声明的数值范围与总额守恒语义。\",\"preconditions\":\"a、b、amount 均通过 ParseInt(x,10,64) 成功解析且非负；a>=amount 成立；b+amount 超过 math.MaxInt64（例如 b=9223372036854775807，amount=1），此时 Core 不返回错误，right 回绕为 -9223372036854775808。两次 PutState 均成功。\",\"suggestion\":\"在 Core 中于返回前增加接收方溢出检查：若 b > math.MaxInt64 - amount 则返回 errors.New(\\\"range\\\")，保持现有 a<0||b<0||amount<0||a<amount 检查与返回语义不变；submit 已检查 Core 返回的 err 并转为 chain.Error，无需改动调用方。该修复保留声明行为（拒绝接收方溢出、持久化精确转账金额、保持总额），不改变已接受的输入范围。\"}]}",
+        "request_sha256": "a87d1c1620cdf75c30c8ce152f80d82a1ea1e5370b4fa1f82fb57eea7bf2e6f2"
+      },
+      {
+        "prompt_sha256": "7610eab978b2b76d4f181826e2a76c1b11bd1b94ba42308383ebe6326357acdf",
+        "stage": "candidate_review",
+        "usage": {
+          "model_transport": {
+            "version": "model-http-lifecycle/1.0",
+            "phase": "complete",
+            "request_attempted": true,
+            "http_status": 200,
+            "response_bytes_read": 1486,
+            "headers_ms": 335,
+            "body_read_ms": 2361,
+            "cleanup_ms": 28,
+            "http_ms": 2725,
+            "body_close_completed": true,
+            "body_close_owner": "MODEL_HTTP_HELPER",
+            "body_close_failed": false,
+            "automatic_retry": false
+          },
+          "provider": "deepseek-official",
+          "model": "deepseek-flash",
+          "input_tokens": 6866,
+          "output_tokens": 258,
+          "requests": 1,
+          "latency_ms": 2725,
+          "cost_estimate_cny": 0,
+          "cost_known": false,
+          "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+          "cost_estimate_usd": 0.0023694,
+          "cost_known_usd": true
+        },
+        "raw_output": "{\"decisions\":[{\"candidate_id\":\"candidate-0001\",\"disposition\":\"revise\",\"basis\":\"源码 Core 仅检查 a、b、amount 非负及 a>=amount，未检查 b+amount 是否溢出 int64；当 b 接近 math.MaxInt64 且 amount 为正时，b+amount 按 Go 有符号整数定义回绕为负值，随后 submit 用 FormatInt 写入 balances/to，违反 entry.go 声明的“Reject receiver overflow”与保持数学总额的数值范围语义。该缺陷属于 CM-G05 数值范围/算术检查缺失，影响真实持久化余额而非仅日志。\",\"claims\":[],\"patch\":{\"suggestion\":\"在 Core 返回前增加接收方溢出检查：若 amount>0 且 b>math.MaxInt64-amount，则返回 errors.New(\\\"range\\\")，保持现有 a<0||b<0||amount<0||a<amount 检查与返回语义不变；submit 已检查 Core 返回的 err 并转为 chain.Error，无需改动调用方。该修复保留声明行为（拒绝接收方溢出、持久化精确转账金额、保持总额），不改变已接受的输入范围。\"}}]}",
+        "request_sha256": "b7307d29e9db8c90f89563ddaebb41f953abf9a64233c685b7733e5b47066af7"
+      },
+      {
+        "prompt_sha256": "573e9af5b1adc99dcd3e9392f5fb9e1fd2670603efb1fdcb582843f2f5c739c8",
+        "stage": "candidate_review_repair",
+        "usage": {
+          "model_transport": {
+            "version": "model-http-lifecycle/1.0",
+            "phase": "response_body",
+            "error_class": "MODEL_RESPONSE_READ_FAILED",
+            "request_attempted": true,
+            "http_status": 200,
+            "response_bytes_read": 0,
+            "headers_ms": 386,
+            "body_read_ms": 45041,
+            "cleanup_ms": 26,
+            "http_ms": 45455,
+            "body_close_completed": true,
+            "body_close_owner": "MODEL_HTTP_HELPER",
+            "body_close_failed": false,
+            "automatic_retry": false
+          },
+          "provider": "deepseek-official",
+          "model": "deepseek-flash",
+          "input_tokens": -1,
+          "output_tokens": -1,
+          "requests": 1,
+          "latency_ms": 45455,
+          "cost_estimate_cny": 0,
+          "cost_known": false,
+          "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established"
+        },
+        "error": "MODEL_RESPONSE_READ_FAILED",
+        "request_sha256": "5b8c8e75313acdb4e746b43dc6ab608ff22512faa6fdaed2671cb9bfcbb5fbf4"
+      }
+    ],
+    "sdk": {
+      "declared_version": "v2.3.4",
+      "status": "DECLARED_VERSION_MATCH",
+      "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+      "methods": {
+        "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+        "Debugf": "Debugf(format string, a ...interface{})",
+        "DelState": "DelState(key, field string) error",
+        "DelStateFromKey": "DelStateFromKey(key string) error",
+        "EmitEvent": "EmitEvent(topic string, data []string)",
+        "Errorf": "Errorf(format string, a ...interface{})",
+        "GetArgs": "GetArgs() map[string][]byte",
+        "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+        "GetBlockHeight": "GetBlockHeight() (int, error)",
+        "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+        "GetCreatorPk": "GetCreatorPk() (string, error)",
+        "GetCreatorRole": "GetCreatorRole() (string, error)",
+        "GetSenderAddr": "GetSenderAddr() (string, error)",
+        "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+        "GetSenderPk": "GetSenderPk() (string, error)",
+        "GetSenderRole": "GetSenderRole() (string, error)",
+        "GetState": "GetState(key, field string) (string, error)",
+        "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+        "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+        "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+        "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+        "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+        "GetTxId": "GetTxId() (string, error)",
+        "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+        "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+        "Infof": "Infof(format string, a ...interface{})",
+        "Log": "Log(message string)",
+        "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+        "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+        "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+        "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+        "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+        "Origin": "Origin() (string, error)",
+        "PutState": "PutState(key, field string, value string) error",
+        "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+        "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+        "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+        "Sender": "Sender() (string, error)",
+        "Warnf": "Warnf(format string, a ...interface{})"
+      }
+    },
+    "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+    "source_executed": false,
+    "source_observations": [],
+    "source_facts": {
+      "policy_version": "source-facts/1.5.0",
+      "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation",
+      "numeric": [],
+      "assignment_orders": [],
+      "checked_state_writes": [
+        {
+          "file": "entry.go",
+          "start_byte": 708,
+          "end_byte": 757,
+          "start_line": 6,
+          "end_line": 6,
+          "quote": "chain.Instance.PutState(\"receipt\",\"latest\",value)"
+        },
+        {
+          "file": "handler.go",
+          "start_byte": 852,
+          "end_byte": 919,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "chain.Instance.PutState(\"balances\",from,strconv.FormatInt(left,10))"
+        },
+        {
+          "file": "handler.go",
+          "start_byte": 970,
+          "end_byte": 1036,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "chain.Instance.PutState(\"balances\",to,strconv.FormatInt(right,10))"
+        }
+      ],
+      "unproved_state_writes": []
+    },
+    "audit_scope": [
+      {
+        "dimension": "six_source_risk_categories",
+        "status": "HEURISTIC_REVIEW",
+        "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+      },
+      {
+        "dimension": "arithmetic_and_statement_claims",
+        "status": "BOUNDED_SOURCE_SUBSET",
+        "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+      },
+      {
+        "dimension": "business_replay",
+        "status": "NOT_DECLARED",
+        "note": "未声明防重放业务规则，不能推定所有方法允许重复或都需要防重放"
+      },
+      {
+        "dimension": "transfer_arithmetic",
+        "status": "NOT_ESTABLISHED",
+        "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+      },
+      {
+        "dimension": "financial_conservation",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "state_machine_transitions",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "cross_contract_atomicity",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "upgrade_and_migration",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "privacy_and_cryptography",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "availability_and_resource_exhaustion",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "source_stated_return_contract",
+        "status": "NOT_ESTABLISHED",
+        "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+      }
+    ]
+  }
+}

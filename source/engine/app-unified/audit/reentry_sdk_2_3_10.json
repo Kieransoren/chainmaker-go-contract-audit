@@ -1,0 +1,76 @@
+{
+  "source": "https://proxy.golang.org/chainmaker.org/chainmaker/contract-sdk-go/v2/@v/v2.3.10.zip",
+  "module": "chainmaker.org/chainmaker/contract-sdk-go/v2",
+  "version": "v2.3.10",
+  "module_sum": "h1:iK84Q0BCpEcxVhrpzl0UBuWYJKa0k4Uy77V3RrG0s30=",
+  "go_mod_sum": "h1:evyrrv1abg80rNSdl2jPq5VMDBNtm7Gtr/KEbG4Q8AQ=",
+  "visibility": "SDK_V2310_INVOCATION_WRITE_BUFFER",
+  "interface_sha256": "35985c467df8bc97c985c76ecba1bc82e44fb6f6d9a54280dfa90df6e9fe681e",
+  "interface_matches": "v2.4.0 byte-for-byte",
+  "scope": "Pinned SDK only. Ordinary PutState, PutStateByte, PutStateFromKey and PutStateFromKeyByte populate the local write map. The ordinary CallContract request does not serialize that instance map. Normal completion collects the write map after the contract method returns. Nested visibility, deployment pairing, application reachability and transaction outcome remain unresolved.",
+  "witnesses": {
+    "write_methods": {
+      "file": "sdk/sdk.go",
+      "lines": [
+        335,
+        370
+      ],
+      "file_sha256": "628c9c585396d8e6cfa4c987ee376d9c274dc5f5ebcafc495c5c881026bb63fb",
+      "span_sha256": "62371e761cbb54b4b929a979e98bef8444237fa9e00c47bda77003fb58060e91"
+    },
+    "write_map": {
+      "file": "sdk/sdk.go",
+      "lines": [
+        452,
+        456
+      ],
+      "file_sha256": "628c9c585396d8e6cfa4c987ee376d9c274dc5f5ebcafc495c5c881026bb63fb",
+      "span_sha256": "7c33a75db8ef04f98fd82aee2d0aee4de41f172f85d1152524a2609b7b3c1724"
+    },
+    "call_request": {
+      "file": "sdk/sdk.go",
+      "lines": [
+        624,
+        669
+      ],
+      "file_sha256": "628c9c585396d8e6cfa4c987ee376d9c274dc5f5ebcafc495c5c881026bb63fb",
+      "span_sha256": "86f53b3894e3bb14fbfe9acf178e9b9fdebfdcdea105982e5b393f0092db8677"
+    },
+    "cross_context": {
+      "file": "pb/protogo/dockervm_message.pb.go",
+      "lines": [
+        410,
+        420
+      ],
+      "file_sha256": "53ea7bd7b1100be25f4bbf2410924d6f89e0279c7eef94d1dc230a4b213845e7",
+      "span_sha256": "d97980ea3dc3c328c4f6b8b6b3bbd1c5f8cd22d81e8574b4edebd8b08f4bc646"
+    },
+    "invocation_instance": {
+      "file": "sandbox/tx_handler.go",
+      "lines": [
+        127,
+        143
+      ],
+      "file_sha256": "d6c7946ed82e90ca1ee3b3d75445ec29dd13f458b23d4c6c612eb38cb8579722",
+      "span_sha256": "e630a46cb727bc12402ca98fbf698f5ee0eefba96a1bc4819fc4a5a5f8fcd3c9"
+    },
+    "completed_result": {
+      "file": "sandbox/tx_handler.go",
+      "lines": [
+        156,
+        191
+      ],
+      "file_sha256": "d6c7946ed82e90ca1ee3b3d75445ec29dd13f458b23d4c6c612eb38cb8579722",
+      "span_sha256": "ecfc902659cb1198e346e5f5f333c094f283072591c10f6e44394bc91a2fe0e1"
+    },
+    "identity_scope": {
+      "file": "sdk/sdk.go",
+      "lines": [
+        843,
+        865
+      ],
+      "file_sha256": "628c9c585396d8e6cfa4c987ee376d9c274dc5f5ebcafc495c5c881026bb63fb",
+      "span_sha256": "917b168c2fa4112f1893e4f0c6a1be08b8f30eb9510f56f5c5da4d005ea0bf73"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "numeric_ranges": {
+    "credits": {
+      "min": 1,
+      "max": 120
+    }
+  }
+}

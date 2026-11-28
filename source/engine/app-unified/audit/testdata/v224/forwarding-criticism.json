@@ -1,0 +1,1294 @@
+{
+  "case_id": "b49924a0a46b",
+  "source_digest": "e3d69d99f128bece343600191a965c7e2e87e9ecfa6362e1cb6aed879250e10c",
+  "source_files": [
+    {
+      "path": "audit-policy.json",
+      "sha256": "453ed0618bfd42e0096eb8a9b452f11b9ad01f1c11e8459825b6d84ef7da1343",
+      "source": "{\r\n  \"protected_methods\": {},\r\n  \"numeric_ranges\": {}\r\n}"
+    },
+    {
+      "path": "entry.go",
+      "sha256": "142a0e92519cf01695a219d75fba36c414158bf1d61667a99ca98b6e71fbebc9",
+      "source": "// Declared business behavior: Store and return exactly this request payload. Empty payloads are accepted. Propagate SDK failures. The result of a sequential call must not depend on earlier process calls; this declaration makes no SDK concurrency or rollback guarantee.\r\npackage contract\r\nimport(cm \"chainmaker.org/chainmaker/contract-sdk-go/v2/sdk\";\"chainmaker.org/chainmaker/contract-sdk-go/v2/pb/protogo\")\r\ntype Contract struct{}\r\nfunc(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"submit\"{return cm.Error(\"unknown\")};return commit(string(cm.Instance.GetArgs()[\"payload\"]))}\r\n"
+    },
+    {
+      "path": "go.mod",
+      "sha256": "e56b0623135a7a1276866d0446850f69ee91d3ac8848037e9bb53fab2672a531",
+      "source": "module byns/acceptance18/contracts/b49924a0a46b\r\n\r\ngo 1.18\r\n\r\nrequire chainmaker.org/chainmaker/contract-sdk-go/v2 v2.3.4\r\n"
+    },
+    {
+      "path": "storage.go",
+      "sha256": "be06cc9e75faba712948a1a2767d19374c4b71169519347c5baafc1d7ef59b1f",
+      "source": "package contract\r\nimport(cm \"chainmaker.org/chainmaker/contract-sdk-go/v2/sdk\";\"chainmaker.org/chainmaker/contract-sdk-go/v2/pb/protogo\")\r\nvar lastEntry string\r\nfunc commit(entry string)protogo.Response{previous:=lastEntry;lastEntry=entry;value:=previous+\"/\"+entry;if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())};return cm.Success([]byte(value))}\r\n"
+    },
+    {
+      "path": "writer.go",
+      "sha256": "6de649a8a76824d46e100e5c63daeb94b4865ca7c9b1c1457c32a16d2a82dee8",
+      "source": "package contract\r\nimport(cm \"chainmaker.org/chainmaker/contract-sdk-go/v2/sdk\")\r\nfunc writeEntry(value string)error{return cm.Instance.PutState(\"invoice\",\"entry\",value)}\r\n"
+    }
+  ],
+  "report": {
+    "report_id": "1c0b74928df3086e7677bc6153153d96",
+    "schema_version": "1.0",
+    "report_revision": 1,
+    "project_name": "b49924a0a46b",
+    "business_version": "new-structure-evaluation",
+    "generated_at": "2026-11-05T07:38:29.499668149Z",
+    "engine_version": "unified-audit-v2.2.2",
+    "engine_source_digest": "9305687a90edb2632bfb7eada2c3afe96f653967a53bd1d56299b0088bee10ea",
+    "ruleset_id": "chainmaker-go",
+    "ruleset_version": "0.3.0",
+    "rule_digest": "7463978178ef3b4c0df46d15803b68040efc5ebe2bc43fc23c541c339e4cb6b9",
+    "prompt_digest": "ca9c884897a3186205005ddf8d7ee7e71fc78b0e7614f76caec3ddc3719c720e",
+    "source_digest": "e3d69d99f128bece343600191a965c7e2e87e9ecfa6362e1cb6aed879250e10c",
+    "source_manifest": {
+      "version": "source-manifest/1.0",
+      "files": [
+        {
+          "path": "audit-policy.json",
+          "size": 56,
+          "sha256": "453ed0618bfd42e0096eb8a9b452f11b9ad01f1c11e8459825b6d84ef7da1343"
+        },
+        {
+          "path": "entry.go",
+          "size": 603,
+          "sha256": "142a0e92519cf01695a219d75fba36c414158bf1d61667a99ca98b6e71fbebc9"
+        },
+        {
+          "path": "go.mod",
+          "size": 123,
+          "sha256": "e56b0623135a7a1276866d0446850f69ee91d3ac8848037e9bb53fab2672a531"
+        },
+        {
+          "path": "storage.go",
+          "size": 377,
+          "sha256": "be06cc9e75faba712948a1a2767d19374c4b71169519347c5baafc1d7ef59b1f"
+        },
+        {
+          "path": "writer.go",
+          "size": 171,
+          "sha256": "6de649a8a76824d46e100e5c63daeb94b4865ca7c9b1c1457c32a16d2a82dee8"
+        }
+      ]
+    },
+    "mode": "audit",
+    "ai_status": "OK",
+    "analysis_status": "PARTIAL",
+    "gate": "REVIEW_REQUIRED",
+    "coverage": [
+      {
+        "category": "CM-G01",
+        "status": "EXECUTED",
+        "note": "AST patterns only; no general control/data-flow proof"
+      },
+      {
+        "category": "CM-G02",
+        "status": "EXECUTED",
+        "note": "AST patterns only; no general control/data-flow proof"
+      },
+      {
+        "category": "CM-G03",
+        "status": "EXECUTED",
+        "note": "AST patterns only; no general control/data-flow proof"
+      },
+      {
+        "category": "CM-G04",
+        "status": "EXECUTED",
+        "note": "AST patterns only; no general control/data-flow proof"
+      },
+      {
+        "category": "CM-G05",
+        "status": "EXECUTED",
+        "note": "AST patterns only; no general control/data-flow proof"
+      },
+      {
+        "category": "CM-G06",
+        "status": "NEEDS_POLICY",
+        "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "025c5d2e36445c2e5e08bfde",
+        "category": "CM-G03",
+        "title": "包级可变状态写入",
+        "severity": "Medium",
+        "origin": "RULE",
+        "evidence_kind": "EXACT",
+        "function": "commit",
+        "evidence": {
+          "file": "storage.go",
+          "start_byte": 223,
+          "end_byte": 238,
+          "start_line": 4,
+          "end_line": 4,
+          "quote": "lastEntry=entry"
+        },
+        "observed_fact": "function writes package variable",
+        "reason": "包级可变变量 lastEntry 在 commit 中被读取（previous:=lastEntry）并写入（lastEntry=entry），其值参与拼接后既写入链状态（PutState）又作为返回值。声明业务行为要求“存储并原样返回本次请求 payload”，且“顺序调用的结果不得依赖更早的进程调用”。但 value=previous+\"/\"+entry 使持久化值与返回值依赖同一进程内先前调用遗留的 lastEntry，违反声明；同时包级内存不是跨交易可靠持久状态，进程重启或不同节点间会不一致。",
+        "preconditions": "同一进程内先发生一次 commit 调用使 lastEntry 非空，随后再次调用 submit；两次调用均通过 method==\"submit\" 检查。若为首次调用则 previous 为空串，仍会引入前导 \"/\" 前缀，与“原样返回 payload”不符。",
+        "suggestion": "按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。保留 writeEntry 中 PutState 的错误检查与失败时返回 cm.Error 的现有逻辑。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。",
+        "review_state": "UNREVIEWED",
+        "fix_verification": "UNVERIFIED"
+      }
+    ],
+    "alerts": [
+      {
+        "alert_id": "1c0b74928df3086e7677bc6153153d96-025c5d2e36445c2e5e08bfde",
+        "finding_id": "025c5d2e36445c2e5e08bfde",
+        "priority": "P2",
+        "status": "UNREVIEWED"
+      }
+    ],
+    "diagnostics": [
+      {
+        "stage": "quality",
+        "code": "CANDIDATE_UNRESOLVED",
+        "message": "candidate-0001: WRITE_ERROR_CHECK_LOCATION_CONTRADICTS_SOURCE"
+      }
+    ],
+    "review_snapshot": [],
+    "model_usage": {
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "input_tokens": 19559,
+      "output_tokens": 1484,
+      "requests": 3,
+      "latency_ms": 10109,
+      "cost_estimate_cny": 0,
+      "cost_known": false,
+      "price_source": "https://api-docs.deepseek.com/quick_start/pricing/ checked2026-11-04; USD peak/cache-miss conservative token estimate, not invoice",
+      "cost_estimate_usd": 0.0076485,
+      "cost_known_usd": true
+    },
+    "stage_ms": {
+      "candidate_review": 6523,
+      "discovery": 3839,
+      "quality_gate": 0,
+      "snapshot": 40,
+      "static": 0,
+      "workflow_before_save": 10419
+    },
+    "quality": {
+      "source_closed_value_flows": {
+        "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+        "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+        "policy": "closed-source-value-flow/1.2",
+        "source_digest": "e3d69d99f128bece343600191a965c7e2e87e9ecfa6362e1cb6aed879250e10c",
+        "business_policy_digest": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+        "witnesses": []
+      },
+      "source_native_transfer_stages": {
+        "version": "native-transfer-stages/1.0",
+        "source_digest": "e3d69d99f128bece343600191a965c7e2e87e9ecfa6362e1cb6aed879250e10c",
+        "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+        "traces": [],
+        "unsupported_functions": [
+          {
+            "function": "InvokeContract",
+            "function_evidence": {
+              "file": "entry.go",
+              "start_byte": 434,
+              "end_byte": 601,
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"submit\"{return cm.Error(\"unknown\")};return commit(string(cm.Instance.GetArgs()[\"payload\"]))}"
+            },
+            "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+          },
+          {
+            "function": "commit",
+            "function_evidence": {
+              "file": "storage.go",
+              "start_byte": 161,
+              "end_byte": 375,
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "func commit(entry string)protogo.Response{previous:=lastEntry;lastEntry=entry;value:=previous+\"/\"+entry;if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())};return cm.Success([]byte(value))}"
+            },
+            "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+          }
+        ]
+      },
+      "source_sdk_success_paths": {
+        "version": "source-sdk-success-path/1.0",
+        "source_digest": "e3d69d99f128bece343600191a965c7e2e87e9ecfa6362e1cb6aed879250e10c",
+        "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+        "paths": [],
+        "unsupported_functions": [
+          {
+            "function": "Contract.InvokeContract",
+            "function_evidence": {
+              "file": "entry.go",
+              "start_byte": 434,
+              "end_byte": 601,
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"submit\"{return cm.Error(\"unknown\")};return commit(string(cm.Instance.GetArgs()[\"payload\"]))}"
+            },
+            "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+          },
+          {
+            "function": "commit",
+            "function_evidence": {
+              "file": "storage.go",
+              "start_byte": 161,
+              "end_byte": 375,
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "func commit(entry string)protogo.Response{previous:=lastEntry;lastEntry=entry;value:=previous+\"/\"+entry;if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())};return cm.Success([]byte(value))}"
+            },
+            "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+          }
+        ]
+      },
+      "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+      "initial_review_field_plans": {
+        "candidate-0001": {
+          "field_failures": [
+            {
+              "field": "suggestion",
+              "check": "WRITE_ERROR_CHECK_LOCATION_CONTRADICTS_SOURCE",
+              "current_proposed_text": "按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。保留 writeEntry 中 PutState 的错误检查与失败时返回 cm.Error 的现有逻辑。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。"
+            }
+          ],
+          "required_patch_fields": [
+            "suggestion"
+          ]
+        }
+      },
+      "review_repair": {
+        "message_bytes203": 35551,
+        "pretty_message_bytes203": 41126,
+        "field_plans": {
+          "candidate-0001": {
+            "host_prior_field_restatement_obligations": [
+              {
+                "actor": "HOST_STRUCTURED_OUTPUT_DELTA",
+                "policy": "source-claim-composition/1.0",
+                "source_digest": "e3d69d99f128bece343600191a965c7e2e87e9ecfa6362e1cb6aed879250e10c",
+                "business_policy_digest": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+                "candidate_id": "candidate-0001",
+                "field": "suggestion",
+                "decision": "RESTATE_OR_EXPLICITLY_REVERT_PREVIOUS_DELTA",
+                "original_field_sha256": "4a880f128554d4491aed6b4d0208fe73d8be26549ecf26fa5e3a1c551c410ba0",
+                "previous_proposed_field_sha256": "7e1d4102a577021d8f3534868a4ea665e1b57a6e06936c29172b1ef1ebcfb1cb",
+                "scope": "Complete field decision for a mixed previous proposal, not semantic approval. Explicitly supply the desired complete replacement or the ORIGINAL value to intentionally revert; every resulting field remains checked. An isolated harmful prior change over a valid ORIGINAL may still be omitted. No patch merge, execution or extra correction."
+              }
+            ],
+            "field_failures": [
+              {
+                "field": "basis",
+                "check": "WRITE_ERROR_CHECK_LOCATION_CONTRADICTS_SOURCE",
+                "current_proposed_text": "源码确认：commit 中先执行 previous:=lastEntry;lastEntry=entry（对包级变量 lastEntry 的赋值），随后 value:=previous+\"/\"+entry，再调用 writeEntry(value) 经 PutState 写入链状态并作为返回值返回。source_facts.assignment_orders 显示 assignment_before_state_call=true，即包级可变状态在状态写入前被读取并参与持久化值与返回值，导致顺序调用结果依赖更早的进程调用，违反“存储并原样返回本次请求 payload、顺序调用结果不得依赖更早进程调用”的声明行为；包级内存也不是跨交易可靠持久状态。原 suggestion 声称“保留 writeEntry 中 PutState 的错误检查”，但 write_error_forwarding 显示 writeEntry 只是单条 return 转发 SDK 错误、内部并不检查，真正的检查在调用方 commit 的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())}。因此需修正 suggestion 的错误定位，同时保留主修复（移除 lastEntry 依赖、value:=entry）与调用方错误检查。"
+              }
+            ],
+            "required_patch_fields": [
+              "suggestion"
+            ]
+          }
+        },
+        "policy": "source-review-correction/1.0; max_extra_requests=1",
+        "source_digest": "e3d69d99f128bece343600191a965c7e2e87e9ecfa6362e1cb6aed879250e10c",
+        "initial_output": {
+          "decisions": [
+            {
+              "precondition_cases": [
+                "sc_687c66a59ab7c8393478778d32676c28",
+                "sc_d702b4d9fdc63b90edb682796272e204"
+              ],
+              "candidate_id": "candidate-0001",
+              "disposition": "revise",
+              "basis": "源码确认：commit 中先执行 previous:=lastEntry;lastEntry=entry（对包级变量 lastEntry 的赋值），随后 value:=previous+\"/\"+entry，再调用 writeEntry(value) 经 PutState 写入链状态并作为返回值返回。source_facts.assignment_orders 显示 assignment_before_state_call=true，即包级可变状态在状态写入前被读取并参与持久化值与返回值，导致顺序调用结果依赖更早的进程调用，违反“存储并原样返回本次请求 payload、顺序调用结果不得依赖更早进程调用”的声明行为；包级内存也不是跨交易可靠持久状态。原 suggestion 声称“保留 writeEntry 中 PutState 的错误检查”，但 write_error_forwarding 显示 writeEntry 只是单条 return 转发 SDK 错误、内部并不检查，真正的检查在调用方 commit 的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())}。因此需修正 suggestion 的错误定位，同时保留主修复（移除 lastEntry 依赖、value:=entry）与调用方错误检查。",
+              "patch": {
+                "suggestion": "按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。错误处理应保留在调用方 commit：writeEntry 仅单条 return 转发 PutState 的 SDK 错误，并不在内部检查；commit 现有的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())} 才是实际检查点，须保留该检查并在非 nil 时返回错误。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。"
+              },
+              "claims": [
+                {
+                  "fact_id": "f_ceb36560927dd6d99540bc1e614a168d",
+                  "kind": "assignment_order",
+                  "assignment_before_state_call": true
+                }
+              ]
+            }
+          ]
+        },
+        "initial_candidates": [
+          {
+            "source_write_error_forwarding": [
+              {
+                "fact_id": "wf_a30cdeae4f1705303c644f0c94a51da9",
+                "source_digest": "e3d69d99f128bece343600191a965c7e2e87e9ecfa6362e1cb6aed879250e10c",
+                "caller": "commit",
+                "helper": "writeEntry",
+                "sdk_operation": "PutState",
+                "helper_return": {
+                  "file": "writer.go",
+                  "start_byte": 116,
+                  "end_byte": 168,
+                  "start_line": 3,
+                  "end_line": 3,
+                  "quote": "return cm.Instance.PutState(\"invoice\",\"entry\",value)"
+                },
+                "caller_error_check": {
+                  "file": "storage.go",
+                  "start_byte": 265,
+                  "end_byte": 341,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())}"
+                },
+                "scope": "This helper has a single return forwarding the SDK write error; it does not inspect that error. The shown caller checks it and returns sdk.Error on non-nil. Argument side effects, other paths, write success, chain commit/rollback and runtime concurrency are not proved."
+              }
+            ],
+            "source_decision_constraints": [
+              {
+                "string_sequence": {
+                  "version": "source-string-sequences/1.0",
+                  "input_parameter": "entry",
+                  "cases": [
+                    {
+                      "case_id": "sc_687c66a59ab7c8393478778d32676c28",
+                      "kind": "PREVIOUS_EMPTY_INPUT",
+                      "steps": [
+                        {
+                          "input": "",
+                          "assumed_write_success": true,
+                          "globals_before": {
+                            "lastEntry": ""
+                          },
+                          "globals_after": {
+                            "lastEntry": ""
+                          },
+                          "attempted_write_payload": "/",
+                          "success_payload": "/"
+                        },
+                        {
+                          "input": "current",
+                          "assumed_write_success": true,
+                          "globals_before": {
+                            "lastEntry": ""
+                          },
+                          "globals_after": {
+                            "lastEntry": "current"
+                          },
+                          "attempted_write_payload": "/current",
+                          "success_payload": "/current"
+                        }
+                      ]
+                    },
+                    {
+                      "case_id": "sc_d702b4d9fdc63b90edb682796272e204",
+                      "kind": "PREVIOUS_NONEMPTY_INPUT",
+                      "steps": [
+                        {
+                          "input": "prior",
+                          "assumed_write_success": true,
+                          "globals_before": {
+                            "lastEntry": ""
+                          },
+                          "globals_after": {
+                            "lastEntry": "prior"
+                          },
+                          "attempted_write_payload": "/prior",
+                          "success_payload": "/prior"
+                        },
+                        {
+                          "input": "current",
+                          "assumed_write_success": true,
+                          "globals_before": {
+                            "lastEntry": "prior"
+                          },
+                          "globals_after": {
+                            "lastEntry": "current"
+                          },
+                          "attempted_write_payload": "prior/current",
+                          "success_payload": "prior/current"
+                        }
+                      ]
+                    },
+                    {
+                      "case_id": "sc_4ef11c53c43dd2bdf841f02f77809e92",
+                      "kind": "PREVIOUS_EMPTY_INPUT_WRITE_FAILURE",
+                      "steps": [
+                        {
+                          "input": "",
+                          "assumed_write_success": false,
+                          "globals_before": {
+                            "lastEntry": ""
+                          },
+                          "globals_after": {
+                            "lastEntry": ""
+                          },
+                          "attempted_write_payload": "/"
+                        },
+                        {
+                          "input": "current",
+                          "assumed_write_success": true,
+                          "globals_before": {
+                            "lastEntry": ""
+                          },
+                          "globals_after": {
+                            "lastEntry": "current"
+                          },
+                          "attempted_write_payload": "/current",
+                          "success_payload": "/current"
+                        }
+                      ]
+                    },
+                    {
+                      "case_id": "sc_21dfdc606e6295b490353b7c0579b7d5",
+                      "kind": "PREVIOUS_NONEMPTY_INPUT_WRITE_FAILURE",
+                      "steps": [
+                        {
+                          "input": "prior",
+                          "assumed_write_success": false,
+                          "globals_before": {
+                            "lastEntry": ""
+                          },
+                          "globals_after": {
+                            "lastEntry": "prior"
+                          },
+                          "attempted_write_payload": "/prior"
+                        },
+                        {
+                          "input": "current",
+                          "assumed_write_success": true,
+                          "globals_before": {
+                            "lastEntry": "prior"
+                          },
+                          "globals_after": {
+                            "lastEntry": "current"
+                          },
+                          "attempted_write_payload": "prior/current",
+                          "success_payload": "prior/current"
+                        }
+                      ]
+                    }
+                  ],
+                  "required_precondition_case_ids": [
+                    "sc_687c66a59ab7c8393478778d32676c28",
+                    "sc_d702b4d9fdc63b90edb682796272e204"
+                  ]
+                },
+                "empty_string_value": {
+                  "empty_value_aliases": [
+                    "previous"
+                  ],
+                  "input_parameter": "entry",
+                  "prefix": "/",
+                  "suffix": "",
+                  "written_and_success_payload_expression": "\"/\"+entry",
+                  "globals_assumed_empty": [
+                    {
+                      "file": "storage.go",
+                      "start_byte": 143,
+                      "end_byte": 152,
+                      "start_line": 3,
+                      "end_line": 3,
+                      "quote": "lastEntry"
+                    }
+                  ]
+                },
+                "constraint_id": "dc_5ea507341fc23112f67803559bfa151a",
+                "kind": "empty_globals_checked_string_value",
+                "source_digest": "e3d69d99f128bece343600191a965c7e2e87e9ecfa6362e1cb6aed879250e10c",
+                "scope": "Conditional straight-line source calculation assuming the listed package strings are empty at function entry and PutState succeeds. No execution, router, commit, initial-call timing or business-validity proof.",
+                "evidence": {
+                  "file": "storage.go",
+                  "start_byte": 161,
+                  "end_byte": 375,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "func commit(entry string)protogo.Response{previous:=lastEntry;lastEntry=entry;value:=previous+\"/\"+entry;if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())};return cm.Success([]byte(value))}"
+                },
+                "operation": {
+                  "file": "storage.go",
+                  "start_byte": 277,
+                  "end_byte": 294,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "writeEntry(value)"
+                },
+                "condition": {
+                  "file": "storage.go",
+                  "start_byte": 342,
+                  "end_byte": 374,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "return cm.Success([]byte(value))"
+                },
+                "review_obligation": "If describing the first/empty-prior call as benign or unaffected, explicitly explain the computed nonempty prefix/suffix in the final field; distinguish absence of historical dependence from equality to the current input. Copy the bound value expression if needed. Do not infer a vulnerability merely from a prefix."
+              }
+            ],
+            "candidate_id": "candidate-0001",
+            "original": {
+              "finding_id": "025c5d2e36445c2e5e08bfde",
+              "category": "CM-G03",
+              "title": "包级可变状态写入",
+              "severity": "Medium",
+              "origin": "RULE",
+              "evidence_kind": "EXACT",
+              "function": "commit",
+              "evidence": {
+                "file": "storage.go",
+                "start_byte": 223,
+                "end_byte": 238,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "lastEntry=entry"
+              },
+              "observed_fact": "function writes package variable",
+              "reason": "包级内存不能作为跨交易可靠持久状态。",
+              "preconditions": "核查该变量是否影响业务；仅只读声明和空结构单例不在此规则内。",
+              "suggestion": "使用局部变量，跨交易数据明确读写链状态。",
+              "review_state": "UNREVIEWED",
+              "fix_verification": "UNVERIFIED",
+              "model_explanation": {
+                "category": "CM-G03",
+                "evidence": {
+                  "file": "storage.go",
+                  "start_byte": 161,
+                  "end_byte": 376,
+                  "start_line": 4,
+                  "end_line": 4,
+                  "quote": "func commit(entry string)protogo.Response{previous:=lastEntry;lastEntry=entry;value:=previous+\"/\"+entry;if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())};return cm.Success([]byte(value))}\r"
+                },
+                "reason": "包级可变变量 lastEntry 在 commit 中被读取（previous:=lastEntry）并写入（lastEntry=entry），其值参与拼接后既写入链状态（PutState）又作为返回值。声明业务行为要求“存储并原样返回本次请求 payload”，且“顺序调用的结果不得依赖更早的进程调用”。但 value=previous+\"/\"+entry 使持久化值与返回值依赖同一进程内先前调用遗留的 lastEntry，违反声明；同时包级内存不是跨交易可靠持久状态，进程重启或不同节点间会不一致。",
+                "preconditions": "同一进程内先发生一次 commit 调用使 lastEntry 非空，随后再次调用 submit；两次调用均通过 method==\"submit\" 检查。若为首次调用则 previous 为空串，仍会引入前导 \"/\" 前缀，与“原样返回 payload”不符。",
+                "suggestion": "按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。保留 writeEntry 中 PutState 的错误检查与失败时返回 cm.Error 的现有逻辑。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。"
+              }
+            },
+            "draft": {
+              "finding_id": "025c5d2e36445c2e5e08bfde",
+              "category": "CM-G03",
+              "title": "包级可变状态写入",
+              "severity": "Medium",
+              "origin": "RULE",
+              "evidence_kind": "EXACT",
+              "function": "commit",
+              "evidence": {
+                "file": "storage.go",
+                "start_byte": 223,
+                "end_byte": 238,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "lastEntry=entry"
+              },
+              "observed_fact": "function writes package variable",
+              "reason": "包级可变变量 lastEntry 在 commit 中被读取（previous:=lastEntry）并写入（lastEntry=entry），其值参与拼接后既写入链状态（PutState）又作为返回值。声明业务行为要求“存储并原样返回本次请求 payload”，且“顺序调用的结果不得依赖更早的进程调用”。但 value=previous+\"/\"+entry 使持久化值与返回值依赖同一进程内先前调用遗留的 lastEntry，违反声明；同时包级内存不是跨交易可靠持久状态，进程重启或不同节点间会不一致。",
+              "preconditions": "同一进程内先发生一次 commit 调用使 lastEntry 非空，随后再次调用 submit；两次调用均通过 method==\"submit\" 检查。若为首次调用则 previous 为空串，仍会引入前导 \"/\" 前缀，与“原样返回 payload”不符。",
+              "suggestion": "按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。保留 writeEntry 中 PutState 的错误检查与失败时返回 cm.Error 的现有逻辑。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。",
+              "review_state": "UNREVIEWED",
+              "fix_verification": "UNVERIFIED"
+            },
+            "disposition": "unresolved",
+            "basis": "源码确认：commit 中先执行 previous:=lastEntry;lastEntry=entry（对包级变量 lastEntry 的赋值），随后 value:=previous+\"/\"+entry，再调用 writeEntry(value) 经 PutState 写入链状态并作为返回值返回。source_facts.assignment_orders 显示 assignment_before_state_call=true，即包级可变状态在状态写入前被读取并参与持久化值与返回值，导致顺序调用结果依赖更早的进程调用，违反“存储并原样返回本次请求 payload、顺序调用结果不得依赖更早进程调用”的声明行为；包级内存也不是跨交易可靠持久状态。原 suggestion 声称“保留 writeEntry 中 PutState 的错误检查”，但 write_error_forwarding 显示 writeEntry 只是单条 return 转发 SDK 错误、内部并不检查，真正的检查在调用方 commit 的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())}。因此需修正 suggestion 的错误定位，同时保留主修复（移除 lastEntry 依赖、value:=entry）与调用方错误检查。",
+            "checks": [
+              "WRITE_ERROR_CHECK_LOCATION_CONTRADICTS_SOURCE"
+            ],
+            "initial_checks": [
+              "WRITE_ERROR_CHECK_LOCATION_CONTRADICTS_SOURCE"
+            ],
+            "model_proposal": {
+              "precondition_cases": [
+                "sc_687c66a59ab7c8393478778d32676c28",
+                "sc_d702b4d9fdc63b90edb682796272e204"
+              ],
+              "candidate_id": "candidate-0001",
+              "disposition": "revise",
+              "basis": "源码确认：commit 中先执行 previous:=lastEntry;lastEntry=entry（对包级变量 lastEntry 的赋值），随后 value:=previous+\"/\"+entry，再调用 writeEntry(value) 经 PutState 写入链状态并作为返回值返回。source_facts.assignment_orders 显示 assignment_before_state_call=true，即包级可变状态在状态写入前被读取并参与持久化值与返回值，导致顺序调用结果依赖更早的进程调用，违反“存储并原样返回本次请求 payload、顺序调用结果不得依赖更早进程调用”的声明行为；包级内存也不是跨交易可靠持久状态。原 suggestion 声称“保留 writeEntry 中 PutState 的错误检查”，但 write_error_forwarding 显示 writeEntry 只是单条 return 转发 SDK 错误、内部并不检查，真正的检查在调用方 commit 的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())}。因此需修正 suggestion 的错误定位，同时保留主修复（移除 lastEntry 依赖、value:=entry）与调用方错误检查。",
+              "patch": {
+                "suggestion": "按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。错误处理应保留在调用方 commit：writeEntry 仅单条 return 转发 PutState 的 SDK 错误，并不在内部检查；commit 现有的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())} 才是实际检查点，须保留该检查并在非 nil 时返回错误。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。"
+              },
+              "claims": [
+                {
+                  "fact_id": "f_ceb36560927dd6d99540bc1e614a168d",
+                  "kind": "assignment_order",
+                  "assignment_before_state_call": true
+                }
+              ]
+            },
+            "claims_status": "VERIFIED_WITHIN_SOURCE_SCOPE",
+            "transfer_claims_status": "NOT_APPLICABLE"
+          }
+        ],
+        "candidate_ids": [
+          "candidate-0001"
+        ],
+        "repair_output": {
+          "decisions": [
+            {
+              "precondition_cases": [
+                "sc_687c66a59ab7c8393478778d32676c28",
+                "sc_d702b4d9fdc63b90edb682796272e204"
+              ],
+              "candidate_id": "candidate-0001",
+              "disposition": "revise",
+              "basis": "源码确认：commit 中先执行 previous:=lastEntry;lastEntry=entry（对包级变量 lastEntry 的赋值），随后 value:=previous+\"/\"+entry，再调用 writeEntry(value) 经 PutState 写入链状态并作为返回值返回。source_facts.assignment_orders 显示 assignment_before_state_call=true，即包级可变状态在状态写入前被读取并参与持久化值与返回值，导致顺序调用结果依赖更早的进程调用，违反“存储并原样返回本次请求 payload、顺序调用结果不得依赖更早进程调用”的声明行为；包级内存也不是跨交易可靠持久状态。write_error_forwarding 显示 writeEntry 只是单条 return 转发 PutState 的 SDK 错误、内部并不检查，真正的检查在调用方 commit 的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())}，因此原 suggestion 中“保留 writeEntry 中 PutState 的错误检查”的定位有误，需修正为保留调用方 commit 的检查。",
+              "patch": {
+                "suggestion": "按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。错误处理应保留在调用方 commit：writeEntry 仅单条 return 转发 PutState 的 SDK 错误，并不在内部检查；commit 现有的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())} 才是实际检查点，须保留该检查并在非 nil 时返回错误。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。"
+              },
+              "claims": [
+                {
+                  "fact_id": "f_ceb36560927dd6d99540bc1e614a168d",
+                  "kind": "assignment_order",
+                  "assignment_before_state_call": true
+                }
+              ]
+            }
+          ]
+        },
+        "status": "STILL_UNRESOLVED",
+        "error": "candidate-0001: WRITE_ERROR_CHECK_LOCATION_CONTRADICTS_SOURCE",
+        "duration_ms": 2686,
+        "calls_added": 1
+      },
+      "version": "unified-audit-v2.2.2",
+      "execution": "PARTIAL",
+      "semantics": "UNREVIEWED",
+      "fix_verification": "NOT_TESTED",
+      "stages": [
+        {
+          "name": "snapshot",
+          "status": "COMPLETE",
+          "duration_ms": 40
+        },
+        {
+          "name": "static",
+          "status": "COMPLETE",
+          "duration_ms": 0
+        },
+        {
+          "name": "discovery",
+          "status": "COMPLETE",
+          "duration_ms": 3839
+        },
+        {
+          "name": "candidate_review",
+          "status": "COMPLETE",
+          "duration_ms": 6523
+        },
+        {
+          "name": "quality_gate",
+          "status": "COMPLETE",
+          "duration_ms": 0
+        },
+        {
+          "name": "save",
+          "status": "REPORT_JSON_COMMIT_MARKER",
+          "duration_ms": -1
+        }
+      ],
+      "candidates": [
+        {
+          "source_write_error_forwarding": [
+            {
+              "fact_id": "wf_a30cdeae4f1705303c644f0c94a51da9",
+              "source_digest": "e3d69d99f128bece343600191a965c7e2e87e9ecfa6362e1cb6aed879250e10c",
+              "caller": "commit",
+              "helper": "writeEntry",
+              "sdk_operation": "PutState",
+              "helper_return": {
+                "file": "writer.go",
+                "start_byte": 116,
+                "end_byte": 168,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "return cm.Instance.PutState(\"invoice\",\"entry\",value)"
+              },
+              "caller_error_check": {
+                "file": "storage.go",
+                "start_byte": 265,
+                "end_byte": 341,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())}"
+              },
+              "scope": "This helper has a single return forwarding the SDK write error; it does not inspect that error. The shown caller checks it and returns sdk.Error on non-nil. Argument side effects, other paths, write success, chain commit/rollback and runtime concurrency are not proved."
+            }
+          ],
+          "source_decision_constraints": [
+            {
+              "string_sequence": {
+                "version": "source-string-sequences/1.0",
+                "input_parameter": "entry",
+                "cases": [
+                  {
+                    "case_id": "sc_687c66a59ab7c8393478778d32676c28",
+                    "kind": "PREVIOUS_EMPTY_INPUT",
+                    "steps": [
+                      {
+                        "input": "",
+                        "assumed_write_success": true,
+                        "globals_before": {
+                          "lastEntry": ""
+                        },
+                        "globals_after": {
+                          "lastEntry": ""
+                        },
+                        "attempted_write_payload": "/",
+                        "success_payload": "/"
+                      },
+                      {
+                        "input": "current",
+                        "assumed_write_success": true,
+                        "globals_before": {
+                          "lastEntry": ""
+                        },
+                        "globals_after": {
+                          "lastEntry": "current"
+                        },
+                        "attempted_write_payload": "/current",
+                        "success_payload": "/current"
+                      }
+                    ]
+                  },
+                  {
+                    "case_id": "sc_d702b4d9fdc63b90edb682796272e204",
+                    "kind": "PREVIOUS_NONEMPTY_INPUT",
+                    "steps": [
+                      {
+                        "input": "prior",
+                        "assumed_write_success": true,
+                        "globals_before": {
+                          "lastEntry": ""
+                        },
+                        "globals_after": {
+                          "lastEntry": "prior"
+                        },
+                        "attempted_write_payload": "/prior",
+                        "success_payload": "/prior"
+                      },
+                      {
+                        "input": "current",
+                        "assumed_write_success": true,
+                        "globals_before": {
+                          "lastEntry": "prior"
+                        },
+                        "globals_after": {
+                          "lastEntry": "current"
+                        },
+                        "attempted_write_payload": "prior/current",
+                        "success_payload": "prior/current"
+                      }
+                    ]
+                  },
+                  {
+                    "case_id": "sc_4ef11c53c43dd2bdf841f02f77809e92",
+                    "kind": "PREVIOUS_EMPTY_INPUT_WRITE_FAILURE",
+                    "steps": [
+                      {
+                        "input": "",
+                        "assumed_write_success": false,
+                        "globals_before": {
+                          "lastEntry": ""
+                        },
+                        "globals_after": {
+                          "lastEntry": ""
+                        },
+                        "attempted_write_payload": "/"
+                      },
+                      {
+                        "input": "current",
+                        "assumed_write_success": true,
+                        "globals_before": {
+                          "lastEntry": ""
+                        },
+                        "globals_after": {
+                          "lastEntry": "current"
+                        },
+                        "attempted_write_payload": "/current",
+                        "success_payload": "/current"
+                      }
+                    ]
+                  },
+                  {
+                    "case_id": "sc_21dfdc606e6295b490353b7c0579b7d5",
+                    "kind": "PREVIOUS_NONEMPTY_INPUT_WRITE_FAILURE",
+                    "steps": [
+                      {
+                        "input": "prior",
+                        "assumed_write_success": false,
+                        "globals_before": {
+                          "lastEntry": ""
+                        },
+                        "globals_after": {
+                          "lastEntry": "prior"
+                        },
+                        "attempted_write_payload": "/prior"
+                      },
+                      {
+                        "input": "current",
+                        "assumed_write_success": true,
+                        "globals_before": {
+                          "lastEntry": "prior"
+                        },
+                        "globals_after": {
+                          "lastEntry": "current"
+                        },
+                        "attempted_write_payload": "prior/current",
+                        "success_payload": "prior/current"
+                      }
+                    ]
+                  }
+                ],
+                "required_precondition_case_ids": [
+                  "sc_687c66a59ab7c8393478778d32676c28",
+                  "sc_d702b4d9fdc63b90edb682796272e204"
+                ]
+              },
+              "empty_string_value": {
+                "empty_value_aliases": [
+                  "previous"
+                ],
+                "input_parameter": "entry",
+                "prefix": "/",
+                "suffix": "",
+                "written_and_success_payload_expression": "\"/\"+entry",
+                "globals_assumed_empty": [
+                  {
+                    "file": "storage.go",
+                    "start_byte": 143,
+                    "end_byte": 152,
+                    "start_line": 3,
+                    "end_line": 3,
+                    "quote": "lastEntry"
+                  }
+                ]
+              },
+              "constraint_id": "dc_5ea507341fc23112f67803559bfa151a",
+              "kind": "empty_globals_checked_string_value",
+              "source_digest": "e3d69d99f128bece343600191a965c7e2e87e9ecfa6362e1cb6aed879250e10c",
+              "scope": "Conditional straight-line source calculation assuming the listed package strings are empty at function entry and PutState succeeds. No execution, router, commit, initial-call timing or business-validity proof.",
+              "evidence": {
+                "file": "storage.go",
+                "start_byte": 161,
+                "end_byte": 375,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "func commit(entry string)protogo.Response{previous:=lastEntry;lastEntry=entry;value:=previous+\"/\"+entry;if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())};return cm.Success([]byte(value))}"
+              },
+              "operation": {
+                "file": "storage.go",
+                "start_byte": 277,
+                "end_byte": 294,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "writeEntry(value)"
+              },
+              "condition": {
+                "file": "storage.go",
+                "start_byte": 342,
+                "end_byte": 374,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "return cm.Success([]byte(value))"
+              },
+              "review_obligation": "If describing the first/empty-prior call as benign or unaffected, explicitly explain the computed nonempty prefix/suffix in the final field; distinguish absence of historical dependence from equality to the current input. Copy the bound value expression if needed. Do not infer a vulnerability merely from a prefix."
+            }
+          ],
+          "candidate_id": "candidate-0001",
+          "original": {
+            "finding_id": "025c5d2e36445c2e5e08bfde",
+            "category": "CM-G03",
+            "title": "包级可变状态写入",
+            "severity": "Medium",
+            "origin": "RULE",
+            "evidence_kind": "EXACT",
+            "function": "commit",
+            "evidence": {
+              "file": "storage.go",
+              "start_byte": 223,
+              "end_byte": 238,
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "lastEntry=entry"
+            },
+            "observed_fact": "function writes package variable",
+            "reason": "包级内存不能作为跨交易可靠持久状态。",
+            "preconditions": "核查该变量是否影响业务；仅只读声明和空结构单例不在此规则内。",
+            "suggestion": "使用局部变量，跨交易数据明确读写链状态。",
+            "review_state": "UNREVIEWED",
+            "fix_verification": "UNVERIFIED",
+            "model_explanation": {
+              "category": "CM-G03",
+              "evidence": {
+                "file": "storage.go",
+                "start_byte": 161,
+                "end_byte": 376,
+                "start_line": 4,
+                "end_line": 4,
+                "quote": "func commit(entry string)protogo.Response{previous:=lastEntry;lastEntry=entry;value:=previous+\"/\"+entry;if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())};return cm.Success([]byte(value))}\r"
+              },
+              "reason": "包级可变变量 lastEntry 在 commit 中被读取（previous:=lastEntry）并写入（lastEntry=entry），其值参与拼接后既写入链状态（PutState）又作为返回值。声明业务行为要求“存储并原样返回本次请求 payload”，且“顺序调用的结果不得依赖更早的进程调用”。但 value=previous+\"/\"+entry 使持久化值与返回值依赖同一进程内先前调用遗留的 lastEntry，违反声明；同时包级内存不是跨交易可靠持久状态，进程重启或不同节点间会不一致。",
+              "preconditions": "同一进程内先发生一次 commit 调用使 lastEntry 非空，随后再次调用 submit；两次调用均通过 method==\"submit\" 检查。若为首次调用则 previous 为空串，仍会引入前导 \"/\" 前缀，与“原样返回 payload”不符。",
+              "suggestion": "按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。保留 writeEntry 中 PutState 的错误检查与失败时返回 cm.Error 的现有逻辑。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。"
+            }
+          },
+          "draft": {
+            "finding_id": "025c5d2e36445c2e5e08bfde",
+            "category": "CM-G03",
+            "title": "包级可变状态写入",
+            "severity": "Medium",
+            "origin": "RULE",
+            "evidence_kind": "EXACT",
+            "function": "commit",
+            "evidence": {
+              "file": "storage.go",
+              "start_byte": 223,
+              "end_byte": 238,
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "lastEntry=entry"
+            },
+            "observed_fact": "function writes package variable",
+            "reason": "包级可变变量 lastEntry 在 commit 中被读取（previous:=lastEntry）并写入（lastEntry=entry），其值参与拼接后既写入链状态（PutState）又作为返回值。声明业务行为要求“存储并原样返回本次请求 payload”，且“顺序调用的结果不得依赖更早的进程调用”。但 value=previous+\"/\"+entry 使持久化值与返回值依赖同一进程内先前调用遗留的 lastEntry，违反声明；同时包级内存不是跨交易可靠持久状态，进程重启或不同节点间会不一致。",
+            "preconditions": "同一进程内先发生一次 commit 调用使 lastEntry 非空，随后再次调用 submit；两次调用均通过 method==\"submit\" 检查。若为首次调用则 previous 为空串，仍会引入前导 \"/\" 前缀，与“原样返回 payload”不符。",
+            "suggestion": "按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。保留 writeEntry 中 PutState 的错误检查与失败时返回 cm.Error 的现有逻辑。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。",
+            "review_state": "UNREVIEWED",
+            "fix_verification": "UNVERIFIED"
+          },
+          "disposition": "unresolved",
+          "basis": "源码确认：commit 中先执行 previous:=lastEntry;lastEntry=entry（对包级变量 lastEntry 的赋值），随后 value:=previous+\"/\"+entry，再调用 writeEntry(value) 经 PutState 写入链状态并作为返回值返回。source_facts.assignment_orders 显示 assignment_before_state_call=true，即包级可变状态在状态写入前被读取并参与持久化值与返回值，导致顺序调用结果依赖更早的进程调用，违反“存储并原样返回本次请求 payload、顺序调用结果不得依赖更早进程调用”的声明行为；包级内存也不是跨交易可靠持久状态。原 suggestion 声称“保留 writeEntry 中 PutState 的错误检查”，但 write_error_forwarding 显示 writeEntry 只是单条 return 转发 SDK 错误、内部并不检查，真正的检查在调用方 commit 的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())}。因此需修正 suggestion 的错误定位，同时保留主修复（移除 lastEntry 依赖、value:=entry）与调用方错误检查。",
+          "checks": [
+            "WRITE_ERROR_CHECK_LOCATION_CONTRADICTS_SOURCE"
+          ],
+          "initial_checks": [
+            "WRITE_ERROR_CHECK_LOCATION_CONTRADICTS_SOURCE"
+          ],
+          "model_proposal": {
+            "precondition_cases": [
+              "sc_687c66a59ab7c8393478778d32676c28",
+              "sc_d702b4d9fdc63b90edb682796272e204"
+            ],
+            "candidate_id": "candidate-0001",
+            "disposition": "revise",
+            "basis": "源码确认：commit 中先执行 previous:=lastEntry;lastEntry=entry（对包级变量 lastEntry 的赋值），随后 value:=previous+\"/\"+entry，再调用 writeEntry(value) 经 PutState 写入链状态并作为返回值返回。source_facts.assignment_orders 显示 assignment_before_state_call=true，即包级可变状态在状态写入前被读取并参与持久化值与返回值，导致顺序调用结果依赖更早的进程调用，违反“存储并原样返回本次请求 payload、顺序调用结果不得依赖更早进程调用”的声明行为；包级内存也不是跨交易可靠持久状态。原 suggestion 声称“保留 writeEntry 中 PutState 的错误检查”，但 write_error_forwarding 显示 writeEntry 只是单条 return 转发 SDK 错误、内部并不检查，真正的检查在调用方 commit 的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())}。因此需修正 suggestion 的错误定位，同时保留主修复（移除 lastEntry 依赖、value:=entry）与调用方错误检查。",
+            "patch": {
+              "suggestion": "按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。错误处理应保留在调用方 commit：writeEntry 仅单条 return 转发 PutState 的 SDK 错误，并不在内部检查；commit 现有的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())} 才是实际检查点，须保留该检查并在非 nil 时返回错误。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。"
+            },
+            "claims": [
+              {
+                "fact_id": "f_ceb36560927dd6d99540bc1e614a168d",
+                "kind": "assignment_order",
+                "assignment_before_state_call": true
+              }
+            ]
+          },
+          "claims_status": "VERIFIED_WITHIN_SOURCE_SCOPE",
+          "transfer_claims_status": "NOT_APPLICABLE"
+        }
+      ],
+      "calls": [
+        {
+          "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+          "stage": "discovery",
+          "usage": {
+            "model_transport": {
+              "version": "model-http-lifecycle/1.0",
+              "phase": "complete",
+              "request_attempted": true,
+              "http_status": 200,
+              "response_bytes_read": 2291,
+              "headers_ms": 532,
+              "body_read_ms": 3063,
+              "cleanup_ms": 104,
+              "http_ms": 3701,
+              "body_close_completed": true,
+              "body_close_owner": "MODEL_HTTP_HELPER",
+              "body_close_failed": false,
+              "automatic_retry": false
+            },
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "input_tokens": 3921,
+            "output_tokens": 427,
+            "requests": 1,
+            "latency_ms": 3701,
+            "cost_estimate_cny": 0,
+            "cost_known": false,
+            "price_source": "https://api-docs.deepseek.com/quick_start/pricing/ checked2026-11-04; USD peak/cache-miss conservative token estimate, not invoice",
+            "cost_estimate_usd": 0.0016886999999999998,
+            "cost_known_usd": true
+          },
+          "raw_output": "{\"findings\":[{\"category\":\"CM-G03\",\"evidence\":{\"file\":\"storage.go\",\"start_byte\":161,\"end_byte\":376,\"start_line\":4,\"end_line\":4,\"quote\":\"func commit(entry string)protogo.Response{previous:=lastEntry;lastEntry=entry;value:=previous+\\\"/\\\"+entry;if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())};return cm.Success([]byte(value))}\\r\"},\"reason\":\"包级可变变量 lastEntry 在 commit 中被读取（previous:=lastEntry）并写入（lastEntry=entry），其值参与拼接后既写入链状态（PutState）又作为返回值。声明业务行为要求“存储并原样返回本次请求 payload”，且“顺序调用的结果不得依赖更早的进程调用”。但 value=previous+\\\"/\\\"+entry 使持久化值与返回值依赖同一进程内先前调用遗留的 lastEntry，违反声明；同时包级内存不是跨交易可靠持久状态，进程重启或不同节点间会不一致。\",\"preconditions\":\"同一进程内先发生一次 commit 调用使 lastEntry 非空，随后再次调用 submit；两次调用均通过 method==\\\"submit\\\" 检查。若为首次调用则 previous 为空串，仍会引入前导 \\\"/\\\" 前缀，与“原样返回 payload”不符。\",\"suggestion\":\"按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。保留 writeEntry 中 PutState 的错误检查与失败时返回 cm.Error 的现有逻辑。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。\"}]}",
+          "request_sha256": "4ddaab93aeed7752174af8b0d14b1833c534eab5ee40efd3ce5cd4c9352290e5"
+        },
+        {
+          "prompt_sha256": "461d764eef96890a46d9458ffcc967b98c922626afaba96b8ff52d9f6c448759",
+          "stage": "candidate_review",
+          "usage": {
+            "model_transport": {
+              "version": "model-http-lifecycle/1.0",
+              "phase": "complete",
+              "request_attempted": true,
+              "http_status": 200,
+              "response_bytes_read": 2655,
+              "headers_ms": 112,
+              "body_read_ms": 3628,
+              "cleanup_ms": 19,
+              "http_ms": 3759,
+              "body_close_completed": true,
+              "body_close_owner": "MODEL_HTTP_HELPER",
+              "body_close_failed": false,
+              "automatic_retry": false
+            },
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "input_tokens": 7199,
+            "output_tokens": 533,
+            "requests": 1,
+            "latency_ms": 3760,
+            "cost_estimate_cny": 0,
+            "cost_known": false,
+            "price_source": "https://api-docs.deepseek.com/quick_start/pricing/ checked2026-11-04; USD peak/cache-miss conservative token estimate, not invoice",
+            "cost_estimate_usd": 0.0027993,
+            "cost_known_usd": true
+          },
+          "raw_output": "{\"decisions\":[{\"candidate_id\":\"candidate-0001\",\"disposition\":\"revise\",\"basis\":\"源码确认：commit 中先执行 previous:=lastEntry;lastEntry=entry（对包级变量 lastEntry 的赋值），随后 value:=previous+\\\"/\\\"+entry，再调用 writeEntry(value) 经 PutState 写入链状态并作为返回值返回。source_facts.assignment_orders 显示 assignment_before_state_call=true，即包级可变状态在状态写入前被读取并参与持久化值与返回值，导致顺序调用结果依赖更早的进程调用，违反“存储并原样返回本次请求 payload、顺序调用结果不得依赖更早进程调用”的声明行为；包级内存也不是跨交易可靠持久状态。原 suggestion 声称“保留 writeEntry 中 PutState 的错误检查”，但 write_error_forwarding 显示 writeEntry 只是单条 return 转发 SDK 错误、内部并不检查，真正的检查在调用方 commit 的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())}。因此需修正 suggestion 的错误定位，同时保留主修复（移除 lastEntry 依赖、value:=entry）与调用方错误检查。\",\"precondition_cases\":[\"sc_687c66a59ab7c8393478778d32676c28\",\"sc_d702b4d9fdc63b90edb682796272e204\"],\"claims\":[{\"fact_id\":\"f_ceb36560927dd6d99540bc1e614a168d\",\"kind\":\"assignment_order\",\"assignment_before_state_call\":true}],\"patch\":{\"suggestion\":\"按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。错误处理应保留在调用方 commit：writeEntry 仅单条 return 转发 PutState 的 SDK 错误，并不在内部检查；commit 现有的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())} 才是实际检查点，须保留该检查并在非 nil 时返回错误。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。\"}}]}",
+          "request_sha256": "abff00fa9f70952022d791bef4a74806e128aef8e3ebd317a5a6aeb7f158e02f"
+        },
+        {
+          "prompt_sha256": "aae90ec9b0ce202808f3cdd7cbeebdbf71f5d14a7b80582f515c461e9ad31162",
+          "stage": "candidate_review_repair",
+          "usage": {
+            "model_transport": {
+              "version": "model-http-lifecycle/1.0",
+              "phase": "complete",
+              "request_attempted": true,
+              "http_status": 200,
+              "response_bytes_read": 2592,
+              "headers_ms": 180,
+              "body_read_ms": 2449,
+              "cleanup_ms": 19,
+              "http_ms": 2648,
+              "body_close_completed": true,
+              "body_close_owner": "MODEL_HTTP_HELPER",
+              "body_close_failed": false,
+              "automatic_retry": false
+            },
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "input_tokens": 8439,
+            "output_tokens": 524,
+            "requests": 1,
+            "latency_ms": 2648,
+            "cost_estimate_cny": 0,
+            "cost_known": false,
+            "price_source": "https://api-docs.deepseek.com/quick_start/pricing/ checked2026-11-04; USD peak/cache-miss conservative token estimate, not invoice",
+            "cost_estimate_usd": 0.0031605,
+            "cost_known_usd": true
+          },
+          "raw_output": "{\"decisions\":[{\"candidate_id\":\"candidate-0001\",\"disposition\":\"revise\",\"basis\":\"源码确认：commit 中先执行 previous:=lastEntry;lastEntry=entry（对包级变量 lastEntry 的赋值），随后 value:=previous+\\\"/\\\"+entry，再调用 writeEntry(value) 经 PutState 写入链状态并作为返回值返回。source_facts.assignment_orders 显示 assignment_before_state_call=true，即包级可变状态在状态写入前被读取并参与持久化值与返回值，导致顺序调用结果依赖更早的进程调用，违反“存储并原样返回本次请求 payload、顺序调用结果不得依赖更早进程调用”的声明行为；包级内存也不是跨交易可靠持久状态。write_error_forwarding 显示 writeEntry 只是单条 return 转发 PutState 的 SDK 错误、内部并不检查，真正的检查在调用方 commit 的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())}，因此原 suggestion 中“保留 writeEntry 中 PutState 的错误检查”的定位有误，需修正为保留调用方 commit 的检查。\",\"precondition_cases\":[\"sc_687c66a59ab7c8393478778d32676c28\",\"sc_d702b4d9fdc63b90edb682796272e204\"],\"claims\":[{\"fact_id\":\"f_ceb36560927dd6d99540bc1e614a168d\",\"kind\":\"assignment_order\",\"assignment_before_state_call\":true}],\"patch\":{\"suggestion\":\"按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。错误处理应保留在调用方 commit：writeEntry 仅单条 return 转发 PutState 的 SDK 错误，并不在内部检查；commit 现有的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())} 才是实际检查点，须保留该检查并在非 nil 时返回错误。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。\"}}]}",
+          "request_sha256": "1b9d34837f1046aea5819ffc828718ffbc84cc5483009e877421d8fc18b1595f"
+        }
+      ],
+      "sdk": {
+        "declared_version": "v2.3.4",
+        "status": "DECLARED_VERSION_MATCH",
+        "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+        "methods": {
+          "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+          "Debugf": "Debugf(format string, a ...interface{})",
+          "DelState": "DelState(key, field string) error",
+          "DelStateFromKey": "DelStateFromKey(key string) error",
+          "EmitEvent": "EmitEvent(topic string, data []string)",
+          "Errorf": "Errorf(format string, a ...interface{})",
+          "GetArgs": "GetArgs() map[string][]byte",
+          "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+          "GetBlockHeight": "GetBlockHeight() (int, error)",
+          "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+          "GetCreatorPk": "GetCreatorPk() (string, error)",
+          "GetCreatorRole": "GetCreatorRole() (string, error)",
+          "GetSenderAddr": "GetSenderAddr() (string, error)",
+          "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+          "GetSenderPk": "GetSenderPk() (string, error)",
+          "GetSenderRole": "GetSenderRole() (string, error)",
+          "GetState": "GetState(key, field string) (string, error)",
+          "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+          "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+          "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+          "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+          "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+          "GetTxId": "GetTxId() (string, error)",
+          "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+          "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+          "Infof": "Infof(format string, a ...interface{})",
+          "Log": "Log(message string)",
+          "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+          "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+          "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+          "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+          "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+          "Origin": "Origin() (string, error)",
+          "PutState": "PutState(key, field string, value string) error",
+          "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+          "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+          "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+          "Sender": "Sender() (string, error)",
+          "Warnf": "Warnf(format string, a ...interface{})"
+        }
+      },
+      "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+      "source_executed": false,
+      "source_observations": [],
+      "source_facts": {
+        "policy_version": "source-facts/1.5.0",
+        "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation",
+        "numeric": [],
+        "assignment_orders": [
+          {
+            "fact_id": "f_ceb36560927dd6d99540bc1e614a168d",
+            "evidence": {
+              "file": "storage.go",
+              "start_byte": 161,
+              "end_byte": 375,
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "func commit(entry string)protogo.Response{previous:=lastEntry;lastEntry=entry;value:=previous+\"/\"+entry;if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())};return cm.Success([]byte(value))}"
+            },
+            "package_variable": "lastEntry",
+            "function": "commit",
+            "assignment_before_state_call": true
+          }
+        ],
+        "checked_state_writes": [],
+        "unproved_state_writes": [
+          {
+            "file": "writer.go",
+            "start_byte": 123,
+            "end_byte": 168,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "cm.Instance.PutState(\"invoice\",\"entry\",value)"
+          }
+        ]
+      },
+      "audit_scope": [
+        {
+          "dimension": "six_source_risk_categories",
+          "status": "HEURISTIC_REVIEW",
+          "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+        },
+        {
+          "dimension": "arithmetic_and_statement_claims",
+          "status": "BOUNDED_SOURCE_SUBSET",
+          "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+        },
+        {
+          "dimension": "business_replay",
+          "status": "NOT_DECLARED",
+          "note": "未声明防重放业务规则，不能推定所有方法允许重复或都需要防重放"
+        },
+        {
+          "dimension": "transfer_arithmetic",
+          "status": "NOT_ESTABLISHED",
+          "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+        },
+        {
+          "dimension": "financial_conservation",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "state_machine_transitions",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "cross_contract_atomicity",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "upgrade_and_migration",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "privacy_and_cryptography",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "availability_and_resource_exhaustion",
+          "status": "NOT_AUTOMATICALLY_VERIFIED",
+          "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+        },
+        {
+          "dimension": "source_stated_return_contract",
+          "status": "NOT_ESTABLISHED",
+          "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+        }
+      ]
+    }
+  },
+  "discovery": {
+    "findings": [
+      {
+        "category": "CM-G03",
+        "evidence": {
+          "file": "storage.go",
+          "start_byte": 161,
+          "end_byte": 376,
+          "start_line": 4,
+          "end_line": 4,
+          "quote": "func commit(entry string)protogo.Response{previous:=lastEntry;lastEntry=entry;value:=previous+\"/\"+entry;if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())};return cm.Success([]byte(value))}\r"
+        },
+        "reason": "包级可变变量 lastEntry 在 commit 中被读取（previous:=lastEntry）并写入（lastEntry=entry），其值参与拼接后既写入链状态（PutState）又作为返回值。声明业务行为要求“存储并原样返回本次请求 payload”，且“顺序调用的结果不得依赖更早的进程调用”。但 value=previous+\"/\"+entry 使持久化值与返回值依赖同一进程内先前调用遗留的 lastEntry，违反声明；同时包级内存不是跨交易可靠持久状态，进程重启或不同节点间会不一致。",
+        "preconditions": "同一进程内先发生一次 commit 调用使 lastEntry 非空，随后再次调用 submit；两次调用均通过 method==\"submit\" 检查。若为首次调用则 previous 为空串，仍会引入前导 \"/\" 前缀，与“原样返回 payload”不符。",
+        "suggestion": "按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。保留 writeEntry 中 PutState 的错误检查与失败时返回 cm.Error 的现有逻辑。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。"
+      }
+    ]
+  },
+  "review": {
+    "decisions": [
+      {
+        "candidate_id": "candidate-0001",
+        "disposition": "revise",
+        "basis": "源码确认：commit 中先执行 previous:=lastEntry;lastEntry=entry（对包级变量 lastEntry 的赋值），随后 value:=previous+\"/\"+entry，再调用 writeEntry(value) 经 PutState 写入链状态并作为返回值返回。source_facts.assignment_orders 显示 assignment_before_state_call=true，即包级可变状态在状态写入前被读取并参与持久化值与返回值，导致顺序调用结果依赖更早的进程调用，违反“存储并原样返回本次请求 payload、顺序调用结果不得依赖更早进程调用”的声明行为；包级内存也不是跨交易可靠持久状态。原 suggestion 声称“保留 writeEntry 中 PutState 的错误检查”，但 write_error_forwarding 显示 writeEntry 只是单条 return 转发 SDK 错误、内部并不检查，真正的检查在调用方 commit 的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())}。因此需修正 suggestion 的错误定位，同时保留主修复（移除 lastEntry 依赖、value:=entry）与调用方错误检查。",
+        "precondition_cases": [
+          "sc_687c66a59ab7c8393478778d32676c28",
+          "sc_d702b4d9fdc63b90edb682796272e204"
+        ],
+        "claims": [
+          {
+            "fact_id": "f_ceb36560927dd6d99540bc1e614a168d",
+            "kind": "assignment_order",
+            "assignment_before_state_call": true
+          }
+        ],
+        "patch": {
+          "suggestion": "按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。错误处理应保留在调用方 commit：writeEntry 仅单条 return 转发 PutState 的 SDK 错误，并不在内部检查；commit 现有的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())} 才是实际检查点，须保留该检查并在非 nil 时返回错误。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。"
+        }
+      }
+    ]
+  },
+  "repair": {
+    "decisions": [
+      {
+        "candidate_id": "candidate-0001",
+        "disposition": "revise",
+        "basis": "源码确认：commit 中先执行 previous:=lastEntry;lastEntry=entry（对包级变量 lastEntry 的赋值），随后 value:=previous+\"/\"+entry，再调用 writeEntry(value) 经 PutState 写入链状态并作为返回值返回。source_facts.assignment_orders 显示 assignment_before_state_call=true，即包级可变状态在状态写入前被读取并参与持久化值与返回值，导致顺序调用结果依赖更早的进程调用，违反“存储并原样返回本次请求 payload、顺序调用结果不得依赖更早进程调用”的声明行为；包级内存也不是跨交易可靠持久状态。write_error_forwarding 显示 writeEntry 只是单条 return 转发 PutState 的 SDK 错误、内部并不检查，真正的检查在调用方 commit 的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())}，因此原 suggestion 中“保留 writeEntry 中 PutState 的错误检查”的定位有误，需修正为保留调用方 commit 的检查。",
+        "precondition_cases": [
+          "sc_687c66a59ab7c8393478778d32676c28",
+          "sc_d702b4d9fdc63b90edb682796272e204"
+        ],
+        "claims": [
+          {
+            "fact_id": "f_ceb36560927dd6d99540bc1e614a168d",
+            "kind": "assignment_order",
+            "assignment_before_state_call": true
+          }
+        ],
+        "patch": {
+          "suggestion": "按声明行为，主修复应移除对包级 lastEntry 的依赖：commit 中直接使用本次入参 entry 作为持久化与返回值（value:=entry），删除 var lastEntry 及 previous:=lastEntry;lastEntry=entry 赋值，使结果不依赖更早进程调用。错误处理应保留在调用方 commit：writeEntry 仅单条 return 转发 PutState 的 SDK 错误，并不在内部检查；commit 现有的 if failure:=writeEntry(value);failure!=nil{return cm.Error(failure.Error())} 才是实际检查点，须保留该检查并在非 nil 时返回错误。若业务确需跨交易累积历史，则属于改变声明行为的重新设计，需单独业务批准，并应通过带错误检查的 GetState/PutState 链上读写实现，而非包级内存。"
+        }
+      }
+    ]
+  },
+  "original_report_path": "outputs/quality-v2.2.2-broader-pair/block-24/checkpoint/attempt/results.json",
+  "original_report_sha256": "7e613df8089589514d0015752f16793222eb6682e133fc0724d67bc785be24e6"
+}

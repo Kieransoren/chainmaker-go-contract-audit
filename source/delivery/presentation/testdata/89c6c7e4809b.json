@@ -1,0 +1,891 @@
+{
+  "report_id": "142c695006933451d5d2cd171762ba3b",
+  "schema_version": "1.0",
+  "report_revision": 1,
+  "project_name": "89c6c7e4809b",
+  "business_version": "new-structure-evaluation",
+  "generated_at": "2026-11-08T13:53:04.411053522Z",
+  "engine_version": "unified-audit-v2.4.4",
+  "engine_source_digest": "fc2ae9f2dcb96bef27ea644d2ac93407bdd5b8674eb0005258f7b22b0e7e99fd",
+  "delivery_build": "unified-audit-v2.4.4-delivery-r07-r04",
+  "ruleset_id": "chainmaker-go",
+  "ruleset_version": "0.3.0",
+  "rule_digest": "7463978178ef3b4c0df46d15803b68040efc5ebe2bc43fc23c541c339e4cb6b9",
+  "prompt_digest": "ca9c884897a3186205005ddf8d7ee7e71fc78b0e7614f76caec3ddc3719c720e",
+  "source_digest": "de46187c74aada455eb173c1d0c624454c18b44ae34a43f948328d40f68f03b9",
+  "source_manifest": {
+    "version": "source-manifest/1.0",
+    "files": [
+      {
+        "path": "audit-policy.json",
+        "size": 175,
+        "sha256": "47e6bd9e543cb67d56514fe63cdf9b8ffd7a50cfe5d3ea48bed9b49ea4d53eda"
+      },
+      {
+        "path": "core.go",
+        "size": 143,
+        "sha256": "f2b681c63358f89569eb56e9455aca5b76732eaa7a9b58a39b515602c054d207"
+      },
+      {
+        "path": "entry.go",
+        "size": 754,
+        "sha256": "59982113a9cb7268cd1225ef62e4726ac9064651ec86822c00f4c667f1114996"
+      },
+      {
+        "path": "go.mod",
+        "size": 101,
+        "sha256": "9058d4b4bcce829d7de2e6e9c6dafe6786dce6985cfde370d5a422749ef31997"
+      },
+      {
+        "path": "handler.go",
+        "size": 629,
+        "sha256": "d14d6698e87c1a6881a23bb9cd5ee404dcac879784d3ac3ed4e7587186667be6"
+      }
+    ]
+  },
+  "mode": "audit",
+  "ai_status": "OK",
+  "analysis_status": "PATTERN_SCAN_COMPLETE",
+  "gate": "REVIEW_REQUIRED",
+  "coverage": [
+    {
+      "category": "CM-G01",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G02",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G03",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G04",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G05",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G06",
+      "status": "NEEDS_POLICY",
+      "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+    }
+  ],
+  "findings": [],
+  "alerts": [],
+  "diagnostics": [],
+  "review_snapshot": [],
+  "model_usage": {
+    "provider": "deepseek-official",
+    "model": "deepseek-flash",
+    "input_tokens": 18279,
+    "output_tokens": 429,
+    "requests": 2,
+    "latency_ms": 5174,
+    "cost_estimate_cny": 0,
+    "cost_known": false,
+    "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+    "cost_estimate_usd": 0.0059985,
+    "cost_known_usd": true
+  },
+  "stage_ms": {
+    "candidate_review": 3806,
+    "discovery": 1500,
+    "quality_gate": 0,
+    "snapshot": 35,
+    "static": 0,
+    "workflow_before_save": 5367
+  },
+  "quality": {
+    "source_closed_value_flows": {
+      "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+      "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+      "policy": "closed-source-value-flow/1.2",
+      "source_digest": "de46187c74aada455eb173c1d0c624454c18b44ae34a43f948328d40f68f03b9",
+      "business_policy_digest": "47e6bd9e543cb67d56514fe63cdf9b8ffd7a50cfe5d3ea48bed9b49ea4d53eda",
+      "witnesses": []
+    },
+    "source_native_transfer_stages": {
+      "version": "native-transfer-stages/1.0",
+      "source_digest": "de46187c74aada455eb173c1d0c624454c18b44ae34a43f948328d40f68f03b9",
+      "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+      "traces": [],
+      "unsupported_functions": [
+        {
+          "function": "InvokeContract",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 444,
+            "end_byte": 573,
+            "start_line": 5,
+            "end_line": 5,
+            "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"submit\"{return chain.Error(\"method\")};return submit()}"
+          },
+          "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+        },
+        {
+          "function": "publish",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 574,
+            "end_byte": 753,
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "func publish(value string)protogo.Response{if err:=chain.Instance.PutState(\"receipt\",\"latest\",value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+          },
+          "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+        },
+        {
+          "function": "submit",
+          "function_evidence": {
+            "file": "handler.go",
+            "start_byte": 140,
+            "end_byte": 628,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func submit()protogo.Response{args:=chain.Instance.GetArgs();id,body:=string(args[\"id\"]),string(args[\"body\"]);old,err:=chain.Instance.GetState(\"seen\",id);if err!=nil{return chain.Error(err.Error())};marker,err:=Core(id,old);if err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"values\",id,body);err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"seen\",id,marker);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(body))}"
+          },
+          "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+        }
+      ]
+    },
+    "source_sdk_success_paths": {
+      "version": "source-sdk-success-path/1.0",
+      "source_digest": "de46187c74aada455eb173c1d0c624454c18b44ae34a43f948328d40f68f03b9",
+      "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+      "paths": [
+        {
+          "version": "source-sdk-success-path/1.0",
+          "path_id": "sp_6bc9e6e4aa6c55ff24afa2ee8015710d",
+          "source_digest": "de46187c74aada455eb173c1d0c624454c18b44ae34a43f948328d40f68f03b9",
+          "function": "publish",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 574,
+            "end_byte": 753,
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "func publish(value string)protogo.Response{if err:=chain.Instance.PutState(\"receipt\",\"latest\",value);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(value))}"
+          },
+          "sdk_operations": [
+            {
+              "operation_id": "sdk_1",
+              "sdk_method": "PutState",
+              "caller_call": {
+                "file": "entry.go",
+                "start_byte": 625,
+                "end_byte": 674,
+                "start_line": 6,
+                "end_line": 6,
+                "quote": "chain.Instance.PutState(\"receipt\",\"latest\",value)"
+              },
+              "sdk_call": {
+                "file": "entry.go",
+                "start_byte": 625,
+                "end_byte": 674,
+                "start_line": 6,
+                "end_line": 6,
+                "quote": "chain.Instance.PutState(\"receipt\",\"latest\",value)"
+              },
+              "helper_error_mode": "DIRECT_SDK_ERROR",
+              "caller_binds_returned_error": true
+            }
+          ],
+          "continuation_guards": [
+            {
+              "kind": "SDK_ERROR_MUST_BE_NIL",
+              "guard": {
+                "file": "entry.go",
+                "start_byte": 617,
+                "end_byte": 716,
+                "start_line": 6,
+                "end_line": 6,
+                "quote": "if err:=chain.Instance.PutState(\"receipt\",\"latest\",value);err!=nil{return chain.Error(err.Error())}"
+              },
+              "required_to_continue": "sdk_1.error == nil",
+              "operation_id": "sdk_1"
+            }
+          ],
+          "success_requires_nil_sdk_errors": [
+            "sdk_1"
+          ],
+          "success_does_not_check_sdk_errors": [],
+          "success_return": {
+            "file": "entry.go",
+            "start_byte": 717,
+            "end_byte": 752,
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "return chain.Success([]byte(value))"
+          },
+          "scope": "Conditional, sequential, bounded source path to the shown Success. All OTHER_GUARD_ASSUMED_FALSE requirements and call/return assumptions must hold. SDK error variables are symbolic assumptions, not observed outcomes. A helper forwarding an error is distinct from a caller rejecting it; an overwritten binding loses the previous error. No arbitrary source execution, runtime reachability, read-value-on-error guarantee, ledger mutation/commit/rollback, concurrency or whole-contract safety proof."
+        }
+      ],
+      "unsupported_functions": [
+        {
+          "function": "Contract.InvokeContract",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 444,
+            "end_byte": 573,
+            "start_line": 5,
+            "end_line": 5,
+            "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{if method!=\"submit\"{return chain.Error(\"method\")};return submit()}"
+          },
+          "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+        },
+        {
+          "function": "submit",
+          "function_evidence": {
+            "file": "handler.go",
+            "start_byte": 140,
+            "end_byte": 628,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func submit()protogo.Response{args:=chain.Instance.GetArgs();id,body:=string(args[\"id\"]),string(args[\"body\"]);old,err:=chain.Instance.GetState(\"seen\",id);if err!=nil{return chain.Error(err.Error())};marker,err:=Core(id,old);if err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"values\",id,body);err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"seen\",id,marker);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(body))}"
+          },
+          "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+        }
+      ]
+    },
+    "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+    "version": "unified-audit-v2.4.4",
+    "execution": "COMPLETE",
+    "semantics": "UNREVIEWED",
+    "fix_verification": "NOT_TESTED",
+    "stages": [
+      {
+        "name": "snapshot",
+        "status": "COMPLETE",
+        "duration_ms": 35
+      },
+      {
+        "name": "static",
+        "status": "COMPLETE",
+        "duration_ms": 0
+      },
+      {
+        "name": "discovery",
+        "status": "COMPLETE",
+        "duration_ms": 1500
+      },
+      {
+        "name": "candidate_review",
+        "status": "COMPLETE",
+        "duration_ms": 3806
+      },
+      {
+        "name": "quality_gate",
+        "status": "COMPLETE",
+        "duration_ms": 0
+      },
+      {
+        "name": "save",
+        "status": "REPORT_JSON_COMMIT_MARKER",
+        "duration_ms": -1
+      }
+    ],
+    "candidates": [],
+    "calls": [
+      {
+        "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+        "stage": "discovery",
+        "usage": {
+          "model_transport": {
+            "version": "model-http-lifecycle/1.0",
+            "phase": "complete",
+            "request_attempted": true,
+            "http_status": 200,
+            "response_bytes_read": 481,
+            "headers_ms": 693,
+            "body_read_ms": 681,
+            "cleanup_ms": 25,
+            "http_ms": 1399,
+            "body_close_completed": true,
+            "body_close_owner": "MODEL_HTTP_HELPER",
+            "body_close_failed": false,
+            "automatic_retry": false
+          },
+          "provider": "deepseek-official",
+          "model": "deepseek-flash",
+          "input_tokens": 8787,
+          "output_tokens": 6,
+          "requests": 1,
+          "latency_ms": 1400,
+          "cost_estimate_cny": 0,
+          "cost_known": false,
+          "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+          "cost_estimate_usd": 0.0026433,
+          "cost_known_usd": true
+        },
+        "raw_output": "{\"findings\":[]}",
+        "request_sha256": "ce25926a0f022ce782b3c219465b6d7d943b09a3e2730316aa7ab09ef948434c"
+      },
+      {
+        "prompt_sha256": "86aabb914e3a0d324164507f544b23578c2245e84b0658ad760809c4f9dc343c",
+        "stage": "candidate_review",
+        "usage": {
+          "model_transport": {
+            "version": "model-http-lifecycle/1.0",
+            "phase": "complete",
+            "request_attempted": true,
+            "http_status": 200,
+            "response_bytes_read": 2055,
+            "headers_ms": 153,
+            "body_read_ms": 3593,
+            "cleanup_ms": 27,
+            "http_ms": 3774,
+            "body_close_completed": true,
+            "body_close_owner": "MODEL_HTTP_HELPER",
+            "body_close_failed": false,
+            "automatic_retry": false
+          },
+          "provider": "deepseek-official",
+          "model": "deepseek-flash",
+          "input_tokens": 9492,
+          "output_tokens": 423,
+          "requests": 1,
+          "latency_ms": 3774,
+          "cost_estimate_cny": 0,
+          "cost_known": false,
+          "price_source": "Pinned input0.30/output1.20 USD per million peak/cache-miss estimate; cache-adjusted invoice not established",
+          "cost_estimate_usd": 0.0033552,
+          "cost_known_usd": true
+        },
+        "raw_output": "{\"decisions\":[],\"business_decisions\":[{\"check_id\":\"b_655981726dd8404d3480b2a7207173f2\",\"disposition\":\"candidate_violation\",\"basis\":\"声明的重放策略要求 submit 的标识参数 id 在 seen 命名空间写入非空标记。源码中 Core(id,old) 在 old==\\\"\\\" 时原样返回 id；当 GetArgs 的 id 为空串且 GetState(\\\"seen\\\",id) 返回空值、nil 错误时，marker 为空串，随后 PutState(\\\"seen\\\",id,marker) 写入空标记。空标记无法通过后续 previous!=\\\"\\\" 的非空重复检测，因此该标识完成后仍可再次成功，违反“完成后不得再次成功/已完成标识必须有非空标记”的声明行为。此为有界条件反例，不证明实际链上提交或重复利用。\",\"preconditions\":\"GetArgs 提供 id=\\\"\\\"（空标识被接受）与任意 body；GetState(\\\"seen\\\",\\\"\\\") 返回空字符串且 err==nil；Core 返回 (\\\"\\\",nil)；两次 PutState 均返回 nil 错误并假定写入生效（未验证提交/回滚）。\",\"suggestion\":\"保留空标识与 payload 返回语义、重复拒绝先于受保护写入以及所有 SDK 读写错误检查；将写入 seen 的标记改为非空常量（例如固定非空字符串），使空标识完成后也写入非空标记，从而后续 previous!=\\\"\\\" 能拒绝重复。不要新增额外业务写入，也不要依赖当前/已提交 GetState 可见性差异。\",\"evidence_ids\":[\"b_655981726dd8404d3480b2a7207173f2\"],\"cause_ids\":[\"rc_40a765a90e14cf8c398310f49b95f4dc\"],\"repair_actions\":[\"WRITE_NONEMPTY_MARKER\"]}]}",
+        "request_sha256": "906a4651391b396f902062e1dcf967413cfaf0395b9d7b79478c5a3e7a5f500b"
+      }
+    ],
+    "sdk": {
+      "declared_version": "v2.3.4",
+      "status": "DECLARED_VERSION_MATCH",
+      "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+      "methods": {
+        "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+        "Debugf": "Debugf(format string, a ...interface{})",
+        "DelState": "DelState(key, field string) error",
+        "DelStateFromKey": "DelStateFromKey(key string) error",
+        "EmitEvent": "EmitEvent(topic string, data []string)",
+        "Errorf": "Errorf(format string, a ...interface{})",
+        "GetArgs": "GetArgs() map[string][]byte",
+        "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+        "GetBlockHeight": "GetBlockHeight() (int, error)",
+        "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+        "GetCreatorPk": "GetCreatorPk() (string, error)",
+        "GetCreatorRole": "GetCreatorRole() (string, error)",
+        "GetSenderAddr": "GetSenderAddr() (string, error)",
+        "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+        "GetSenderPk": "GetSenderPk() (string, error)",
+        "GetSenderRole": "GetSenderRole() (string, error)",
+        "GetState": "GetState(key, field string) (string, error)",
+        "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+        "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+        "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+        "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+        "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+        "GetTxId": "GetTxId() (string, error)",
+        "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+        "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+        "Infof": "Infof(format string, a ...interface{})",
+        "Log": "Log(message string)",
+        "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+        "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+        "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+        "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+        "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+        "Origin": "Origin() (string, error)",
+        "PutState": "PutState(key, field string, value string) error",
+        "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+        "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+        "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+        "Sender": "Sender() (string, error)",
+        "Warnf": "Warnf(format string, a ...interface{})"
+      }
+    },
+    "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+    "source_executed": false,
+    "source_observations": [],
+    "source_facts": {
+      "policy_version": "source-facts/1.5.0",
+      "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation",
+      "numeric": [],
+      "assignment_orders": [],
+      "checked_state_writes": [
+        {
+          "file": "entry.go",
+          "start_byte": 625,
+          "end_byte": 674,
+          "start_line": 6,
+          "end_line": 6,
+          "quote": "chain.Instance.PutState(\"receipt\",\"latest\",value)"
+        },
+        {
+          "file": "handler.go",
+          "start_byte": 417,
+          "end_byte": 458,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "chain.Instance.PutState(\"values\",id,body)"
+        },
+        {
+          "file": "handler.go",
+          "start_byte": 509,
+          "end_byte": 550,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "chain.Instance.PutState(\"seen\",id,marker)"
+        }
+      ],
+      "unproved_state_writes": []
+    },
+    "business_checks": [
+      {
+        "source_helper_return_r04": {
+          "proof_id": "rh_69594595c60b421121692b4d7104b9bc",
+          "actor": "HOST_REPLAY_HELPER_VERIFIER",
+          "policy": "source-replay-helper-return/1.0",
+          "source_digest": "de46187c74aada455eb173c1d0c624454c18b44ae34a43f948328d40f68f03b9",
+          "replay_policy_digest": "bfdb41421f39e3e5e6e300fd84601f363b9bb361bbee634957c384e6064465fb",
+          "sdk_reference_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+          "function": "submit",
+          "helper": "Core",
+          "identifier_argument_key": "id",
+          "identifier_local": "id",
+          "payload_argument_key": "body",
+          "payload_local": "body",
+          "marker_return_kind": "identifier",
+          "conditional_inputs": {
+            "body": "payload",
+            "id": ""
+          },
+          "conditional_source_assumptions": [
+            "All shown calls and evaluations return normally; GetArgs and string conversions use the pinned reference signature.",
+            "For the shown admitted Success path the marker read returns an empty value and nil error.",
+            "Both shown PutState calls return nil errors before the source Success return; this is not observed persistence or commit."
+          ],
+          "source_evidence": [
+            {
+              "file": "handler.go",
+              "start_byte": 140,
+              "end_byte": 628,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func submit()protogo.Response{args:=chain.Instance.GetArgs();id,body:=string(args[\"id\"]),string(args[\"body\"]);old,err:=chain.Instance.GetState(\"seen\",id);if err!=nil{return chain.Error(err.Error())};marker,err:=Core(id,old);if err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"values\",id,body);err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"seen\",id,marker);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(body))}"
+            },
+            {
+              "file": "handler.go",
+              "start_byte": 176,
+              "end_byte": 200,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "chain.Instance.GetArgs()"
+            },
+            {
+              "file": "handler.go",
+              "start_byte": 201,
+              "end_byte": 249,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "id,body:=string(args[\"id\"]),string(args[\"body\"])"
+            },
+            {
+              "file": "handler.go",
+              "start_byte": 259,
+              "end_byte": 293,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "chain.Instance.GetState(\"seen\",id)"
+            },
+            {
+              "file": "handler.go",
+              "start_byte": 294,
+              "end_byte": 338,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "if err!=nil{return chain.Error(err.Error())}"
+            },
+            {
+              "file": "handler.go",
+              "start_byte": 351,
+              "end_byte": 363,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "Core(id,old)"
+            },
+            {
+              "file": "core.go",
+              "start_byte": 33,
+              "end_byte": 142,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "func Core(id,previous string)(string,error){if previous!=\"\"{return \"\",errors.New(\"duplicate\")};return id,nil}"
+            },
+            {
+              "file": "handler.go",
+              "start_byte": 364,
+              "end_byte": 408,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "if err!=nil{return chain.Error(err.Error())}"
+            },
+            {
+              "file": "handler.go",
+              "start_byte": 417,
+              "end_byte": 458,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "chain.Instance.PutState(\"values\",id,body)"
+            },
+            {
+              "file": "handler.go",
+              "start_byte": 509,
+              "end_byte": 550,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "chain.Instance.PutState(\"seen\",id,marker)"
+            },
+            {
+              "file": "handler.go",
+              "start_byte": 600,
+              "end_byte": 627,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "chain.Success([]byte(body))"
+            }
+          ],
+          "scope": "Bounded supplied-source shape: two independent GetArgs string values, one checked marker read, a pure two-string/(string,error) helper with an explicit previous-marker duplicate guard, then distinct-namespace business/marker writes with immediate SDK error rejection and a payload Success. Normal calls/returns and the stated SDK outcomes are assumptions. Marker rejection follows the read and precedes protected writes. No target execution, external reachability, deployed SDK/credentials, commit/rollback, concurrency/replay safety or tested-patch approval; unknown syntax remains unsupported."
+        },
+        "requirement_origin237": {
+          "policy": "source-policy-comment-origin/1.0",
+          "source_digest": "de46187c74aada455eb173c1d0c624454c18b44ae34a43f948328d40f68f03b9",
+          "check_id": "b_655981726dd8404d3480b2a7207173f2",
+          "explicit_policy": {
+            "file": "audit-policy.json",
+            "start_byte": 0,
+            "end_byte": 175,
+            "start_line": 1,
+            "end_line": 11,
+            "quote": "{\n  \"protected_methods\": {},\n  \"numeric_ranges\": {},\n  \"replay_protection\": {\n    \"submit\": {\n      \"identifier_parameter\": \"id\",\n      \"marker_namespace\": \"seen\"\n    }\n  }\n}\n"
+          },
+          "policy_json_pointer": "/replay_protection/submit",
+          "nonempty_requirement_origin": "EXPLICIT_REPLAY_POLICY_CHECKER_SEMANTICS_NOT_SOURCE_COMMENT",
+          "bound_function": {
+            "file": "handler.go",
+            "start_byte": 140,
+            "end_byte": 628,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func submit()protogo.Response{args:=chain.Instance.GetArgs();id,body:=string(args[\"id\"]),string(args[\"body\"]);old,err:=chain.Instance.GetState(\"seen\",id);if err!=nil{return chain.Error(err.Error())};marker,err:=Core(id,old);if err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"values\",id,body);err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"seen\",id,marker);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(body))}"
+          },
+          "bound_source_comments": [
+            {
+              "file": "entry.go",
+              "start_byte": 0,
+              "end_byte": 278,
+              "start_line": 1,
+              "end_line": 1,
+              "quote": "// Declared business behavior: Empty identifiers are accepted. Once an identifier completes successfully it must not succeed again. Missing marker is the empty string. A completed identifier must have a nonempty marker. Preserve storage errors; no rollback guarantee is assumed."
+            }
+          ],
+          "source_comment_marker_clause_status": "LEXICAL_MENTION_PRESENT_REQUIRES_CONTENT_REVIEW",
+          "scope": "Explicit audit-policy replay configuration and checker semantics are distinct from source comments. Comment evidence is inert documentation, not external business authority. A lexical mention is not semantic approval; absence of this bounded clause cannot prove every paraphrase absent. No execution, external reachability, chain persistence/rollback, full-advice or patch approval."
+        },
+        "marker_input_path226": {
+          "policy": "source-replay-helper-return/1.0",
+          "source_digest": "de46187c74aada455eb173c1d0c624454c18b44ae34a43f948328d40f68f03b9",
+          "function": {
+            "file": "handler.go",
+            "start_byte": 140,
+            "end_byte": 628,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func submit()protogo.Response{args:=chain.Instance.GetArgs();id,body:=string(args[\"id\"]),string(args[\"body\"]);old,err:=chain.Instance.GetState(\"seen\",id);if err!=nil{return chain.Error(err.Error())};marker,err:=Core(id,old);if err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"values\",id,body);err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"seen\",id,marker);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(body))}"
+          },
+          "marker_write": {
+            "file": "handler.go",
+            "start_byte": 509,
+            "end_byte": 550,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "chain.Instance.PutState(\"seen\",id,marker)"
+          },
+          "value_parameter": "id",
+          "status": "EMPTY_MARKER_VALUE_ADMITTED_IN_BOUND_MODEL",
+          "admitted_input_countermodel": {
+            "body": "payload",
+            "id": ""
+          },
+          "scope": "Bounded supplied-source shape: two independent GetArgs string values, one checked marker read, a pure two-string/(string,error) helper with an explicit previous-marker duplicate guard, then distinct-namespace business/marker writes with immediate SDK error rejection and a payload Success. Normal calls/returns and the stated SDK outcomes are assumptions. Marker rejection follows the read and precedes protected writes. No target execution, external reachability, deployed SDK/credentials, commit/rollback, concurrency/replay safety or tested-patch approval; unknown syntax remains unsupported."
+        },
+        "tool_version": "business-replay/1.4",
+        "check_id": "b_655981726dd8404d3480b2a7207173f2",
+        "kind": "BIZ-R01",
+        "function": "submit",
+        "requirement": {
+          "identifier_parameter": "id",
+          "marker_namespace": "seen"
+        },
+        "source_status": "DECLARED_GUARD_MISSING",
+        "status": "CANDIDATE_VIOLATION_REVIEW_REQUIRED",
+        "scope": "Bounded supplied-source shape: two independent GetArgs string values, one checked marker read, a pure two-string/(string,error) helper with an explicit previous-marker duplicate guard, then distinct-namespace business/marker writes with immediate SDK error rejection and a payload Success. Normal calls/returns and the stated SDK outcomes are assumptions. Marker rejection follows the read and precedes protected writes. No target execution, external reachability, deployed SDK/credentials, commit/rollback, concurrency/replay safety or tested-patch approval; unknown syntax remains unsupported.",
+        "evidence": {
+          "file": "handler.go",
+          "start_byte": 140,
+          "end_byte": 628,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "func submit()protogo.Response{args:=chain.Instance.GetArgs();id,body:=string(args[\"id\"]),string(args[\"body\"]);old,err:=chain.Instance.GetState(\"seen\",id);if err!=nil{return chain.Error(err.Error())};marker,err:=Core(id,old);if err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"values\",id,body);err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"seen\",id,marker);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(body))}"
+        },
+        "observations": [
+          {
+            "file": "handler.go",
+            "start_byte": 140,
+            "end_byte": 628,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func submit()protogo.Response{args:=chain.Instance.GetArgs();id,body:=string(args[\"id\"]),string(args[\"body\"]);old,err:=chain.Instance.GetState(\"seen\",id);if err!=nil{return chain.Error(err.Error())};marker,err:=Core(id,old);if err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"values\",id,body);err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"seen\",id,marker);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(body))}"
+          },
+          {
+            "file": "handler.go",
+            "start_byte": 176,
+            "end_byte": 200,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "chain.Instance.GetArgs()"
+          },
+          {
+            "file": "handler.go",
+            "start_byte": 201,
+            "end_byte": 249,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "id,body:=string(args[\"id\"]),string(args[\"body\"])"
+          },
+          {
+            "file": "handler.go",
+            "start_byte": 259,
+            "end_byte": 293,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "chain.Instance.GetState(\"seen\",id)"
+          },
+          {
+            "file": "handler.go",
+            "start_byte": 294,
+            "end_byte": 338,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "if err!=nil{return chain.Error(err.Error())}"
+          },
+          {
+            "file": "handler.go",
+            "start_byte": 351,
+            "end_byte": 363,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "Core(id,old)"
+          },
+          {
+            "file": "core.go",
+            "start_byte": 33,
+            "end_byte": 142,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func Core(id,previous string)(string,error){if previous!=\"\"{return \"\",errors.New(\"duplicate\")};return id,nil}"
+          },
+          {
+            "file": "handler.go",
+            "start_byte": 364,
+            "end_byte": 408,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "if err!=nil{return chain.Error(err.Error())}"
+          },
+          {
+            "file": "handler.go",
+            "start_byte": 417,
+            "end_byte": 458,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "chain.Instance.PutState(\"values\",id,body)"
+          },
+          {
+            "file": "handler.go",
+            "start_byte": 509,
+            "end_byte": 550,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "chain.Instance.PutState(\"seen\",id,marker)"
+          },
+          {
+            "file": "handler.go",
+            "start_byte": 600,
+            "end_byte": 627,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "chain.Success([]byte(body))"
+          }
+        ],
+        "checks": [
+          "NONEMPTY_MARKER_REQUIREMENT_NOT_ESTABLISHED_AT_PROTECTED_WRITE"
+        ],
+        "model_proposal": {
+          "check_id": "b_655981726dd8404d3480b2a7207173f2",
+          "disposition": "candidate_violation",
+          "basis": "声明的重放策略要求 submit 的标识参数 id 在 seen 命名空间写入非空标记。源码中 Core(id,old) 在 old==\"\" 时原样返回 id；当 GetArgs 的 id 为空串且 GetState(\"seen\",id) 返回空值、nil 错误时，marker 为空串，随后 PutState(\"seen\",id,marker) 写入空标记。空标记无法通过后续 previous!=\"\" 的非空重复检测，因此该标识完成后仍可再次成功，违反“完成后不得再次成功/已完成标识必须有非空标记”的声明行为。此为有界条件反例，不证明实际链上提交或重复利用。",
+          "preconditions": "GetArgs 提供 id=\"\"（空标识被接受）与任意 body；GetState(\"seen\",\"\") 返回空字符串且 err==nil；Core 返回 (\"\",nil)；两次 PutState 均返回 nil 错误并假定写入生效（未验证提交/回滚）。",
+          "suggestion": "保留空标识与 payload 返回语义、重复拒绝先于受保护写入以及所有 SDK 读写错误检查；将写入 seen 的标记改为非空常量（例如固定非空字符串），使空标识完成后也写入非空标记，从而后续 previous!=\"\" 能拒绝重复。不要新增额外业务写入，也不要依赖当前/已提交 GetState 可见性差异。",
+          "evidence_ids": [
+            "b_655981726dd8404d3480b2a7207173f2"
+          ],
+          "cause_ids": [
+            "rc_40a765a90e14cf8c398310f49b95f4dc"
+          ],
+          "repair_actions": [
+            "WRITE_NONEMPTY_MARKER"
+          ]
+        },
+        "source_causes": [
+          {
+            "cause_id": "rc_40a765a90e14cf8c398310f49b95f4dc",
+            "code": "EMPTY_MARKER_INPUT_PATH",
+            "fact": "GetArgs 的标识字符串允许为空；旧标记为空且相关SDK错误为nil时，纯辅助函数返回该空标识，随后拟写空标记并到达Success。只建立一个有界条件反例，不证明实际SDK状态、链上重复成功或提交/回滚。",
+            "required_repair_action": "WRITE_NONEMPTY_MARKER",
+            "evidence": {
+              "file": "handler.go",
+              "start_byte": 509,
+              "end_byte": 550,
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "chain.Instance.PutState(\"seen\",id,marker)"
+            }
+          }
+        ],
+        "marker_input_domain222": {
+          "policy": "source-bound-nonempty-marker-advice/1.1",
+          "source_digest": "de46187c74aada455eb173c1d0c624454c18b44ae34a43f948328d40f68f03b9",
+          "function": {
+            "file": "handler.go",
+            "start_byte": 140,
+            "end_byte": 628,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func submit()protogo.Response{args:=chain.Instance.GetArgs();id,body:=string(args[\"id\"]),string(args[\"body\"]);old,err:=chain.Instance.GetState(\"seen\",id);if err!=nil{return chain.Error(err.Error())};marker,err:=Core(id,old);if err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"values\",id,body);err!=nil{return chain.Error(err.Error())};if err:=chain.Instance.PutState(\"seen\",id,marker);err!=nil{return chain.Error(err.Error())};return chain.Success([]byte(body))}"
+          },
+          "marker_write": {
+            "file": "handler.go",
+            "start_byte": 509,
+            "end_byte": 550,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "chain.Instance.PutState(\"seen\",id,marker)"
+          },
+          "status": "EMPTY_IDENTIFIER_ADMITTED_IN_BOUND_MODEL",
+          "admitted_input_countermodel": {
+            "body": "payload",
+            "id": ""
+          },
+          "scope": "Bounded supplied-source shape: two independent GetArgs string values, one checked marker read, a pure two-string/(string,error) helper with an explicit previous-marker duplicate guard, then distinct-namespace business/marker writes with immediate SDK error rejection and a payload Success. Normal calls/returns and the stated SDK outcomes are assumptions. Marker rejection follows the read and precedes protected writes. No target execution, external reachability, deployed SDK/credentials, commit/rollback, concurrency/replay safety or tested-patch approval; unknown syntax remains unsupported."
+        }
+      }
+    ],
+    "business_helper_inspections": [
+      {
+        "version": "replay-helper-syntax/1.1",
+        "caller_function": "submit",
+        "helper_function": "Core",
+        "call": {
+          "file": "handler.go",
+          "start_byte": 351,
+          "end_byte": 363,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "Core(id,old)"
+        },
+        "helper": {
+          "file": "core.go",
+          "start_byte": 33,
+          "end_byte": 142,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "func Core(id,previous string)(string,error){if previous!=\"\"{return \"\",errors.New(\"duplicate\")};return id,nil}"
+        },
+        "direct_sdk_syntax": [],
+        "scope": "Direct syntax only: calls can be conditional/unreachable; missing calls do not establish purity. No transitive analysis, source execution, chain commit/rollback or business proof.",
+        "caller_immediate_error_rejection": {
+          "file": "handler.go",
+          "start_byte": 364,
+          "end_byte": 408,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "if err!=nil{return chain.Error(err.Error())}"
+        }
+      }
+    ],
+    "audit_scope": [
+      {
+        "dimension": "six_source_risk_categories",
+        "status": "HEURISTIC_REVIEW",
+        "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+      },
+      {
+        "dimension": "arithmetic_and_statement_claims",
+        "status": "BOUNDED_SOURCE_SUBSET",
+        "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+      },
+      {
+        "dimension": "business_replay",
+        "status": "BOUNDED_SOURCE_CHECK",
+        "note": "显式防重放规则已检查；支持单层透明GetState及已绑定的纯字符串/错误判重辅助函数；复杂或未绑定流程仍未知，未验证链上提交或回滚"
+      },
+      {
+        "dimension": "transfer_arithmetic",
+        "status": "NOT_ESTABLISHED",
+        "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+      },
+      {
+        "dimension": "financial_conservation",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "state_machine_transitions",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "cross_contract_atomicity",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "upgrade_and_migration",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "privacy_and_cryptography",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "availability_and_resource_exhaustion",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "source_stated_return_contract",
+        "status": "NOT_ESTABLISHED",
+        "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+      }
+    ]
+  }
+}

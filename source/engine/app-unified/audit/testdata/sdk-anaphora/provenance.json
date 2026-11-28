@@ -1,0 +1,14 @@
+{
+  "status": "RECORDED_REGRESSION_NOT_HOLDOUT",
+  "records": {
+    "block-03": {
+      "path": "archived-model-run/block-03/results.json",
+      "sha256": "8e816f18e6ff69b378b2e5577e884f9350d6ea36771190998de02d05172e1cfb"
+    },
+    "block-05": {
+      "path": "archived-model-run/block-05/results.json",
+      "sha256": "f2ebf9711f4cf91e463edeab8839722ab35f7979e79cdcfcd6f1d268c1387880"
+    }
+  },
+  "model_requests": 0
+}
