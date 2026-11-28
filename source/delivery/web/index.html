@@ -52,6 +52,7 @@
 .severity-high,.severity-critical{background:#fbe8e1;color:#823021}
 .severity-medium{background:#fff0d6;color:#694508}
 .risk-card .risk-meta{display:flex;gap:6px;flex-wrap:wrap}
+.risk-review-tag[data-status="reviewed"]{background:#dff0e5;color:#18533c}
 .risk-card .risk-location{margin:0 0 10px}
 .risk-summary{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 12px;margin:10px 0;line-height:1.6}
 .risk-summary dt{font-size:13px;font-weight:650;color:#365349}
@@ -574,6 +575,63 @@ const riskLevel = {critical:'严重',high:'高风险',medium:'中风险',low:'�
 const auditExecution = {RULES_ONLY:'静态规则',COMPLETE:'本次流程完成',PARTIAL:'部分完成',MOCK:'模拟流程',
  PATTERN_SCAN_COMPLETE:'静态规则',MOCK_AI:'模拟流程',AI_INCOMPLETE:'模型分析未完成'};
 const reviewLabel = {UNREVIEWED:'待复核',NEEDS_REVIEW:'待复核',CONFIRMED:'已确认',DISMISSED:'已忽略'};
+function reviewForFinding(report,state,f){
+ const matches=report.findings.filter(row=>row.finding_id===f.finding_id);
+ if(matches.length!==1 || matches[0].category!==f.category ||
+    !sameFindingEvidence(matches[0].evidence,f.evidence)) return null;
+ const risk=report.review_snapshot?.findLast(row=>row.finding_id===f.finding_id&&['CONFIRMED','DISMISSED'].includes(row.decision));
+ const record=state?.record?.actor==='LOCAL_OPERATOR'?state.record:null;
+ const index=report.findings.indexOf(matches[0]);
+ const basisPaths=new Set();
+ for(const [i,candidate] of (report.quality?.candidates||[]).entries()){
+  if([candidate.original,candidate.draft].some(row=>row?.finding_id===f.finding_id&&
+     row.category===f.category&&sameFindingEvidence(row.evidence,f.evidence))){
+   basisPaths.add('/quality/candidates/'+i+'/basis');
+  }
+ }
+ const fields=(record?.fields||[]).filter(field=>
+  field.path.startsWith('/findings/'+index+'/')||basisPaths.has(field.path));
+ if(!risk&&!fields.length) return null;
+ const labels=new Map((state?.fields||[]).map(field=>[field.path,field.label]));
+ return {risk,fields,labels,report};
+}
+function renderFindingReview(item,tags,f,report,state,reference){
+ const direct=reviewForFinding(report,state,f);
+ const inherited=!direct&&reference?.link.match==='SAME_RESULT';
+ const review=direct||(inherited?reviewForFinding(reference.report,reference.state,f):null);
+ let label=reviewLabel[f.review_state]||f.review_state||'待复核';
+ let status='pending';
+ if(review){
+  if(review.risk){
+   const outcome=review.risk.decision==='CONFIRMED'?'已确认':'已忽略';
+   label=(inherited?'沿用人工复核':'已人工复核')+' · '+outcome;
+   status='reviewed';
+  }else if(review.fields.some(field=>field.decision==='REVISE')){
+   label=(inherited?'沿用人工意见':'人工复核')+' · 文字待修订';
+  }else if(review.fields.some(field=>field.decision==='UNRESOLVED')){
+   label=(inherited?'沿用人工意见':'人工复核')+' · 有未决项';
+  }else{
+   label=(inherited?'沿用文字复核':'已复核文字')+' · 风险待确认';
+   status='reviewed';
+  }
+ }
+ const badge=add(tags,'span',label,'badge risk-review-tag'+(review&&status==='pending'?' warn':''));
+ badge.dataset.status=status;
+ if(!review) return;
+ const notes=add(item,'details',undefined,'risk-review-notes');
+ add(notes,'summary','查看本条人工复核意见');
+ if(review.risk){
+  add(notes,'p',review.risk.decision==='CONFIRMED'?'风险处置 · 确认候选':'风险处置 · 忽略候选','muted');
+  add(notes,'p',review.risk.reason,'review-note');
+  add(notes,'p',displayTime(review.risk.at),'muted');
+ }
+ for(const field of review.fields){
+  const row=add(notes,'div',undefined,'review-item');
+  add(row,'strong',(review.labels.get(field.path)||field.path)+' · '+(decisionText[field.decision]||field.decision));
+  add(row,'p',field.notes,'review-note');
+ }
+ if(inherited) button(notes,'打开原复核报告 · '+review.report.report_id.slice(0,8),()=>show(review.report.report_id));
+}
 function renderReportOverview(box,r,link) {
  const section=add(box,'section',undefined,'report-overview');
  add(section,'h3',r.project_name);
@@ -789,7 +847,6 @@ for(const f of ordered){
  const tags=add(item,'div',undefined,'risk-meta');
  add(tags,'span',riskLevel[level]||f.severity,'badge severity severity-'+level);
  add(tags,'span',f.category,'badge');
- add(tags,'span',reviewLabel[f.review_state]||f.review_state,'badge');
  add(item,'h4',f.title);
  const lines=f.evidence.start_line===f.evidence.end_line?String(f.evidence.start_line):f.evidence.start_line+'–'+f.evidence.end_line;
  add(item,'p',f.evidence.file+':'+lines,'muted risk-location');
@@ -797,6 +854,7 @@ for(const f of ordered){
  add(evidence,'summary','查看源码证据');
  add(evidence,'pre',f.evidence.quote);
  add(evidence,'p',f.origin+' / '+f.evidence_kind,'muted');
+ renderFindingReview(item,tags,f,loaded,reading.content_review,reference);
  const readable=findingProseReadable(r,f);
  if(readable){
   const fields=add(item,'dl',undefined,'risk-summary');
