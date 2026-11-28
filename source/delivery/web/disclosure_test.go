@@ -97,23 +97,46 @@ func TestLocalDisclosureBindsFindingAndSurvivesReopen(t *testing.T) {
 		t.Fatal("preview wrote a disclosure", w.Code)
 	}
 	payload := map[string]string{"finding_id": finding}
+	if w := call(http.MethodPost, base+"/local-disclosure", payload); w.Code != http.StatusForbidden {
+		t.Fatalf("registration accepted without a role: %d %s", w.Code, w.Body)
+	}
+	roleTokens := make(map[string]string)
+	for _, role := range []string{disclosure.LocalReporter, disclosure.LocalMaintainer, disclosure.LocalAdmin} {
+		w := call(http.MethodPost, "/api/disclosures/local-identity", map[string]string{"role": role})
+		var session map[string]string
+		if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &session) != nil || session["role"] != role || session["role_token"] == "" {
+			t.Fatalf("role not issued: %d %s", w.Code, w.Body)
+		}
+		roleTokens[role] = session["role_token"]
+	}
+	payload["role_token"] = roleTokens[disclosure.LocalMaintainer]
+	if w := call(http.MethodPost, base+"/local-disclosure", payload); w.Code != http.StatusForbidden {
+		t.Fatalf("registration accepted from maintainer: %d %s", w.Code, w.Body)
+	}
+	payload["role_token"] = roleTokens[disclosure.LocalReporter]
 	register := call(http.MethodPost, base+"/local-disclosure", payload)
 	var saved disclosure.LocalTimeline
 	if register.Code != http.StatusOK || json.Unmarshal(register.Body.Bytes(), &saved) != nil ||
 		saved.ID != ids["disclosure_id"] || saved.State != registry.Registered || len(saved.Events) != 1 ||
-		saved.Backend != disclosure.LocalBackend || saved.FindingID != finding {
+		saved.Backend != disclosure.LocalBackend || saved.FindingID != finding || saved.Events[0].Role != disclosure.LocalReporter {
 		t.Fatal(register.Code, register.Body.String())
 	}
 	if repeated := call(http.MethodPost, base+"/local-disclosure", payload); repeated.Code != http.StatusOK ||
 		!bytes.Equal(repeated.Body.Bytes(), register.Body.Bytes()) {
 		t.Fatal("retry added a second registration")
 	}
-	wrong := call(http.MethodPost, path+"/local-stage", map[string]string{"expected_state": registry.Fixed, "note": "stale"})
+	wrong := call(http.MethodPost, path+"/local-stage", map[string]string{"expected_state": registry.Fixed, "note": "stale", "role_token": roleTokens[disclosure.LocalAdmin]})
 	if wrong.Code != http.StatusConflict {
 		t.Fatal("expected-state check failed", wrong.Code)
 	}
-	for _, expected := range []string{registry.Registered, registry.Acknowledged, registry.Fixed} {
-		w := call(http.MethodPost, path+"/local-stage", map[string]string{"expected_state": expected, "note": "local operator record"})
+	for i, expected := range []string{registry.Registered, registry.Acknowledged, registry.Fixed} {
+		required := []string{disclosure.LocalMaintainer, disclosure.LocalMaintainer, disclosure.LocalAdmin}[i]
+		input := map[string]string{"expected_state": expected, "note": "local operator record", "role_token": roleTokens[disclosure.LocalReporter]}
+		if w := call(http.MethodPost, path+"/local-stage", input); w.Code != http.StatusForbidden {
+			t.Fatalf("wrong role advanced %s: %d %s", expected, w.Code, w.Body)
+		}
+		input["role_token"] = roleTokens[required]
+		w := call(http.MethodPost, path+"/local-stage", input)
 		if w.Code != http.StatusOK {
 			t.Fatal(w.Code, w.Body.String())
 		}
@@ -125,5 +148,10 @@ func TestLocalDisclosureBindsFindingAndSurvivesReopen(t *testing.T) {
 	if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &reopened) != nil ||
 		reopened.State != registry.Disclosed || len(reopened.Events) != 4 || reopened.Report != saved.Report {
 		t.Fatal(w.Code, w.Body.String())
+	}
+	for i, role := range []string{disclosure.LocalReporter, disclosure.LocalMaintainer, disclosure.LocalMaintainer, disclosure.LocalAdmin} {
+		if reopened.Events[i].Role != role {
+			t.Fatalf("incorrect role on step %d: %s", i+1, reopened.Events[i].Role)
+		}
 	}
 }

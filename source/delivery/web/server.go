@@ -41,6 +41,7 @@ type Server struct {
 	projectPicker      *projectFilePicker
 	Disclosures        disclosure.Reader
 	LocalDisclosures   *disclosure.LocalLedger
+	localRoleTokens    map[string]string
 	DisclosureChainID  string
 	DisclosureContract string
 	DemoDisclosureID   string
@@ -72,7 +73,13 @@ type ScanInput struct {
 }
 
 func New(store audit.Store, work string) *Server {
-	return &Server{Store: store, Work: work, Token: audit.NewID(), jobs: map[string]*Job{}, slots: make(chan struct{}, 4), chainSlot: make(chan struct{}, 1)}
+	return &Server{
+		Store: store, Work: work, Token: audit.NewID(), jobs: map[string]*Job{},
+		slots: make(chan struct{}, 4), chainSlot: make(chan struct{}, 1),
+		localRoleTokens: map[string]string{
+			disclosure.LocalReporter: audit.NewID(), disclosure.LocalMaintainer: audit.NewID(), disclosure.LocalAdmin: audit.NewID(),
+		},
+	}
 }
 func (s *Server) EnableLocalModel(model string) error {
 	c, err := audit.LocalModelConfig(model)
@@ -167,6 +174,10 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, bodyLimit)
 	p := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	if r.URL.Path == "/api/disclosures/local-identity" && r.Method == http.MethodPost && s.LocalDisclosures != nil {
+		s.selectLocalDisclosureIdentity(w, r)
+		return
+	}
 	if len(p) == 4 && p[1] == "disclosures" && p[3] == "local-stage" && r.Method == http.MethodPost && s.LocalDisclosures != nil {
 		s.advanceLocalDisclosure(w, r, p[2])
 		return

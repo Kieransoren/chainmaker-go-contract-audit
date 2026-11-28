@@ -1,14 +1,14 @@
 {
   "build": "R91",
-  "package_revision": "r16",
+  "package_revision": "r17",
   "scope": "ENGINEERING_PROTOTYPE",
   "platform": "linux-amd64",
-  "binary_sha256": "8875ab76a1963ad9f3ea28c777a9e6a1bf2dbdfecc6487b35bd100b1e70c6399",
+  "binary_sha256": "6a9b4c200dbb499e082c1739b6dd5ba9252242f6edfc5a39ae5af1a045c3deca",
   "engine_source_digest": "7d397c3640417147c13158c65cfce5264475cae169f81c0595cf4c03570a6524",
   "ruleset_version": "0.5.0-detection-r80",
   "rule_digest": "f345d8ce2e6b20cc7fb077e8544b4413abc2c5f0e8c190c75d5920cab40a66b9",
   "toolchain": "Go 1.18.10",
-  "source_tag": "r91-r16",
+  "source_tag": "r91-r17",
   "example_counts": {
     "contract_samples": 28,
     "source_only_risk_fixtures": 8

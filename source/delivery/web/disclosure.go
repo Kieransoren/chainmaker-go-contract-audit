@@ -14,6 +14,27 @@ import (
 var errFindingNotFound = errors.New("FINDING_NOT_FOUND")
 var errFindingBinding = errors.New("FINDING_BINDING_INVALID")
 
+// Role tokens are issued for loopback practice, within the workbench session.
+func (s *Server) selectLocalDisclosureIdentity(w http.ResponseWriter, r *http.Request) {
+	var input struct {
+		Role string `json:"role"`
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 256)
+	if decode(r, &input) != nil || s.localRoleTokens[input.Role] == "" {
+		failure(w, http.StatusBadRequest, "LOCAL_DISCLOSURE_ROLE_INVALID")
+		return
+	}
+	send(w, http.StatusOK, map[string]string{"role": input.Role, "role_token": s.localRoleTokens[input.Role]})
+}
+
+func (s *Server) requireLocalRole(w http.ResponseWriter, role, token string) bool {
+	if token == "" || s.localRoleTokens[role] != token {
+		failure(w, http.StatusForbidden, "LOCAL_DISCLOSURE_ROLE_REQUIRED")
+		return false
+	}
+	return true
+}
+
 func (s *Server) disclosureFinding(report audit.Report, id string) (*audit.Finding, string, error) {
 	var selected *audit.Finding
 	for i := range report.Findings {
@@ -55,10 +76,14 @@ func (s *Server) registerLocalDisclosure(w http.ResponseWriter, r *http.Request,
 	var input struct {
 		FindingID string `json:"finding_id"`
 		Note      string `json:"note"`
+		Token     string `json:"role_token"`
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 4096)
 	if decode(r, &input) != nil {
 		disclosureError(w, disclosure.ErrLocalInvalid)
+		return
+	}
+	if !s.requireLocalRole(w, disclosure.LocalReporter, input.Token) {
 		return
 	}
 	selected, digest, err := s.disclosureFinding(report, input.FindingID)
@@ -81,10 +106,23 @@ func (s *Server) advanceLocalDisclosure(w http.ResponseWriter, r *http.Request, 
 	var input struct {
 		Expected string `json:"expected_state"`
 		Note     string `json:"note"`
+		Token    string `json:"role_token"`
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 4096)
 	if decode(r, &input) != nil {
 		disclosureError(w, disclosure.ErrLocalInvalid)
+		return
+	}
+	role := disclosure.LocalNextRole(input.Expected)
+	if role == "" {
+		if input.Expected == registry.Disclosed {
+			disclosureError(w, disclosure.ErrLocalDone)
+		} else {
+			disclosureError(w, disclosure.ErrLocalInvalid)
+		}
+		return
+	}
+	if !s.requireLocalRole(w, role, input.Token) {
 		return
 	}
 	timeline, err := s.LocalDisclosures.Advance(id, input.Expected, input.Note)

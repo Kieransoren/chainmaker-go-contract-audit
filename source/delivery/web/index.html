@@ -67,6 +67,11 @@
 .risk-card:focus,.report-overview h3:focus{outline:2px solid #2b7362;outline-offset:3px;scroll-margin-top:12px}
 #fileverifypickerstatus:empty,.linked-report-status:empty{display:none}
 [data-local-pick]:disabled{cursor:default}
+.disclosure-identity{border:1px solid #dbe5df;border-radius:8px;background:#f3f7f4;padding:14px;margin-bottom:18px}
+.disclosure-identity h3{margin-top:0}
+.disclosure-identity p{margin-bottom:0}
+.disclosure-next textarea{min-height:84px}
+.disclosure-next button:disabled{cursor:default}
 .report-section{border:1px solid #dbe5df;border-radius:8px;padding:11px 14px;margin:10px 0}
 .report-section>summary{font-weight:650}
 .report-empty{border:1px solid #dbe5df;border-radius:8px;padding:12px 14px;margin:0;color:#466054}
@@ -137,8 +142,25 @@ func example() int64 {
 <details id="fileverifydetails" hidden><summary>查看原始核验结果</summary><pre id="fileverifyout"></pre></details>
 </section>
 <section class="card" id="disclosure-panel"><h2>披露时间线</h2>{{if .DisclosureEnabled}}
-<p class="muted">披露事件编号用于查询一次披露登记。{{if .LocalDisclosureEnabled}}从风险卡片点击「本地登记」即可保存该条候选的登记记录。{{else}}可以从风险卡片取得对应编号。{{end}}</p>
-{{if .DemoDisclosureID}}<p class="muted">本地账本提供一条预载演示事件，包含四个披露阶段。</p>{{end}}
+{{if .LocalDisclosureEnabled}}
+<section class="disclosure-identity" aria-labelledby="disclosure-identity-title">
+ <h3 id="disclosure-identity-title">本地披露演练</h3>
+ <p class="muted">在本机扮演不同角色，逐步登记、确认、记录修复及演练公开披露。</p>
+ <form id="disclosure-identity-form">
+  <label for="disclosure-role">演练身份</label>
+  <select id="disclosure-role" required>
+   <option value="">请选择身份</option><option value="reporter">报告提交者</option>
+   <option value="maintainer">维护方</option><option value="disclosure_admin">披露管理员</option>
+  </select>
+  <div class="actions"><button id="disclosure-enter" type="submit">进入演练</button>
+   <button id="disclosure-leave" type="button" class="secondary" hidden>退出角色</button>
+   <button id="disclosure-find-risk" type="button" class="secondary">定位报告中的风险</button>
+  </div>
+  <p id="disclosure-role-status" class="muted" role="status">登记由报告提交者开始。维护方负责确认与修复记录，披露管理员负责公开说明。</p>
+ </form>
+</section>
+{{else}}<p class="muted">披露事件编号用于查询一次披露登记，可从风险卡片取得。</p>{{end}}
+{{if .DemoDisclosureID}}<p class="muted">「查看离线演示」会打开一条已完成的四阶段示例。</p>{{end}}
 <form id="disclosure-form"><label for="disclosure-id">披露事件编号（64 位）</label><input id="disclosure-id" value="{{.DemoDisclosureID}}" required minlength="64" maxlength="64" pattern="[a-f0-9]{64}" spellcheck="false">
 <div class="actions"><button type="submit" class="secondary">查询时间线</button><button id="disclosure-copy" type="button" class="secondary">复制编号</button>{{if .DemoDisclosureID}}<button id="disclosure-demo" type="button" class="secondary" value="{{.DemoDisclosureID}}">查看离线演示</button>{{end}}</div></form>
 <p id="disclosure-context" class="muted"></p><p id="disclosure-status" role="status" aria-live="polite">等待查询。</p><div id="disclosure-timeline"></div>
@@ -937,11 +959,18 @@ for(const f of ordered){
   const response=add(item,'p','','muted');
   response.setAttribute('role','status');
   const run=async(control,register)=>{
+   if(register&&disclosureIdentity?.role!=='reporter'){
+    $('disclosure-role').value='reporter';
+    $('disclosure-role-status').textContent='请先进入报告提交者角色，再回到风险卡片登记。';
+    $('disclosure-identity-title').scrollIntoView({block:'start'});
+    $('disclosure-role').focus({preventScroll:true});
+    return;
+   }
    control.disabled=true;
    response.textContent='';
    try{
     const path='/api/reports/'+id+(register?'/local-disclosure':'/disclosure-candidate?finding_id='+encodeURIComponent(f.finding_id));
-    const result=await (register?api(path,'POST',{finding_id:f.finding_id}):api(path));
+    const result=await (register?api(path,'POST',{finding_id:f.finding_id,role_token:disclosureIdentity.role_token}):api(path));
     if(!item.isConnected) return;
     $('disclosure-id').value=result.disclosure_id||result.id;
     $('disclosure-context').textContent='关联风险 '+f.category+' · '+f.title+' · 候选 '+f.finding_id;
@@ -1472,12 +1501,72 @@ const localDisclosureErrors={
  LOCAL_DISCLOSURE_STALE:'时间线已更新，请重新查询后记录下一步。',
  LOCAL_DISCLOSURE_COMPLETE:'此记录已完成全部本地阶段。',
  FINDING_BINDING_INVALID:'候选无法绑定到原报告的源码证据。',
- FINDING_NOT_FOUND:'当前报告中没有这条候选。'
+ FINDING_NOT_FOUND:'当前报告中没有这条候选。',
+ LOCAL_DISCLOSURE_ROLE_REQUIRED:'当前演练身份不能执行此步骤，请切换到所需角色后重试。'
 };
+const disclosureRoleNames={reporter:'报告提交者',maintainer:'维护方',disclosure_admin:'披露管理员'};
+const disclosureStages={REGISTERED:'漏洞登记',ACKNOWLEDGED:'维护方确认',FIXED:'修复确认',DISCLOSED:'公开披露'};
+let disclosureIdentity=null;
+function updateDisclosureStageRole(){
+ const stage=$('disclosure-timeline')?.querySelector('[data-stage-role]');
+ if(!stage) return;
+ const required=stage.dataset.stageRole;
+ const allowed=disclosureIdentity?.role===required;
+ stage.querySelector('[data-role-required]').hidden=allowed;
+ stage.querySelector('[data-role-switch]').hidden=allowed;
+ stage.querySelector('[data-stage-submit]').disabled=!allowed||stage.dataset.saving==='true';
+}
+async function selectDisclosureIdentity(role){
+ const control=$('disclosure-enter');
+ const status=$('disclosure-role-status');
+ if(control.disabled) return;
+ control.disabled=true;
+ $('disclosure-leave').disabled=true;
+ try{
+  disclosureIdentity=await api('/api/disclosures/local-identity','POST',{role});
+  $('disclosure-role').value=disclosureIdentity.role;
+  control.textContent='切换身份';
+  $('disclosure-leave').hidden=false;
+  status.textContent='当前演练身份 · '+disclosureRoleNames[disclosureIdentity.role];
+  updateDisclosureStageRole();
+ }catch(error){
+  status.textContent='未能进入演练，请选择身份后重试。';
+ }finally{
+  control.disabled=false;
+  $('disclosure-leave').disabled=false;
+ }
+}
+if($('disclosure-identity-form')){
+ $('disclosure-identity-form').onsubmit=event=>{
+  event.preventDefault();
+  selectDisclosureIdentity($('disclosure-role').value);
+ };
+ $('disclosure-leave').onclick=()=>{
+  disclosureIdentity=null;
+  $('disclosure-role').value='';
+  $('disclosure-enter').textContent='进入演练';
+  $('disclosure-leave').hidden=true;
+  $('disclosure-role-status').textContent='已退出演练角色。可重新选择身份。';
+  updateDisclosureStageRole();
+ };
+ $('disclosure-find-risk').onclick=()=>{
+  const risk=$('report').querySelector('.risk-card');
+  if(!risk){
+   $('disclosure-role-status').textContent='请先扫描源码，或打开一份含风险候选的历史报告。';
+   return;
+  }
+  risk.tabIndex=-1;
+  risk.focus({preventScroll:true});
+  risk.scrollIntoView({block:'start'});
+ };
+}
 function renderLocalTimeline(timeline,result,refresh){
- const names={REGISTERED:'本地登记',ACKNOWLEDGED:'本地确认记录',FIXED:'本地修复记录',DISCLOSED:'公开说明演练'};
- const next={REGISTERED:'记录确认',ACKNOWLEDGED:'记录修复',FIXED:'登记公开说明演练'};
- add(timeline,'p','本机记录 · '+result.category+' · '+result.title);
+ const next={
+  REGISTERED:{title:'维护方确认',role:'maintainer',prompt:'记录维护方的核对结果和依据'},
+  ACKNOWLEDGED:{title:'修复确认',role:'maintainer',prompt:'记录修复情况、复扫结果或相关报告编号'},
+  FIXED:{title:'记录公开说明',role:'disclosure_admin',prompt:'填写本次演练的公开说明'}
+ };
+ add(timeline,'p','本地演练记录 · '+result.category+' · '+result.title);
  add(timeline,'p','原报告摘要 '+result.report.report_hash,'muted');
  const open=button(timeline,'打开关联报告',async()=>{
   const id=result.report.report_id;
@@ -1504,26 +1593,37 @@ function renderLocalTimeline(timeline,result,refresh){
  const list=add(timeline,'ol');
  for(const event of result.events){
   const row=add(list,'li');
-  add(row,'strong',names[event.state]||event.state);
+  add(row,'strong',(disclosureStages[event.state]||event.state)+' · '+(disclosureRoleNames[event.role]||'历史记录'));
   add(row,'p',displayTime(event.recorded_at),'muted');
   add(row,'p',event.note,'review-note');
  }
- if(next[result.state]){
-  const label=add(timeline,'label','下一步说明');
+ const step=next[result.state];
+ if(step){
+  const stage=add(timeline,'div',undefined,'disclosure-next');
+  stage.dataset.stageRole=step.role;
+  add(stage,'h3','下一步 · '+step.title);
+  add(stage,'p','此步骤由'+disclosureRoleNames[step.role]+'操作。','muted').setAttribute('data-role-required','');
+  const switchRole=button(stage,'切换为'+disclosureRoleNames[step.role],()=>selectDisclosureIdentity(step.role));
+  switchRole.setAttribute('data-role-switch','');
+  const label=add(stage,'label','本次说明');
   const note=add(label,'textarea');note.rows=2;note.maxLength=500;
-  note.placeholder='记录本次本地处理情况和依据';
-  const status=add(timeline,'p','','muted');status.setAttribute('role','status');
-  const save=button(timeline,next[result.state],async()=>{
+  note.placeholder=step.prompt;
+  const status=add(stage,'p','','muted');status.setAttribute('role','status');
+  const save=button(stage,step.title,async()=>{
+   if(disclosureIdentity?.role!==step.role) return;
    if(!note.value.trim()){status.textContent='请填写本次处理说明。';note.focus();return}
+   stage.dataset.saving='true';
    save.disabled=true;
    try{
-    await api('/api/disclosures/'+result.id+'/local-stage','POST',{expected_state:result.state,note:note.value});
+    await api('/api/disclosures/'+result.id+'/local-stage','POST',{expected_state:result.state,note:note.value,role_token:disclosureIdentity.role_token});
     if(timeline.contains(save)) refresh();
    }catch(error){
     status.textContent=localDisclosureErrors[error.message]||'保存失败 · '+error.message;
-   }finally{save.disabled=false}
+   }finally{delete stage.dataset.saving;updateDisclosureStageRole()}
   });
- }
+  save.setAttribute('data-stage-submit','');
+  updateDisclosureStageRole();
+ }else add(timeline,'p','本次本地披露演练已完成。','badge');
 }
 const disclosureForm = document.getElementById('disclosure-form');
 if (disclosureForm) {
@@ -1556,8 +1656,6 @@ if (disclosureForm) {
     $('disclosure-status').textContent='已选中披露编号，按 Ctrl+C 复制。';
    }
   };
-  const stages = {REGISTERED: '漏洞登记', ACKNOWLEDGED: '维护方确认', FIXED: '修复确认', DISCLOSED: '公开披露'};
-  const roles = {reporter: '报告提交者', maintainer: '维护方', disclosure_admin: '披露管理员'};
   disclosureForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const status = document.getElementById('disclosure-status');
@@ -1576,7 +1674,10 @@ if (disclosureForm) {
        renderLocalTimeline(timeline,result,()=>disclosureForm.requestSubmit());
        return;
       }
-      status.textContent = (stages[result.state] || result.state) + ' · ' + (result.backend==='offline-demo'?'离线演示':result.backend);
+      status.textContent = (disclosureStages[result.state] || result.state) + ' · ' + (result.backend==='offline-demo'?'离线演示':result.backend);
+      if(result.backend==='offline-demo'&&$('disclosure-identity-form')){
+       add(timeline,'p','这条示例已走完四阶段。要亲手操作，请进入报告提交者角色，再从风险卡片登记。','muted');
+      }
       add(timeline, 'p', '披露事件编号 '+id);
       add(timeline, 'p', '原报告摘要 ' + result.report.report_hash);
       add(timeline, 'p', '规则 ' + result.report.ruleset_id + ' / ' + result.report.ruleset_version + ' · ' + result.report.rule_digest);
@@ -1586,7 +1687,7 @@ if (disclosureForm) {
       const list = add(timeline, 'ol', '');
       for (const step of result.events) {
         const row = add(list, 'li', '');
-        add(row, 'strong', (stages[step.state] || step.state) + ' · ' + (roles[step.role] || step.role));
+        add(row, 'strong', (disclosureStages[step.state] || step.state) + ' · ' + (disclosureRoleNames[step.role] || step.role));
         add(row, 'p', '签名账户 ' + step.subject);
         add(row, 'p', '交易 ' + step.tx_id + ' · 交易时间 ' + step.tx_timestamp);
         if (step.block) {

@@ -14,6 +14,12 @@ import (
 
 const LocalBackend = "local-disclosure"
 
+const (
+	LocalReporter   = "reporter"
+	LocalMaintainer = "maintainer"
+	LocalAdmin      = "disclosure_admin"
+)
+
 var (
 	ErrLocalInvalid = errors.New("LOCAL_DISCLOSURE_INVALID")
 	ErrLocalBusy    = errors.New("LOCAL_DISCLOSURE_BUSY")
@@ -27,6 +33,29 @@ type LocalEvent struct {
 	State string `json:"state"`
 	At    string `json:"recorded_at"`
 	Note  string `json:"note"`
+	Role  string `json:"role,omitempty"`
+}
+
+func LocalStageRole(stage string) string {
+	switch stage {
+	case registry.Registered:
+		return LocalReporter
+	case registry.Acknowledged, registry.Fixed:
+		return LocalMaintainer
+	case registry.Disclosed:
+		return LocalAdmin
+	default:
+		return ""
+	}
+}
+
+func LocalNextRole(state string) string {
+	for i, stage := range localStages[:len(localStages)-1] {
+		if stage == state {
+			return LocalStageRole(localStages[i+1])
+		}
+	}
+	return ""
 }
 
 type LocalTimeline struct {
@@ -71,7 +100,8 @@ func (m LocalLedger) Read(id string) (LocalTimeline, error) {
 	}
 	for index, row := range timeline.Events {
 		if _, err := time.Parse(time.RFC3339Nano, row.At); err != nil ||
-			row.State != localStages[index] || !localNote(row.Note) {
+			row.State != localStages[index] || !localNote(row.Note) ||
+			(row.Role != "" && row.Role != LocalStageRole(row.State)) {
 			return LocalTimeline{}, ErrLocalInvalid
 		}
 	}
@@ -100,7 +130,7 @@ func (m LocalLedger) Register(anchor registry.Anchor, f audit.Finding, digest, n
 		timeline = LocalTimeline{
 			Backend: LocalBackend, ID: id, State: registry.Registered, Report: anchor,
 			FindingID: f.ID, FindingDigest: digest, Category: f.Category, Title: f.Title, Origin: f.Origin,
-			Events: []LocalEvent{{State: registry.Registered, At: audit.Now(), Note: strings.TrimSpace(note)}},
+			Events: []LocalEvent{{State: registry.Registered, At: audit.Now(), Note: strings.TrimSpace(note), Role: LocalReporter}},
 		}
 		return timeline, true, nil
 	})
@@ -121,7 +151,9 @@ func (m LocalLedger) Advance(id, expected, note string) (LocalTimeline, error) {
 			return LocalTimeline{}, false, ErrLocalDone
 		}
 		timeline.State = localStages[len(timeline.Events)]
-		timeline.Events = append(timeline.Events, LocalEvent{timeline.State, audit.Now(), strings.TrimSpace(note)})
+		timeline.Events = append(timeline.Events, LocalEvent{
+			State: timeline.State, At: audit.Now(), Note: strings.TrimSpace(note), Role: LocalStageRole(timeline.State),
+		})
 		return timeline, true, nil
 	})
 }
