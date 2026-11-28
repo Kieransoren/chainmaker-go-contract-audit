@@ -33,3 +33,21 @@
 | 租借、摘要与事件记录 | [gem-procurement](gem-procurement/) | 采购单有序审批状态推进。覆盖采购预算有界无符号整数解析，以及从空白初始态经已提交、已复核到已批准的严格单向分步状态转移 |
 
 原有 4 份登记与通知对照样例保留在各自目录。
+
+静态规则回归样例
+----------------
+
+r13 增补 8 份标记为 SYNTHETIC_ENGINEERING_FIXTURE 的源码样例，分别覆盖单条、同类多条及多类告警。Go 默认构建排除这些独立片段。以下为仅静态规则的实测结果。
+
+| 分组 | 目录 | 检出数 | 实测类别 |
+| --- | --- | ---: | --- |
+| 单条 | [risk-single-clock](risk-single-clock/) | 1 | CM-G01 |
+| 单条 | [risk-single-memory](risk-single-memory/) | 1 | CM-G03 |
+| 单条 | [risk-single-number](risk-single-number/) | 1 | CM-G05 |
+| 同类多条 | [risk-repeat-clock](risk-repeat-clock/) | 2 | CM-G01 × 2 |
+| 同类多条 | [risk-repeat-number](risk-repeat-number/) | 2 | CM-G05 × 2 |
+| 多类 | [risk-mixed-clock-number](risk-mixed-clock-number/) | 2 | CM-G01、CM-G05 |
+| 多类 | [risk-mixed-env-memory](risk-mixed-env-memory/) | 2 | CM-G02、CM-G03 |
+| 多类 | [risk-mixed-overview](risk-mixed-overview/) | 6 | CM-G01 × 2、CM-G02、CM-G03、CM-G05 × 2 |
+
+所有样例的机器可读验收清单见 [静态样例清单](risk-fixture-manifest.json)。

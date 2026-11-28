@@ -1,0 +1,170 @@
+{
+  "fixture_kind": "SYNTHETIC_ENGINEERING_FIXTURE",
+  "purpose": "STATIC_RULE_REGRESSION",
+  "execution_scope": "SOURCE_ONLY",
+  "original_contract_examples": 28,
+  "fixture_count": 8,
+  "observed_findings": 17,
+  "observed_categories": [
+    "CM-G01",
+    "CM-G02",
+    "CM-G03",
+    "CM-G05"
+  ],
+  "fixtures": [
+    {
+      "id": "risk-single-clock",
+      "group": "单条",
+      "title": "本机时间依赖",
+      "expected_categories": [
+        "CM-G01"
+      ],
+      "observed_categories": [
+        "CM-G01"
+      ],
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
+      "source_digest": "23a9c585c0462c5f3035e3d1991718ebc3dfe9b64373466118e93a2932959953",
+      "finding_count": 1,
+      "go_build_constraint_verified": true,
+      "sample_file": "sample.go",
+      "source_sha256": "26fd8d9f16d419563255fc65e78fbfa7d43a473bb389518695faedb150e37325"
+    },
+    {
+      "id": "risk-single-memory",
+      "group": "单条",
+      "title": "包级内存更新",
+      "expected_categories": [
+        "CM-G03"
+      ],
+      "observed_categories": [
+        "CM-G03"
+      ],
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
+      "source_digest": "3d1c78ce32b9da445fd1cbd473602a8f585105c9c662a15a5794d5162d176003",
+      "finding_count": 1,
+      "go_build_constraint_verified": true,
+      "sample_file": "sample.go",
+      "source_sha256": "5c1f72923f8e282dd5acc2daf26554ff20f58b996d4394f83e49d15441fbfe65"
+    },
+    {
+      "id": "risk-single-number",
+      "group": "单条",
+      "title": "数值解析错误处理",
+      "expected_categories": [
+        "CM-G05"
+      ],
+      "observed_categories": [
+        "CM-G05"
+      ],
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
+      "source_digest": "c04e68728694e0c3362598e145766d8ef5097a49ea78d5dc635ffcb3437d4595",
+      "finding_count": 1,
+      "go_build_constraint_verified": true,
+      "sample_file": "sample.go",
+      "source_sha256": "490b75383240c3ac9d8ee80f55517b1cafed11084f5037419291db960c579f4f"
+    },
+    {
+      "id": "risk-repeat-clock",
+      "group": "同类多条",
+      "title": "两处本机时间依赖",
+      "expected_categories": [
+        "CM-G01",
+        "CM-G01"
+      ],
+      "observed_categories": [
+        "CM-G01",
+        "CM-G01"
+      ],
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
+      "source_digest": "4321776b887f7b81c4c2ccc1b465d1e31be19af2c698c3ec60d90a2beacd1f07",
+      "finding_count": 2,
+      "go_build_constraint_verified": true,
+      "sample_file": "sample.go",
+      "source_sha256": "b1bb90eecc3f2703309cb40b72f7259fc74863446fa385e6764e9d8a8092d73d"
+    },
+    {
+      "id": "risk-repeat-number",
+      "group": "同类多条",
+      "title": "两处数值解析错误处理",
+      "expected_categories": [
+        "CM-G05",
+        "CM-G05"
+      ],
+      "observed_categories": [
+        "CM-G05",
+        "CM-G05"
+      ],
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
+      "source_digest": "5ee0a902b12b69597a2969f8699b9d44cae70a245d900993bdfa9e3007d6d0d4",
+      "finding_count": 2,
+      "go_build_constraint_verified": true,
+      "sample_file": "sample.go",
+      "source_sha256": "4a71c6f139996db716dfa3c1b2c48f093da5e13c08462b437d86c5be5397c5e4"
+    },
+    {
+      "id": "risk-mixed-clock-number",
+      "group": "多类",
+      "title": "本机时间与数值解析",
+      "expected_categories": [
+        "CM-G01",
+        "CM-G05"
+      ],
+      "observed_categories": [
+        "CM-G01",
+        "CM-G05"
+      ],
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
+      "source_digest": "43d47a0f69c2f8b7bbda7260a79b3c4427343752998ce6c7599ceb8276dffef4",
+      "finding_count": 2,
+      "go_build_constraint_verified": true,
+      "sample_file": "sample.go",
+      "source_sha256": "855cedfd952e9be1078ead3ac34e83f82b1ecbc8226c31907b9d1d608f4d12a0"
+    },
+    {
+      "id": "risk-mixed-env-memory",
+      "group": "多类",
+      "title": "环境依赖与包级内存",
+      "expected_categories": [
+        "CM-G02",
+        "CM-G03"
+      ],
+      "observed_categories": [
+        "CM-G02",
+        "CM-G03"
+      ],
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
+      "source_digest": "d341c9acb899aff8f07492c187cc43b8e91ec1e003e9afb3a441ced97fbc00d8",
+      "finding_count": 2,
+      "go_build_constraint_verified": true,
+      "sample_file": "sample.go",
+      "source_sha256": "49e620442b791fa9d11a048008cb33225cea457e526a3bf06f9d826cf7e81b7f"
+    },
+    {
+      "id": "risk-mixed-overview",
+      "group": "多类",
+      "title": "时间、环境、包级内存与数值解析",
+      "expected_categories": [
+        "CM-G01",
+        "CM-G01",
+        "CM-G02",
+        "CM-G03",
+        "CM-G05",
+        "CM-G05"
+      ],
+      "observed_categories": [
+        "CM-G01",
+        "CM-G01",
+        "CM-G02",
+        "CM-G03",
+        "CM-G05",
+        "CM-G05"
+      ],
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
+      "source_digest": "82a6160262e5d1d0abe323d37f6eb71c3d408ec18442c178bee672cbe0c5e413",
+      "finding_count": 6,
+      "go_build_constraint_verified": true,
+      "sample_file": "sample.go",
+      "source_sha256": "a3d0f8bed8fd5c305d0797828c64218cd42d83f37cece501b2d52c301990611c"
+    }
+  ]
+}
