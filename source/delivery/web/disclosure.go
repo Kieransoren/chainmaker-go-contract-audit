@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"os"
+	"sort"
 	"strings"
 
 	"byns/audit/audit"
@@ -33,6 +34,53 @@ func (s *Server) requireLocalRole(w http.ResponseWriter, role, token string) boo
 		return false
 	}
 	return true
+}
+
+func (s *Server) localDisclosureWorklist(w http.ResponseWriter, r *http.Request) {
+	var input struct {
+		Token string `json:"role_token"`
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 256)
+	if decode(r, &input) != nil {
+		disclosureError(w, disclosure.ErrLocalInvalid)
+		return
+	}
+	role := ""
+	for name, token := range s.localRoleTokens {
+		if token == input.Token {
+			role = name
+			break
+		}
+	}
+	if role == "" {
+		failure(w, http.StatusForbidden, "LOCAL_DISCLOSURE_ROLE_REQUIRED")
+		return
+	}
+	timelines, err := s.LocalDisclosures.List()
+	if err != nil {
+		disclosureError(w, err)
+		return
+	}
+	type item struct {
+		ID       string `json:"id"`
+		State    string `json:"state"`
+		Category string `json:"category"`
+		Title    string `json:"title"`
+		At       string `json:"updated_at"`
+	}
+	items := make([]item, 0)
+	for _, timeline := range timelines {
+		if role != disclosure.LocalReporter && role != disclosure.LocalNextRole(timeline.State) &&
+			!(role == disclosure.LocalAdmin && timeline.State == registry.Disclosed) {
+			continue
+		}
+		items = append(items, item{timeline.ID, timeline.State, timeline.Category, timeline.Title,
+			timeline.Events[len(timeline.Events)-1].At})
+	}
+	sort.SliceStable(items, func(i, j int) bool {
+		return historyReviewTime(items[i].At).After(historyReviewTime(items[j].At))
+	})
+	send(w, http.StatusOK, items)
 }
 
 func (s *Server) disclosureFinding(report audit.Report, id string) (*audit.Finding, string, error) {
@@ -107,6 +155,7 @@ func (s *Server) advanceLocalDisclosure(w http.ResponseWriter, r *http.Request, 
 		Expected string `json:"expected_state"`
 		Note     string `json:"note"`
 		Token    string `json:"role_token"`
+		FixID    string `json:"fix_report_id"`
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 4096)
 	if decode(r, &input) != nil {
@@ -125,7 +174,32 @@ func (s *Server) advanceLocalDisclosure(w http.ResponseWriter, r *http.Request, 
 	if !s.requireLocalRole(w, role, input.Token) {
 		return
 	}
-	timeline, err := s.LocalDisclosures.Advance(id, input.Expected, input.Note)
+	var fix *disclosure.LocalFixReport
+	if input.Expected == registry.Acknowledged {
+		original, err := s.LocalDisclosures.Read(id)
+		if err != nil {
+			disclosureError(w, err)
+			return
+		}
+		if original.State != input.Expected {
+			disclosureError(w, disclosure.ErrLocalStale)
+			return
+		}
+		if input.FixID == "" {
+			disclosureError(w, disclosure.ErrLocalFixRequired)
+			return
+		}
+		report, raw, err := s.Store.Load(input.FixID)
+		if err != nil || report.Parent != original.Report.ReportID || report.SourceDigest == original.Report.SourceDigest {
+			disclosureError(w, disclosure.ErrLocalFixInvalid)
+			return
+		}
+		fix = &disclosure.LocalFixReport{ID: report.ID, Hash: audit.Hash(raw), SourceDigest: report.SourceDigest}
+	} else if input.FixID != "" {
+		disclosureError(w, disclosure.ErrLocalFixInvalid)
+		return
+	}
+	timeline, err := s.LocalDisclosures.Advance(id, input.Expected, input.Note, fix)
 	if err != nil {
 		disclosureError(w, err)
 		return
@@ -139,7 +213,7 @@ func disclosureError(w http.ResponseWriter, err error) {
 		failure(w, http.StatusNotFound, err.Error())
 	case errors.Is(err, os.ErrNotExist):
 		failure(w, http.StatusNotFound, "DISCLOSURE_NOT_FOUND")
-	case errors.Is(err, disclosure.ErrLocalInvalid):
+	case errors.Is(err, disclosure.ErrLocalInvalid), errors.Is(err, disclosure.ErrLocalFixRequired), errors.Is(err, disclosure.ErrLocalFixInvalid):
 		failure(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, errFindingBinding), errors.Is(err, disclosure.ErrLocalStale),
 		errors.Is(err, disclosure.ErrLocalBusy), errors.Is(err, disclosure.ErrLocalDone):

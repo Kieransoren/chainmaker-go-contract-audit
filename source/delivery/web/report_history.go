@@ -23,6 +23,8 @@ type historyReport struct {
 	Revision        int         `json:"report_revision"`
 	GeneratedAt     string      `json:"generated_at"`
 	Findings        int         `json:"finding_count"`
+	Parent          string      `json:"parent_report_id,omitempty"`
+	SourceDigest    string      `json:"source_digest"`
 	Review          *reviewLink `json:"review,omitempty"`
 }
 
@@ -75,7 +77,10 @@ func (s *Server) reportHistory(w http.ResponseWriter) {
 	rows := make([]historyReport, 0, len(reports))
 	for _, r := range reports {
 		group := groupKey{r.Project, r.BusinessVersion}
-		row := historyReport{r.ID, r.Project, r.BusinessVersion, r.Revision, r.GeneratedAt, len(r.Findings), nil}
+		row := historyReport{
+			ID: r.ID, Project: r.Project, BusinessVersion: r.BusinessVersion, Revision: r.Revision,
+			GeneratedAt: r.GeneratedAt, Findings: len(r.Findings), Parent: r.Parent, SourceDigest: r.SourceDigest,
+		}
 		status := ""
 		state, err := review.Inspect(s.Store, r.ID)
 		if err == nil && state.Record != nil && state.Record.Actor == "LOCAL_OPERATOR" {

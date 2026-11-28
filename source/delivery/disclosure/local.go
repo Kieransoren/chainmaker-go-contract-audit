@@ -21,19 +21,33 @@ const (
 )
 
 var (
-	ErrLocalInvalid = errors.New("LOCAL_DISCLOSURE_INVALID")
-	ErrLocalBusy    = errors.New("LOCAL_DISCLOSURE_BUSY")
-	ErrLocalStale   = errors.New("LOCAL_DISCLOSURE_STALE")
-	ErrLocalDone    = errors.New("LOCAL_DISCLOSURE_COMPLETE")
+	ErrLocalInvalid     = errors.New("LOCAL_DISCLOSURE_INVALID")
+	ErrLocalBusy        = errors.New("LOCAL_DISCLOSURE_BUSY")
+	ErrLocalStale       = errors.New("LOCAL_DISCLOSURE_STALE")
+	ErrLocalDone        = errors.New("LOCAL_DISCLOSURE_COMPLETE")
+	ErrLocalFixRequired = errors.New("LOCAL_DISCLOSURE_FIX_REQUIRED")
+	ErrLocalFixInvalid  = errors.New("LOCAL_DISCLOSURE_FIX_INVALID")
 )
 
 var localStages = [...]string{registry.Registered, registry.Acknowledged, registry.Fixed, registry.Disclosed}
 
 type LocalEvent struct {
-	State string `json:"state"`
-	At    string `json:"recorded_at"`
-	Note  string `json:"note"`
-	Role  string `json:"role,omitempty"`
+	State string          `json:"state"`
+	At    string          `json:"recorded_at"`
+	Note  string          `json:"note"`
+	Role  string          `json:"role,omitempty"`
+	Fix   *LocalFixReport `json:"fix_report,omitempty"`
+}
+
+type LocalFixReport struct {
+	ID           string `json:"report_id"`
+	Hash         string `json:"report_hash"`
+	SourceDigest string `json:"source_digest"`
+}
+
+func (f LocalFixReport) valid(original registry.Anchor) bool {
+	return audit.ValidID(f.ID) && f.ID != original.ReportID && ValidID(f.Hash) &&
+		ValidID(f.SourceDigest) && f.SourceDigest != original.SourceDigest
 }
 
 func LocalStageRole(stage string) string {
@@ -101,11 +115,32 @@ func (m LocalLedger) Read(id string) (LocalTimeline, error) {
 	for index, row := range timeline.Events {
 		if _, err := time.Parse(time.RFC3339Nano, row.At); err != nil ||
 			row.State != localStages[index] || !localNote(row.Note) ||
-			(row.Role != "" && row.Role != LocalStageRole(row.State)) {
+			(row.Role != "" && row.Role != LocalStageRole(row.State)) ||
+			(row.Fix != nil && (row.State != registry.Fixed || !row.Fix.valid(timeline.Report))) {
 			return LocalTimeline{}, ErrLocalInvalid
 		}
 	}
 	return timeline, nil
+}
+
+func (m LocalLedger) List() ([]LocalTimeline, error) {
+	entries, err := os.ReadDir(m.Root)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var timelines []LocalTimeline
+	for _, entry := range entries {
+		if !strings.HasSuffix(entry.Name(), ".json") || !entry.Type().IsRegular() {
+			continue
+		}
+		if row, err := m.Read(strings.TrimSuffix(entry.Name(), ".json")); err == nil {
+			timelines = append(timelines, row)
+		}
+	}
+	return timelines, nil
 }
 
 func localNote(note string) bool {
@@ -136,7 +171,7 @@ func (m LocalLedger) Register(anchor registry.Anchor, f audit.Finding, digest, n
 	})
 }
 
-func (m LocalLedger) Advance(id, expected, note string) (LocalTimeline, error) {
+func (m LocalLedger) Advance(id, expected, note string, fix *LocalFixReport) (LocalTimeline, error) {
 	if !ValidID(id) || !localNote(note) {
 		return LocalTimeline{}, ErrLocalInvalid
 	}
@@ -150,9 +185,20 @@ func (m LocalLedger) Advance(id, expected, note string) (LocalTimeline, error) {
 		if len(timeline.Events) >= len(localStages) {
 			return LocalTimeline{}, false, ErrLocalDone
 		}
+		if timeline.State == registry.Acknowledged {
+			if fix == nil {
+				return LocalTimeline{}, false, ErrLocalFixRequired
+			}
+			if !fix.valid(timeline.Report) {
+				return LocalTimeline{}, false, ErrLocalFixInvalid
+			}
+		} else if fix != nil {
+			return LocalTimeline{}, false, ErrLocalFixInvalid
+		}
 		timeline.State = localStages[len(timeline.Events)]
 		timeline.Events = append(timeline.Events, LocalEvent{
 			State: timeline.State, At: audit.Now(), Note: strings.TrimSpace(note), Role: LocalStageRole(timeline.State),
+			Fix: fix,
 		})
 		return timeline, true, nil
 	})

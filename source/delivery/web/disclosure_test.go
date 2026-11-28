@@ -125,6 +125,36 @@ func TestLocalDisclosureBindsFindingAndSurvivesReopen(t *testing.T) {
 		!bytes.Equal(repeated.Body.Bytes(), register.Body.Bytes()) {
 		t.Fatal("retry added a second registration")
 	}
+	worklist := func(role string, expected string) {
+		t.Helper()
+		w := call(http.MethodPost, "/api/disclosures/local-worklist", map[string]string{"role_token": roleTokens[role]})
+		var rows []struct{ ID, State string }
+		if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &rows) != nil {
+			t.Fatalf("worklist for %s: %d %s", role, w.Code, w.Body)
+		}
+		if expected == "" && len(rows) != 0 || expected != "" &&
+			(len(rows) != 1 || rows[0].ID != saved.ID || rows[0].State != expected) {
+			t.Fatalf("unexpected worklist for %s: %+v", role, rows)
+		}
+	}
+	worklist(disclosure.LocalReporter, registry.Registered)
+	worklist(disclosure.LocalMaintainer, registry.Registered)
+	worklist(disclosure.LocalAdmin, "")
+	same, err := audit.Run(context.Background(), store, audit.Request{
+		Path: input, Project: "local disclosure", Parent: report.ID, Mode: "audit", Model: audit.ModelConfig{Kind: "off"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(input, "main.go"), []byte("package p\nfunc f() int64 {return 0}\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	repaired, err := audit.Run(context.Background(), store, audit.Request{
+		Path: input, Project: "local disclosure", Parent: report.ID, Mode: "audit", Model: audit.ModelConfig{Kind: "off"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
 	wrong := call(http.MethodPost, path+"/local-stage", map[string]string{"expected_state": registry.Fixed, "note": "stale", "role_token": roleTokens[disclosure.LocalAdmin]})
 	if wrong.Code != http.StatusConflict {
 		t.Fatal("expected-state check failed", wrong.Code)
@@ -136,11 +166,26 @@ func TestLocalDisclosureBindsFindingAndSurvivesReopen(t *testing.T) {
 			t.Fatalf("wrong role advanced %s: %d %s", expected, w.Code, w.Body)
 		}
 		input["role_token"] = roleTokens[required]
+		if expected == registry.Acknowledged {
+			for _, bad := range []string{"", report.ID, same.ID} {
+				input["fix_report_id"] = bad
+				if w := call(http.MethodPost, path+"/local-stage", input); w.Code != http.StatusBadRequest {
+					t.Fatalf("non-repair report %q accepted: %d %s", bad, w.Code, w.Body)
+				}
+			}
+			input["fix_report_id"] = repaired.ID
+		}
 		w := call(http.MethodPost, path+"/local-stage", input)
 		if w.Code != http.StatusOK {
 			t.Fatal(w.Code, w.Body.String())
 		}
+		if expected == registry.Acknowledged {
+			worklist(disclosure.LocalMaintainer, "")
+			worklist(disclosure.LocalAdmin, registry.Fixed)
+		}
 	}
+	worklist(disclosure.LocalAdmin, registry.Disclosed)
+	worklist(disclosure.LocalReporter, registry.Disclosed)
 	server = New(store, t.TempDir())
 	server.LocalDisclosures = &disclosure.LocalLedger{Root: root}
 	w := call(http.MethodGet, path, nil)
@@ -153,5 +198,13 @@ func TestLocalDisclosureBindsFindingAndSurvivesReopen(t *testing.T) {
 		if reopened.Events[i].Role != role {
 			t.Fatalf("incorrect role on step %d: %s", i+1, reopened.Events[i].Role)
 		}
+	}
+	_, repairedRaw, err := store.Load(repaired.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fix := reopened.Events[2].Fix
+	if fix == nil || fix.ID != repaired.ID || fix.Hash != audit.Hash(repairedRaw) || fix.SourceDigest != repaired.SourceDigest {
+		t.Fatalf("saved repair binding: %+v", fix)
 	}
 }

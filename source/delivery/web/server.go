@@ -178,6 +178,10 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		s.selectLocalDisclosureIdentity(w, r)
 		return
 	}
+	if r.URL.Path == "/api/disclosures/local-worklist" && r.Method == http.MethodPost && s.LocalDisclosures != nil {
+		s.localDisclosureWorklist(w, r)
+		return
+	}
 	if len(p) == 4 && p[1] == "disclosures" && p[3] == "local-stage" && r.Method == http.MethodPost && s.LocalDisclosures != nil {
 		s.advanceLocalDisclosure(w, r, p[2])
 		return

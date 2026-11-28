@@ -72,6 +72,10 @@
 .disclosure-identity p{margin-bottom:0}
 .disclosure-next textarea{min-height:84px}
 .disclosure-next button:disabled{cursor:default}
+.disclosure-worklist{margin:14px 0 0}
+.disclosure-worklist ul{list-style:none;margin:8px 0 0;padding:0}
+.disclosure-worklist li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 0;border-top:1px solid #dbe5df}
+.disclosure-worklist h4{margin:12px 0 4px}
 .report-section{border:1px solid #dbe5df;border-radius:8px;padding:11px 14px;margin:10px 0}
 .report-section>summary{font-weight:650}
 .report-empty{border:1px solid #dbe5df;border-radius:8px;padding:12px 14px;margin:0;color:#466054}
@@ -154,10 +158,15 @@ func example() int64 {
   </select>
   <div class="actions"><button id="disclosure-enter" type="submit">进入演练</button>
    <button id="disclosure-leave" type="button" class="secondary" hidden>退出角色</button>
-   <button id="disclosure-find-risk" type="button" class="secondary">定位报告中的风险</button>
+   <button id="disclosure-find-risk" type="button" class="secondary" hidden>定位报告中的风险</button>
   </div>
   <p id="disclosure-role-status" class="muted" role="status">登记由报告提交者开始。维护方负责确认与修复记录，披露管理员负责公开说明。</p>
  </form>
+ <div id="disclosure-worklist" class="disclosure-worklist" hidden>
+  <div class="row"><h3 id="disclosure-worklist-title"></h3><button id="disclosure-worklist-refresh" class="secondary" type="button">刷新工作列表</button></div>
+  <p id="disclosure-worklist-status" class="muted" role="status"></p>
+  <div id="disclosure-worklist-items"></div>
+ </div>
 </section>
 {{else}}<p class="muted">披露事件编号用于查询一次披露登记，可从风险卡片取得。</p>{{end}}
 {{if .DemoDisclosureID}}<p class="muted">「查看离线演示」会打开一条已完成的四阶段示例。</p>{{end}}
@@ -204,6 +213,7 @@ async function history(){
  const reports=await request;
  if(historyRequest!==request) return;
  historyByID=new Map(reports.map(row=>[row.report_id,row]));
+ updateFixReportChoices();
  addHistoryVersions(reports);
  const list=$('history');
  list.replaceChildren();
@@ -977,6 +987,7 @@ for(const f of ordered){
     if($('selected-finding-digest')) $('selected-finding-digest').value=result.finding_digest;
     $('disclosure-panel').scrollIntoView({block:'start'});
     $('disclosure-form').requestSubmit();
+    if(register) refreshDisclosureWorklist();
    }catch(error){
     response.textContent=register?(localDisclosureErrors[error.message]||'本地登记失败 · '+error.message)
        :'无法取得披露编号，请核对该候选的源码证据。';
@@ -985,6 +996,8 @@ for(const f of ordered){
   const lookup=button(a,'披露编号',()=>run(lookup,false));
   {{if .LocalDisclosureEnabled}}
   const register=button(a,'本地登记',()=>run(register,true));
+  register.dataset.localRegister='';
+  register.hidden=Boolean(disclosureIdentity&&disclosureIdentity.role!=='reporter');
   {{end}}
  }
  for(let [name,decision]of [['确认候选','CONFIRMED'],['忽略并说明理由','DISMISSED']])button(a,name,async()=>{let reason=prompt('请填写人工复核理由（生成新报告，不改旧版）');if(!reason)return;let next=await api('/api/reports/'+id+'/reviews','POST',{finding_id:f.finding_id,decision,reason});await history();await show(next.report_id)})
@@ -1502,18 +1515,71 @@ const localDisclosureErrors={
  LOCAL_DISCLOSURE_COMPLETE:'此记录已完成全部本地阶段。',
  FINDING_BINDING_INVALID:'候选无法绑定到原报告的源码证据。',
  FINDING_NOT_FOUND:'当前报告中没有这条候选。',
- LOCAL_DISCLOSURE_ROLE_REQUIRED:'当前演练身份不能执行此步骤，请切换到所需角色后重试。'
+ LOCAL_DISCLOSURE_ROLE_REQUIRED:'当前演练身份不能执行此步骤，请切换到所需角色后重试。',
+ LOCAL_DISCLOSURE_FIX_REQUIRED:'请选择修复后的复扫报告。',
+ LOCAL_DISCLOSURE_FIX_INVALID:'请选择关联原报告且源码已变化的复扫报告。'
 };
 const disclosureRoleNames={reporter:'报告提交者',maintainer:'维护方',disclosure_admin:'披露管理员'};
 const disclosureStages={REGISTERED:'漏洞登记',ACKNOWLEDGED:'维护方确认',FIXED:'修复确认',DISCLOSED:'公开披露'};
+const disclosureWorklists={
+ reporter:{title:'登记与跟踪',sections:[['本地登记进度',null]]},
+ maintainer:{title:'维护方工作台',sections:[['待确认','REGISTERED'],['待修复确认','ACKNOWLEDGED']]},
+ disclosure_admin:{title:'披露管理工作台',sections:[['待公开','FIXED'],['已公开','DISCLOSED']]}
+};
 let disclosureIdentity=null;
+let disclosureWorklistEpoch=0;
+async function refreshDisclosureWorklist(){
+ const panel=$('disclosure-worklist');
+ if(!panel) return;
+ const epoch=++disclosureWorklistEpoch;
+ const contents=$('disclosure-worklist-items');
+ const status=$('disclosure-worklist-status');
+ const identity=disclosureIdentity;
+ contents.replaceChildren();
+ panel.hidden=!identity;
+ if(!identity) return;
+ const view=disclosureWorklists[identity.role];
+ $('disclosure-worklist-title').textContent=view.title;
+ status.textContent='正在读取本地记录…';
+ try{
+  const rows=await api('/api/disclosures/local-worklist','POST',{role_token:identity.role_token});
+  if(epoch!==disclosureWorklistEpoch) return;
+  status.textContent='';
+  for(const [title,state] of view.sections){
+   const matching=state?rows.filter(row=>row.state===state):rows;
+   add(contents,'h4',title+'（'+matching.length+'）');
+   if(!matching.length){add(contents,'p','暂无记录。','muted');continue}
+   const list=add(contents,'ul');
+   for(const row of matching){
+    const item=add(list,'li');
+    add(item,'span',row.category+' · '+row.title+' · '+disclosureStages[row.state]);
+    const open=button(item,'打开时间线',async()=>{
+     $('disclosure-id').value=row.id;
+     $('disclosure-context').textContent='';
+     $('disclosure-form').requestSubmit();
+     $('disclosure-timeline').scrollIntoView({block:'start'});
+    });
+    open.dataset.disclosureId=row.id;
+   }
+  }
+ }catch(error){
+  if(epoch===disclosureWorklistEpoch) status.textContent='工作列表读取失败，请刷新重试。';
+ }
+}
 function updateDisclosureStageRole(){
+ const riskButton=$('disclosure-find-risk');
+ const role=disclosureIdentity?.role;
+ if(riskButton) riskButton.hidden=role!=='reporter';
+ for(const button of document.querySelectorAll('[data-local-register]')){
+  button.hidden=Boolean(role&&role!=='reporter');
+ }
  const stage=$('disclosure-timeline')?.querySelector('[data-stage-role]');
  if(!stage) return;
  const required=stage.dataset.stageRole;
- const allowed=disclosureIdentity?.role===required;
+ const allowed=role===required;
  stage.querySelector('[data-role-required]').hidden=allowed;
  stage.querySelector('[data-role-switch]').hidden=allowed;
+ stage.querySelector('[data-stage-editor]').hidden=!allowed;
  stage.querySelector('[data-stage-submit]').disabled=!allowed||stage.dataset.saving==='true';
 }
 async function selectDisclosureIdentity(role){
@@ -1529,6 +1595,7 @@ async function selectDisclosureIdentity(role){
   $('disclosure-leave').hidden=false;
   status.textContent='当前演练身份 · '+disclosureRoleNames[disclosureIdentity.role];
   updateDisclosureStageRole();
+  refreshDisclosureWorklist();
  }catch(error){
   status.textContent='未能进入演练，请选择身份后重试。';
  }finally{
@@ -1537,6 +1604,7 @@ async function selectDisclosureIdentity(role){
  }
 }
 if($('disclosure-identity-form')){
+ $('disclosure-worklist-refresh').onclick=refreshDisclosureWorklist;
  $('disclosure-identity-form').onsubmit=event=>{
   event.preventDefault();
   selectDisclosureIdentity($('disclosure-role').value);
@@ -1548,6 +1616,7 @@ if($('disclosure-identity-form')){
   $('disclosure-leave').hidden=true;
   $('disclosure-role-status').textContent='已退出演练角色。可重新选择身份。';
   updateDisclosureStageRole();
+  refreshDisclosureWorklist();
  };
  $('disclosure-find-risk').onclick=()=>{
   const risk=$('report').querySelector('.risk-card');
@@ -1560,10 +1629,42 @@ if($('disclosure-identity-form')){
   risk.scrollIntoView({block:'start'});
  };
 }
+function updateFixReportChoices(){
+ const select=$('disclosure-timeline')?.querySelector('[data-fix-report]');
+ if(!select) return;
+ const previous=select.value;
+ const reports=[...historyByID.values()].filter(row=>row.parent_report_id===select.dataset.originalReport&&
+  row.source_digest!==select.dataset.originalSource);
+ select.replaceChildren(new Option(reports.length?'选择一份已完成的复扫报告':'暂无关联的复扫报告',''));
+ for(const row of reports) select.add(new Option(historyLabel(row,row.report_id.slice(0,8)),row.report_id));
+ if(reports.some(row=>row.report_id===previous)) select.value=previous;
+}
+function repairReportButton(parent,label,selection,status){
+ return button(parent,label,async()=>{
+  const report=selection();
+  if(!report?.report_id){status.textContent='请先选择一份复扫报告。';return}
+  try{
+   if(report.report_hash){
+    const binding=await api('/api/reports/'+report.report_id+'/content-review');
+    if(binding.report_sha256!==report.report_hash) throw new Error('报告摘要不一致');
+   }
+   const id=report.report_id;
+   if(current?.report_id!==id) await show(id);
+   const title=$('report').querySelector('.report-overview h3');
+   if(current?.report_id!==id||!title) throw new Error('本地报告不可读');
+   title.tabIndex=-1;
+   title.focus({preventScroll:true});
+   title.scrollIntoView({block:'start'});
+   status.textContent='已打开复扫报告。';
+  }catch(error){
+   status.textContent='无法打开复扫报告 · '+error.message;
+  }
+ });
+}
 function renderLocalTimeline(timeline,result,refresh){
  const next={
   REGISTERED:{title:'维护方确认',role:'maintainer',prompt:'记录维护方的核对结果和依据'},
-  ACKNOWLEDGED:{title:'修复确认',role:'maintainer',prompt:'记录修复情况、复扫结果或相关报告编号'},
+  ACKNOWLEDGED:{title:'修复确认',role:'maintainer',prompt:'记录修复情况、复扫结果与人工核对依据'},
   FIXED:{title:'记录公开说明',role:'disclosure_admin',prompt:'填写本次演练的公开说明'}
  };
  add(timeline,'p','本地演练记录 · '+result.category+' · '+result.title);
@@ -1596,6 +1697,11 @@ function renderLocalTimeline(timeline,result,refresh){
   add(row,'strong',(disclosureStages[event.state]||event.state)+' · '+(disclosureRoleNames[event.role]||'历史记录'));
   add(row,'p',displayTime(event.recorded_at),'muted');
   add(row,'p',event.note,'review-note');
+  if(event.fix_report){
+   add(row,'p','复扫报告 '+event.fix_report.report_id,'muted');
+   const repairStatus=add(row,'p','','muted');repairStatus.setAttribute('role','status');
+   repairReportButton(row,'打开修复后报告',()=>event.fix_report,repairStatus);
+  }
  }
  const step=next[result.state];
  if(step){
@@ -1605,23 +1711,49 @@ function renderLocalTimeline(timeline,result,refresh){
   add(stage,'p','此步骤由'+disclosureRoleNames[step.role]+'操作。','muted').setAttribute('data-role-required','');
   const switchRole=button(stage,'切换为'+disclosureRoleNames[step.role],()=>selectDisclosureIdentity(step.role));
   switchRole.setAttribute('data-role-switch','');
-  const label=add(stage,'label','本次说明');
+  const editor=add(stage,'div');
+  editor.setAttribute('data-stage-editor','');
+  const status=add(editor,'p','','muted');status.setAttribute('role','status');
+  let fixSelect;
+  if(result.state==='ACKNOWLEDGED'){
+   const label=add(editor,'label','修复后的复扫报告');
+   fixSelect=add(label,'select');
+   fixSelect.dataset.fixReport='';
+   fixSelect.dataset.originalReport=result.report.report_id;
+   fixSelect.dataset.originalSource=result.report.source_digest;
+   const actions=add(editor,'div',undefined,'actions');
+   repairReportButton(actions,'查看所选复扫报告',()=>({report_id:fixSelect.value}),status);
+   button(actions,'准备修复复扫',async()=>{
+    $('parent').value=result.report.report_id;
+    const original=historyByID.get(result.report.report_id);
+    if(original) $('project').value=original.project_name;
+    $('status').textContent='已关联修复前报告。请选择修改后的源码，再点击「开始扫描」。';
+    $('scanform').scrollIntoView({block:'start'});
+    $('inputmode').focus({preventScroll:true});
+   });
+   add(editor,'p','选择关联原报告且源码发生变化的复扫报告。','muted');
+  }
+  const label=add(editor,'label','本次说明');
   const note=add(label,'textarea');note.rows=2;note.maxLength=500;
   note.placeholder=step.prompt;
-  const status=add(stage,'p','','muted');status.setAttribute('role','status');
-  const save=button(stage,step.title,async()=>{
+  const save=button(editor,step.title,async()=>{
    if(disclosureIdentity?.role!==step.role) return;
+   if(fixSelect&&!fixSelect.value){status.textContent=localDisclosureErrors.LOCAL_DISCLOSURE_FIX_REQUIRED;fixSelect.focus();return}
    if(!note.value.trim()){status.textContent='请填写本次处理说明。';note.focus();return}
    stage.dataset.saving='true';
    save.disabled=true;
    try{
-    await api('/api/disclosures/'+result.id+'/local-stage','POST',{expected_state:result.state,note:note.value,role_token:disclosureIdentity.role_token});
+    await api('/api/disclosures/'+result.id+'/local-stage','POST',{
+     expected_state:result.state,note:note.value,role_token:disclosureIdentity.role_token,fix_report_id:fixSelect?.value||''
+    });
     if(timeline.contains(save)) refresh();
+    refreshDisclosureWorklist();
    }catch(error){
     status.textContent=localDisclosureErrors[error.message]||'保存失败 · '+error.message;
    }finally{delete stage.dataset.saving;updateDisclosureStageRole()}
   });
   save.setAttribute('data-stage-submit','');
+  updateFixReportChoices();
   updateDisclosureStageRole();
  }else add(timeline,'p','本次本地披露演练已完成。','badge');
 }
