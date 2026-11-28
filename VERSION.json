@@ -1,12 +1,12 @@
 {
   "build": "R91",
-  "package_revision": "r08",
+  "package_revision": "r09",
   "scope": "ENGINEERING_PROTOTYPE",
   "platform": "linux-amd64",
-  "binary_sha256": "3e9e3c9e30d020e0ed5616b42c4c6e53491bbc8d3349eb69a2a0107ec5f448e2",
+  "binary_sha256": "c621fd84c02e0f6a16ceb54a41539796896b5c753c53a009ca56ad9fd0fe7f2e",
   "engine_source_digest": "7d397c3640417147c13158c65cfce5264475cae169f81c0595cf4c03570a6524",
   "ruleset_version": "0.5.0-detection-r80",
   "rule_digest": "f345d8ce2e6b20cc7fb077e8544b4413abc2c5f0e8c190c75d5920cab40a66b9",
   "toolchain": "Go 1.18.10",
-  "source_tag": "r91-r08"
+  "source_tag": "r91-r09"
 }

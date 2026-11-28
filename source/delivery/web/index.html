@@ -16,6 +16,10 @@
 .correction-editor{margin-top:12px;padding:14px;background:#f3f7f4;border:1px solid #b8cec2;border-radius:8px}
 .correction-editor label>select,.correction-editor label>textarea{display:block;margin-top:6px}
 .correction-editor [role="status"]{margin-bottom:0}
+.correction-editor [role="status"]:empty{display:none}
+.correction-editor [aria-invalid="true"]{border-color:#a34a30}
+.saved-candidate-basis{margin:12px 0;padding:10px 12px;background:#f3f7f4;border-radius:7px}
+.saved-candidate-basis p{margin:6px 0 0;white-space:pre-wrap}
 #sourcepanel[hidden],#computerpanel[hidden],#pastepanel[hidden]{display:none}
 #scanfilelist{margin:4px 0 0;padding-left:21px;max-height:12rem;overflow:auto}
 #scanfilelist li{margin:3px 0}
@@ -350,16 +354,19 @@ function addCorrectionEditor(item,actions,title,reportId,digest,target,fields) {
   if (!form) {
    form = add(item,'form',undefined,'correction-editor');
    form.id = 'correction-'+(target.finding_id || target.candidate_id);
+   form.noValidate = true;
    toggle.setAttribute('aria-controls',form.id);
    add(form,'h3',title);
    const fieldLabel = add(form,'label','修订项目');
    const field = add(fieldLabel,'select');
    for (const [value,label] of fields) field.add(new Option(label,value));
-   const contentLabel = add(form,'label','修订后的文字');
+   fieldLabel.hidden = fields.length === 1;
+   const contentLabel = add(form,'label',target.candidate_id?'新的复核依据':'修订后的文字');
    const content = add(contentLabel,'textarea');
    content.rows = 4;
    content.required = true;
-   const basisLabel = add(form,'label','修订依据');
+   content.placeholder = target.candidate_id?'根据上方源码证据填写复核意见':'填写修订后的文字';
+   const basisLabel = add(form,'label',target.candidate_id?'源码位置或修订理由':'修订依据');
    const basis = add(basisLabel,'textarea');
    basis.rows = 3;
    basis.required = true;
@@ -370,21 +377,39 @@ function addCorrectionEditor(item,actions,title,reportId,digest,target,fields) {
    save.type = 'submit';
    const cancel = button(row,'取消',async()=>close());
    const status = add(form,'p','','muted');
+   status.id = form.id+'-status';
    status.setAttribute('role','status');
+   for (const input of [content,basis]) {
+    input.setAttribute('aria-describedby',status.id);
+    input.addEventListener('input',()=>{
+     input.removeAttribute('aria-invalid');
+     status.textContent = '';
+    });
+   }
+
+   function invalid(input,message) {
+    status.className = 'danger';
+    status.textContent = message;
+    input.setAttribute('aria-invalid','true');
+    input.focus();
+   }
 
    function close() {
     form.hidden = true;
     toggle.setAttribute('aria-expanded','false');
     toggle.focus();
    }
-   const originals = new Map(fields.map(([key,label,text])=>[key,text || '']));
+   const originals = new Map(fields.map(([key,,initial,previous=initial])=>[
+    key,{initial:initial || '',previous:previous || ''}
+   ]));
    const drafts = new Map();
    let activeField = field.value;
-   content.value = originals.get(activeField);
+   content.value = originals.get(activeField).initial;
    field.onchange = ()=>{
     drafts.set(activeField,content.value);
     activeField = field.value;
-    content.value = drafts.get(activeField) ?? originals.get(activeField);
+    content.value = drafts.get(activeField) ?? originals.get(activeField).initial;
+    content.removeAttribute('aria-invalid');
     status.textContent = '';
    };
    form.onsubmit = async event=>{
@@ -392,28 +417,25 @@ function addCorrectionEditor(item,actions,title,reportId,digest,target,fields) {
     if (save.disabled) return;
     const text = content.value.trim();
     const evidence = basis.value.trim();
-    if (!text || !evidence) {
-     status.textContent = '请填写修订后的文字和依据。';
-     return;
+    if (!text) return invalid(content,target.candidate_id?'请先填写新的复核依据。':'请先填写修订后的文字。');
+    if (text === originals.get(field.value).previous.trim()) {
+     return invalid(content,target.candidate_id?'复核依据与当前版本相同，请更新上方文字后再保存。':'文字与当前版本相同，请修改后再保存。');
     }
-    if (text === originals.get(field.value)?.trim()) {
-     status.textContent = '文字尚未修改，请编辑后再保存。';
-     return;
-    }
+    if (!evidence) return invalid(basis,'请填写对应的源码位置或修订理由。');
     const encoder = new TextEncoder();
-    if (encoder.encode(text).length>7200 || encoder.encode(evidence).length>2000) {
-     status.textContent = '文字或依据过长，请缩短后再保存。';
-     return;
-    }
+    if (encoder.encode(text).length>7200) return invalid(content,'文字过长，请缩短后再保存。');
+    if (encoder.encode(evidence).length>2000) return invalid(basis,'修订理由过长，请缩短后再保存。');
     const controls = [field,content,basis,save,cancel];
     for (const control of controls) control.disabled = true;
+    status.className = 'muted';
     status.textContent = '正在保存修订…';
     try {
      const next = await api('/api/reports/'+reportId+'/content-corrections','POST',{...target,field:field.value,text,basis:evidence,actor:'LOCAL_OPERATOR',source_digest:digest});
-     if (form.isConnected) await show(next.report_id,'修订已保存，当前显示新版报告。');
+     if (form.isConnected) await show(next.report_id,'修订已保存，当前显示新版报告。',target.candidate_id);
      await history();
     } catch (error) {
-     status.textContent = '保存失败 · '+error.message;
+     status.className = 'danger';
+     status.textContent = '保存失败，填写的文字已保留。'+(error.message==='CONTENT_CORRECTION_REJECTED'?'请核对当前报告及其源码快照。':' '+error.message);
     } finally {
      for (const control of controls) control.disabled = false;
     }
@@ -421,7 +443,7 @@ function addCorrectionEditor(item,actions,title,reportId,digest,target,fields) {
   }
   form.hidden = false;
   toggle.setAttribute('aria-expanded','true');
-  form.querySelector('select').focus();
+  form.querySelector(fields.length===1?'textarea':'select').focus();
  });
  toggle.setAttribute('aria-expanded','false');
 }
@@ -456,11 +478,12 @@ function renderReportOverview(box,r) {
   add(section,'p','部分分析尚未完成。展开「分析依据与覆盖范围」查看诊断。','report-notice');
  }
 }
-async function show(id,announcement=''){$('verifyfile').value='';invalidateFileVerification('报告已切换，请重新选择待核验的文件。');let generation=++showGeneration238;let reading;
+async function show(id,announcement='',focusCandidate=''){$('verifyfile').value='';invalidateFileVerification('报告已切换，请重新选择待核验的文件。');let generation=++showGeneration238;let reading;
 try{reading=await api('/api/reports/'+id+'/reading-data')}catch(e){if(generation!==showGeneration238)return;current=null;$('report').replaceChildren();add($('report'),'p','报告阅读版无法通过绑定检查，当前文字不予展示。','danger');add($('report'),'p',e.message,'muted');return}
 if(generation!==showGeneration238)return;let loaded=reading.original_report;
 let originViews={report_id:loaded.report_id,source_digest:loaded.source_digest,origins:[]};if((loaded.quality?.business_checks||[]).some(c=>c.requirement_origin237)){try{originViews=await api('/api/reports/'+id+'/origins')}catch(e){originViews={error:'来源展示暂不可用；原报告仍需复核',origins:[]}}}let sdkViews={report_id:loaded.report_id,source_digest:loaded.source_digest,bindings:[]};if((loaded.quality?.business_checks||[]).some(c=>c.source_delegation_binding)){try{sdkViews=await api('/api/reports/'+id+'/sdk-bindings')}catch(e){sdkViews={bindings:[]}}}if(generation!==showGeneration238)return;current=loaded;
 const r=reading.report, box=$('report');
+let savedBasisToFocus;
 box.replaceChildren();
 renderReportOverview(box,r);
 renderRecoveryNotice(box,loaded);
@@ -588,10 +611,40 @@ if(r.quality){
  for(let c of q.caller_policy_checks||[]){let d=add(section,'details');let names={UNSUPPORTED:'语法或SDK超出检查范围，尚无法判定',UNAUTHORIZED_EQUALITY_CLASS_ACCEPTED:'存在违反声明策略的身份条件反例',PREDICATE_MISMATCH:'身份条件与声明谓词不一致',NO_COUNTEREXAMPLE_IN_SUPPORTED_SUBSET:'受支持条件子集中未发现反例'};add(d,'summary','身份策略 · '+c.method+' · '+(names[c.status]||c.status));add(d,'p','仅对源码条件进行受限分析；未执行目标合约，也不代表完整权限审计通过。','muted');if(c.evidence)add(d,'pre',c.evidence.quote);add(d,'pre',JSON.stringify(c.source_cases||[],null,2));renderModelProposal(d,c,'caller_policy_checks');}
  const checkLabels={CALLER_WITHDRAWAL_CONTRADICTS_SOURCE_COUNTEREXAMPLE:'撤销结论与源码身份反例矛盾',STATE_SUCCESS_PRECONDITION_READ_UNSPECIFIED:'成功路径前提遗漏后续读取成功',STATE_SUCCESS_REASON_READ_UNSPECIFIED:'解释遗漏后续读取成功条件',STATE_SUCCESS_BASIS_READ_UNSPECIFIED:'复核依据遗漏后续读取成功条件',CLAIM_FACT_NOT_BOUND_TO_CANDIDATE:'事实ID未绑定到本候选',SOURCE_EVIDENCE_INVALID:'源码引用不匹配',NO_DECLARED_ACCESS_POLICY:'未提供权限策略，不能确认此权限类结论',CATEGORY_EVIDENCE_OPERATION_MISMATCH:'所引操作与风险类别不一致',GLOBAL_REFERENCES_ONLY_LOCAL_DIAGNOSTICS:'该变量仅用于本地诊断，缺少业务影响证据',STATE_ADVICE_ERROR_HANDLING_UNSPECIFIED:'建议未明确处理状态读写错误',SDK_METHOD_NOT_VERSION_VERIFIED:'SDK方法尚未按声明版本核验',UNSUPPORTED_EXECUTION_CLAIM:'提到了未执行的验证结果',PRIOR_CALL_INFLUENCE_NOT_SOURCE_SUPPORTED:'当前参数已顺序覆盖旧值，历史调用影响缺少依据',COMMITTED_STATE_NOT_OBSERVED:'源码调用顺序不能证明链上状态已经提交'};
  if((q.candidates||[]).some(c=>c.precondition_binding))add(section,'p','成立前提由程序按源码条件记录生成；原模型文字与来源已保留，解释和建议仍待复核。','muted');
- for(let c of q.candidates||[]){let d=add(section,'details');if(c.host_reference_binding)add(d,'p','程序已将本次输入中的发现编号绑定到候选编号；原模型编号已保留，内容仍待确认。','muted');add(d,'summary',c.original.category+' · '+(dispositions[c.disposition]||c.disposition));if(candidateViewReadable(q,c,r.findings)){add(d,'p','模型文字按机器检查和上方内容复核记录展示；补丁未验证。','badge warn');add(d,'p',c.basis||'尚无可接受的复核结论')}else{add(d,'p','当前模型文字未通过门禁，原文已隔离。','muted');diagnosticProse(d,c.candidate_id||'未知候选',{status:c.disposition,checks:c.checks,basis:c.basis,draft:c.draft,model_proposal:c.model_proposal,precondition_binding:c.precondition_binding})}add(d,'pre',c.original.evidence.quote);if(c.checks.length)add(d,'p','程序检查：'+c.checks.map(x=>checkLabels[x]||(x.startsWith('UNKNOWN_SDK_METHOD:')?'SDK参考中不存在方法：'+x.split(':')[1]:x)).join('；'),'danger');if(c.basis){
-  const original=(loaded.quality?.candidates||[]).find(x=>x.candidate_id===c.candidate_id);
-  addCorrectionEditor(d,d,'修订复核依据',id,r.source_digest,{candidate_id:c.candidate_id},[['basis','复核依据',original?.basis||c.basis]]);
- }}
+ for(const c of q.candidates||[]){
+  const d=add(section,'details');
+  const readable=candidateViewReadable(q,c,r.findings);
+  const originals=(loaded.quality?.candidates||[]).filter(row=>row.candidate_id===c.candidate_id);
+  const original=originals.length===1?originals[0]:undefined;
+  const saved=original&&(loaded.content_corrections||[]).findLast(edit=>
+   edit.target_id===c.candidate_id&&edit.field==='basis'&&edit.after===original.basis);
+  add(d,'summary',c.original.category+' · '+(dispositions[c.disposition]||c.disposition));
+  if(c.host_reference_binding)add(d,'p','程序已将本次输入中的发现编号绑定到候选编号；原模型编号已保留，内容仍待确认。','muted');
+  if(readable&&!saved){
+   add(d,'p','模型文字按机器检查和上方内容复核记录展示；补丁未验证。','badge warn');
+   add(d,'p',c.basis||'尚无可接受的复核结论');
+  }else if(!readable){
+   add(d,'p',saved?'原模型文字保留在诊断历史。':'模型文字未通过检查，可依据源码填写复核依据。','muted');
+   diagnosticProse(d,c.candidate_id||'未知候选',{status:c.disposition,checks:c.checks,basis:c.basis,draft:c.draft,model_proposal:c.model_proposal,precondition_binding:c.precondition_binding});
+  }
+  add(d,'pre',c.original.evidence.quote);
+  if(c.checks?.length)add(d,'p','程序检查：'+c.checks.map(x=>checkLabels[x]||(x.startsWith('UNKNOWN_SDK_METHOD:')?'SDK参考中不存在方法：'+x.split(':')[1]:x)).join('；'),'danger');
+  if(saved){
+   const latest=add(d,'div',undefined,'saved-candidate-basis');
+   add(latest,'strong','已保存的本地复核依据 · 待复核');
+   add(latest,'p',saved.after);
+   add(latest,'p','修订理由 '+saved.basis,'muted');
+   if(focusCandidate===c.candidate_id){
+    technical.open=true;
+    d.open=true;
+    savedBasisToFocus=latest;
+   }
+  }
+  if(original&&c.candidate_id){
+   const initial=saved?.after||(readable&&c.basis===original.basis?original.basis:'');
+   addCorrectionEditor(d,d,'修订复核依据',id,r.source_digest,{candidate_id:c.candidate_id},[['basis','复核依据',initial,original.basis||'']]);
+  }
+ }
  if(q.static_overflow){add(section,'p','候选数量超过处理上限；本报告展示前40项，完整静态结果已另存，AI未调用。','danger');button(section,'下载完整静态结果',async()=>{let response=await fetch('/api/reports/'+id+'/raw-static',{headers:{'X-Audit-Token':token}});if(!response.ok)throw new Error('完整静态结果校验失败');let url=URL.createObjectURL(await response.blob()),a=node('a');a.href=url;a.download='raw-static-findings.json';a.click();URL.revokeObjectURL(url)})}
 
  let trace=add(section,'details');add(trace,'summary','流程、结构化证据与模型原始调用（历史，非内容确认）');add(trace,'pre',JSON.stringify({stages:q.stages,sdk:q.sdk,claims:(q.candidates||[]).map(c=>({candidate_id:c.candidate_id,precondition_binding:c.precondition_binding||null,host_reference_binding:c.host_reference_binding||null,source_decision_constraints:c.source_decision_constraints||[],status:c.claims_status,transfer_status:c.transfer_claims_status,transfer_claims:c.model_proposal?.transfer_claims||[],host_decision:c.host_decision||null,claims:c.model_proposal?.claims||[]})),host_discovery_evidence_bindings:q.host_discovery_evidence_bindings||[],review_repair:q.review_repair||null,business_review_repair227:q.business_review_repair227||null,calls:q.calls,runtime:q.runtime},null,2));
@@ -636,6 +689,11 @@ for(const f of ordered){
 if(reading.diagnostic_history?.length){let history=add(technical,'details',undefined,'diagnostic-prose');add(history,'summary','隔离文字与复核依据（保留原文，不作为当前解释或建议）');add(history,'pre',JSON.stringify(reading.diagnostic_history,null,2))}
 if(r.content_corrections?.length){let edits=add(technical,'details');add(edits,'summary','本地内容修订记录（模型原稿保留）');add(edits,'pre',JSON.stringify(r.content_corrections,null,2))}
 let d=add(technical,'details');add(d,'summary','规则覆盖与诊断');add(d,'pre',JSON.stringify({coverage:r.coverage,diagnostics:r.diagnostics,usage:r.model_usage,stage_ms:r.stage_ms},null,2))
+if(savedBasisToFocus){
+ savedBasisToFocus.tabIndex=-1;
+ savedBasisToFocus.focus({preventScroll:true});
+ savedBasisToFocus.scrollIntoView({block:'nearest'});
+}
 try{
  let validation=await api('/api/reports/'+id+'/behavior-validation');
  if(current.report_id!==id)return;
