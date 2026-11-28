@@ -59,6 +59,8 @@
 .risk-summary dd{margin:0}
 .risk-card .actions{margin-top:12px}
 .risk-card .actions button{padding:7px 10px;font-size:13px}
+.risk-card:focus,.report-overview h3:focus{outline:2px solid #2b7362;outline-offset:3px;scroll-margin-top:12px}
+#fileverifypickerstatus:empty,.linked-report-status:empty{display:none}
 .report-section{border:1px solid #dbe5df;border-radius:8px;padding:11px 14px;margin:10px 0}
 .report-section>summary{font-weight:650}
 .report-empty{border:1px solid #dbe5df;border-radius:8px;padding:12px 14px;margin:0;color:#466054}
@@ -113,7 +115,7 @@ func example() int64 {
  <p class="muted" id="gguf-status" role="status">正在检查本地模型…</p>
 </div>
 <label for="parent">修复前报告 ID（选填）</label><input id="parent" placeholder="关联上一源码版本"><details><summary>中断恢复（选填）</summary><label for="recoverymode">运行方式</label><select id="recoverymode"><option value="off">不保存恢复记录</option><option value="create">建立恢复记录</option><option value="resume">继续已有记录</option></select><label for="checkpointid">恢复编号</label><input id="checkpointid" maxlength="32" placeholder="新建时留空可自动生成"><p class="muted">继续时需提供相同源码、策略和分析配置。结果不明的请求会停止，需先核对；不会自动重发。</p></details><div class="actions"><button id="scanbtn" type="submit">开始扫描</button></div></form><div id="status" role="status" aria-live="polite"></div></section><section class="card history"><div class="row"><h2>审计历史</h2><button id="refresh" class="secondary">刷新</button></div><div id="history" class="muted">尚无报告</div></section></aside>
-<article><section class="card"><div class="row"><h2>审计报告</h2><span class="badge">候选风险需人工复核</span></div><div id="report"><div class="empty">导入源码并扫描，或从左侧选择历史报告。<br><br>每份报告绑定源码快照和规则版本。</div></div></section><section class="card"><h2>报告完整性核验</h2><p class="muted">先在报告顶部做「模拟存证」，随后可选用当前报告或加载下载的报告 JSON。若要重算源码，单独选择包含 Go 文件的合约目录。</p><label for="verifybackend">核验账本</label><select id="verifybackend">{{if .ChainEnabled}}<option value="chainmaker-sdk">真实长安链</option>{{end}}<option value="mock">本地模拟账本</option></select>
+<article><section class="card"><div class="row"><h2>审计报告</h2><span class="badge">候选风险需人工复核</span></div><div id="report"><div class="empty">导入源码并扫描，或从左侧选择历史报告。<br><br>每份报告绑定源码快照和规则版本。</div></div></section><section class="card"><h2>报告完整性核验</h2><p class="muted">使用当前报告可直接核验。核验下载的报告时，请选择报告 JSON 后点击「核验所选文件」。源码和规则可按需核验。</p><label for="verifybackend">核验账本</label><select id="verifybackend">{{if .ChainEnabled}}<option value="chainmaker-sdk">真实长安链</option>{{end}}<option value="mock">本地模拟账本</option></select>
 <div class="actions"><button id="verify-current-file" type="button" class="secondary" disabled>使用当前报告 JSON</button></div>{{if .NativeProjectPicker}}
 <div class="actions"><button type="button" class="secondary" data-local-pick="report">选择报告 JSON…</button><button type="button" class="secondary" data-local-pick="verify-dir">选择核验源码目录…</button></div>
 <p id="verifyfilename" class="muted">尚未选择报告文件。</p><p id="verifysourcenames" class="muted"></p>
@@ -122,8 +124,10 @@ func example() int64 {
 <label for="verifyfile">选择 report.json</label><input id="verifyfile" type="file" accept=".json">
 <label for="verifysource">可选 · 用于重算的源码目录</label><input type="file" id="verifysource" webkitdirectory multiple>
 {{if .NativeProjectPicker}}</details>{{end}}
+<p id="fileverifypickerstatus" class="muted" role="status"></p>
 <div class="actions"><label><input type="checkbox" id="verifyrules" style="width:auto"> 核对当前程序的规则与引擎（旧版本可能不匹配）</label><button id="verifybtn" class="secondary">核验所选文件</button></div><p id="fileverifystatus" role="status" aria-live="polite">等待核验所选文件</p>
 <dl id="fileverifysummary"></dl>
+<button type="button" id="fileverifyanchor" class="secondary" hidden>模拟存证并核验</button>
 <details id="fileverifydetails" hidden><summary>查看原始核验结果</summary><pre id="fileverifyout"></pre></details>
 </section>
 <section class="card" id="disclosure-panel"><h2>披露时间线</h2>{{if .DisclosureEnabled}}
@@ -846,6 +850,7 @@ for(const f of ordered){
  const level=levelOf(f);
  const item=add(risks,'section',undefined,'risk-card');
  item.dataset.severity=level;
+ item.dataset.findingId=f.finding_id;
  const tags=add(item,'div',undefined,'risk-meta');
  add(tags,'span',riskLevel[level]||f.severity,'badge severity severity-'+level);
  add(tags,'span',f.category,'badge');
@@ -935,6 +940,7 @@ let localSourceFiles = [], pickedScanFiles=[];
 let folderSelection = 0;
 let pickedReportFile, pickedVerifySources=[];
 let pickerEpoch=0;
+let reportFileSelection=0;
 
 function decodePickedText(file){
  if(typeof file.raw==='string') return file.raw;
@@ -946,20 +952,23 @@ $('verify-current-file').onclick=async()=>{
  const id=current?.report_id;
  if(!id) return;
  const epoch=pickerEpoch;
+ const selection=++reportFileSelection;
  control.disabled=true;
+ $('fileverifypickerstatus').textContent='正在读取当前报告 JSON…';
  try{
   const response=await fetch('/api/reports/'+id+'/download',{headers:{'X-Audit-Token':token}});
   if(!response.ok) throw new Error('无法读取原始报告 JSON。');
   const bytes=await response.arrayBuffer();
   if(bytes.byteLength>1024*1024) throw new Error('报告 JSON 超过 1 MiB。');
   const raw=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
-  if(epoch!==pickerEpoch) return;
-  pickedReportFile={path:'report.json · '+id.slice(0,8),raw};
+  if(epoch!==pickerEpoch||selection!==reportFileSelection) return;
+  pickedReportFile={path:'report.json · '+id.slice(0,8),raw,reportId:id};
   $('verifyfile').value='';
+  $('fileverifypickerstatus').textContent='';
   updateVerificationSelection();
-  invalidateFileVerification('已选用当前报告 JSON，可点击「核验所选文件」。模拟账本需要先做模拟存证。');
+  await verifySelectedReport();
  }catch(error){
-  if(epoch===pickerEpoch) $('fileverifystatus').textContent=error.message;
+  if(epoch===pickerEpoch&&selection===reportFileSelection) $('fileverifypickerstatus').textContent=error.message;
  }finally{if(epoch===pickerEpoch) control.disabled=false}
 };
 function updateVerificationSelection(){
@@ -970,6 +979,7 @@ function updateVerificationSelection(){
 function resetVerificationSelection(){
  pickerEpoch++;
  $('verify-current-file').disabled=true;
+ $('fileverifypickerstatus').textContent='';
  pickedReportFile=null;
  pickedVerifySources=[];
  $('verifyfile').value='';
@@ -986,8 +996,10 @@ const pickerErrors={
 async function pickLocalFile(button){
  const kind=button.dataset.localPick;
  const forScan=kind==='source'||kind==='source-dir';
- const status=$(forScan?'scanfilesummary':'fileverifystatus');
+ const status=$(forScan?'scanfilesummary':'fileverifypickerstatus');
  const epoch=pickerEpoch;
+ const selection=kind==='report'?++reportFileSelection:0;
+ const active=()=>forScan||(epoch===pickerEpoch&&(!selection||selection===reportFileSelection));
  button.disabled=true;
  status.textContent='请在系统窗口选择文件或目录。';
  try{
@@ -996,8 +1008,8 @@ async function pickLocalFile(button){
    await new Promise(done=>setTimeout(done,400));
    job=await api('/api/local-file-picker?job='+encodeURIComponent(job.id));
   }
-  if(!forScan&&epoch!==pickerEpoch) return;
-  if(job.state==='CANCELLED'){status.textContent='已取消选择。';return}
+  if(!active()) return;
+  if(job.state==='CANCELLED'){status.textContent=forScan?'已取消选择。':'已取消文件选择。';return}
   if(job.state!=='READY') throw new Error(job.error||'FILE_PICKER_FAILED');
   if(forScan){
    pickedScanFiles=job.files;
@@ -1012,11 +1024,12 @@ async function pickLocalFile(button){
     pickedVerifySources=job.files;
     $('verifysource').value='';
    }
+   status.textContent='';
    updateVerificationSelection();
    invalidateFileVerification('文件已选择，可以开始核验。');
   }
  }catch(error){
-  if(forScan||epoch===pickerEpoch) status.textContent=pickerErrors[error.message]||error.message;
+  if(active()) status.textContent=pickerErrors[error.message]||error.message;
  }finally{button.disabled=false}
 }
 for(const button of document.querySelectorAll('[data-local-pick]')){
@@ -1235,6 +1248,14 @@ const verifyErrorText={
  CHAIN_SDK_BUSY:'真实链正在处理另一项操作，请稍后重试。',
  REAL_CHAIN_DISABLED:'当前未配置真实链核验。'
 };
+const mockAnchorErrors={
+ RELATED_REPORT_NOT_FOUND:'本机缺少关联的旧报告。请恢复原始报告目录后再存证。',
+ RELATED_REPORT_ANCHOR_FAILED:'关联旧报告的存证失败。请检查旧报告的源码快照及模拟账本。',
+ INVALID_RELATED_REPORTS:'报告的版本关联无效，请核对报告来源。',
+ RELATED_REPORT_LIMIT:'关联报告超过本次可处理的数量。',
+ MOCK_LEDGER_UNAVAILABLE:'本地模拟账本暂不可用。',
+ MOCK_ANCHOR_FAILED:'存证失败。请检查原报告及其源码快照。'
+};
 let fileVerifyEpoch=0;
 function invalidateFileVerification(message){
  fileVerifyEpoch++;
@@ -1244,29 +1265,69 @@ function invalidateFileVerification(message){
  $('fileverifydetails').open=false;
  $('fileverifydetails').hidden=true;
  $('verifybtn').disabled=false;
+ const anchor=$('fileverifyanchor');
+ anchor.hidden=true;
+ anchor.disabled=false;
+ anchor.onclick=null;
  return fileVerifyEpoch;
 }
-function presentFileVerification(result){
+function presentFileVerification(result,backend,id){
+ const missingMockAnchor=backend==='mock'&&result.report_integrity==='NOT_FOUND';
  let status=verifyStatusText[result.status]||'状态未知';
  if(result.status==='MATCH'||result.status==='MOCK_MATCH') status='所选核验项'+status;
- $('fileverifystatus').textContent='核验结果：'+status;
+ $('fileverifystatus').textContent=missingMockAnchor?'本地模拟账本中还没有这份报告的存证。':'核验结果：'+status;
  let summary=$('fileverifysummary');
- for(const [title,key] of [['报告完整性','report_integrity'],['源码','source'],['规则与引擎','rules']]){
+ for(const [title,key] of [['报告完整性','report_integrity'],['源码（可选）','source'],['规则与引擎（可选）','rules']]){
   add(summary,'dt',title);
   add(summary,'dd',verifyStatusText[result[key]]||'状态未知',result[key]==='MISMATCH'?'danger':undefined);
  }
  $('fileverifyout').textContent=JSON.stringify(result,null,2);
  $('fileverifydetails').hidden=false;
+ if(missingMockAnchor&&pickedReportFile?.reportId===id&&current?.report_id===id){
+  const anchor=$('fileverifyanchor');
+  const message=$('fileverifystatus');
+  const related=Boolean(current.parent_report_id||current.supersedes_report_id);
+  if(related) message.textContent+='模拟存证需先补齐缺少存证的关联旧报告。';
+  anchor.textContent=related?'存证关联版本并核验':'模拟存证并核验';
+  anchor.hidden=false;
+  anchor.onclick=async()=>{
+   const epoch=fileVerifyEpoch;
+   anchor.disabled=true;
+   $('verifybtn').disabled=true;
+   message.textContent='正在写入本地模拟账本…';
+   try{
+    const route=related?'mock-anchor-related':'mock-anchor';
+    const receipt=await api('/api/reports/'+id+'/'+route,'POST',{});
+    if(epoch!==fileVerifyEpoch) return;
+    if(receipt.status!=='MOCK_CONFIRMED'){
+     message.textContent=receipt.status==='CONFLICT'?'本地账本中已有不同的报告摘要，请核对报告版本。':'模拟存证暂未确认，请重试。';
+     return;
+    }
+    await verifySelectedReport();
+   }catch(error){
+    if(epoch===fileVerifyEpoch) message.textContent=mockAnchorErrors[error.message]||('模拟存证失败 · '+error.message);
+   }finally{
+    if(epoch===fileVerifyEpoch){
+     anchor.disabled=false;
+     $('verifybtn').disabled=false;
+    }
+   }
+  };
+ }
 }
 for(const key of ['verifybackend','verifyfile','verifysource','verifyrules']){
  $(key).addEventListener('change',()=>{
-  if(key==='verifyfile') pickedReportFile=null;
+  if(key==='verifyfile'){
+   reportFileSelection++;
+   pickedReportFile=null;
+  }
   if(key==='verifysource') pickedVerifySources=[];
+  $('fileverifypickerstatus').textContent='';
   updateVerificationSelection();
   invalidateFileVerification('核验输入已更改，请重新核验。');
  });
 }
-$('verifybtn').onclick=async()=>{
+async function verifySelectedReport(){
  const epoch=invalidateFileVerification('正在核验所选文件…');
  const file=$('verifyfile').files[0],sources=Array.from($('verifysource').files);
  const backend=$('verifybackend').value,rules=$('verifyrules').checked;
@@ -1287,13 +1348,14 @@ $('verifybtn').onclick=async()=>{
   if(new TextEncoder().encode(JSON.stringify(payload)).length>1024*1024) throw new Error('报告与源码合计超过请求大小上限。');
   if(epoch!==fileVerifyEpoch) return;
   const result=await api('/api/verifications','POST',payload);
-  if(epoch===fileVerifyEpoch) presentFileVerification(result);
+  if(epoch===fileVerifyEpoch) presentFileVerification(result,backend,obj.report_id);
  }catch(e){
   if(epoch===fileVerifyEpoch) $('fileverifystatus').textContent=verifyErrorText[e.message]||e.message;
  }finally{
   if(epoch===fileVerifyEpoch) $('verifybtn').disabled=false;
  }
-};
+}
+$('verifybtn').onclick=verifySelectedReport;
 history().catch(e=>$('status').textContent=e.message);
 const localDisclosureErrors={
  LOCAL_DISCLOSURE_INVALID:'请填写有效的本地记录说明（最多 2000 字节）。',
@@ -1308,7 +1370,28 @@ function renderLocalTimeline(timeline,result,refresh){
  const next={REGISTERED:'记录确认',ACKNOWLEDGED:'记录修复',FIXED:'登记公开说明演练'};
  add(timeline,'p','本机记录 · '+result.category+' · '+result.title);
  add(timeline,'p','原报告摘要 '+result.report.report_hash,'muted');
- button(timeline,'打开关联报告',()=>show(result.report.report_id));
+ const open=button(timeline,'打开关联报告',async()=>{
+  const id=result.report.report_id;
+  open.disabled=true;
+  linkedStatus.textContent='正在打开关联报告…';
+  try{
+   if(current?.report_id!==id) await show(id);
+   if(!open.isConnected) return;
+   const report=$('report');
+   if(current?.report_id!==id) throw new Error('无法打开关联报告，请确认原报告仍在本地。');
+   const finding=Array.from(report.querySelectorAll('.risk-card')).find(card=>card.dataset.findingId===result.finding_id);
+   const target=finding||report.querySelector('.report-overview h3');
+   if(!target) throw new Error('关联报告暂不可用，请重试。');
+   target.tabIndex=-1;
+   target.focus({preventScroll:true});
+   target.scrollIntoView({block:'start'});
+   linkedStatus.textContent=finding?'已定位到关联风险。':'已打开关联报告。当前报告阅读版未列出这条风险。';
+  }catch(error){
+   linkedStatus.textContent=error.message;
+  }finally{open.disabled=false}
+ });
+ const linkedStatus=add(timeline,'p','','muted linked-report-status');
+ linkedStatus.setAttribute('role','status');
  const list=add(timeline,'ol');
  for(const event of result.events){
   const row=add(list,'li');

@@ -384,6 +384,15 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 			send(w, 200, receipt)
 			return
 		}
+		if len(p) == 4 && p[3] == "mock-anchor-related" && r.Method == http.MethodPost {
+			receipt, err := s.mockAnchorWithRelated(r.Context(), report)
+			if err != nil {
+				failure(w, http.StatusConflict, err.Error())
+				return
+			}
+			send(w, 200, receipt)
+			return
+		}
 		if len(p) == 4 && (p[3] == "chain-anchor" || p[3] == "chain-verify") && r.Method == http.MethodPost {
 			ledger, ok := s.acquireChain(w)
 			if !ok {
