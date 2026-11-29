@@ -1,0 +1,50 @@
+{
+  "status": "DISCLOSED",
+  "scope": "local four-node ChainMaker demonstration using a synthetic fixture",
+  "id": "4f949b5a10505941c8c8d1fe106f393462d1a05ea52b47d08bb4c8ceba37d60d",
+  "original_report_id": "7627bff45719ac44f1107f0a40198ad6",
+  "repair_report_id": "8b0634a0be308f81dd69d0668ded809e",
+  "original_fixture": "risk-mixed-env-memory",
+  "repair_fixture": "repair-mixed-env-memory",
+  "report_anchors": "MATCH",
+  "repair_static_findings": 0,
+  "browser_timeline_verified": true,
+  "stages": [
+    {
+      "state": "REGISTERED",
+      "role": "reporter",
+      "tx_id": "18ec8995a3324816cadbf1e4c140e965a4d136468c72441bb83ffea7e2ef1b53",
+      "block_height": 21,
+      "block_timestamp": 1795961627,
+      "block_time_utc": "2026-11-29T14:13:47Z",
+      "block_time_asia_shanghai": "2026-11-29T22:13:47+08:00"
+    },
+    {
+      "state": "ACKNOWLEDGED",
+      "role": "maintainer",
+      "tx_id": "18ec8999298537daca9aa1391673e25386163d0a5b72492bb148d882d62b269c",
+      "block_height": 22,
+      "block_timestamp": 1795961642,
+      "block_time_utc": "2026-11-29T14:14:02Z",
+      "block_time_asia_shanghai": "2026-11-29T22:14:02+08:00"
+    },
+    {
+      "state": "FIXED",
+      "role": "maintainer",
+      "tx_id": "18ec8a915feb05c4ca2959bb03811770e3632f0c780c42408e08f0959e65ed48",
+      "block_height": 24,
+      "block_timestamp": 1795962708,
+      "block_time_utc": "2026-11-29T14:31:48Z",
+      "block_time_asia_shanghai": "2026-11-29T22:31:48+08:00"
+    },
+    {
+      "state": "DISCLOSED",
+      "role": "disclosure_admin",
+      "tx_id": "18ec8a93a63d5da0ca591eee69e72fdb6559109f4eba4c559b6bf67ed76b1587",
+      "block_height": 25,
+      "block_timestamp": 1795962718,
+      "block_time_utc": "2026-11-29T14:31:58Z",
+      "block_time_asia_shanghai": "2026-11-29T22:31:58+08:00"
+    }
+  ]
+}
