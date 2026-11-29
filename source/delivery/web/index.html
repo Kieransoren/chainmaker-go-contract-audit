@@ -1108,13 +1108,21 @@ try{
 }catch(e){if(e.message!=='NO_LOCAL_VALIDATION')add(technical,'p','本地实验记录不可用：'+e.message,'danger')}
 }
 function addHistoryVersions(reports) {
- const known = new Set(Array.from($('version').options, option => option.value));
- for (const report of reports) {
-  const version = report.business_version;
-  if (version && !known.has(version)) {
-   $('version').add(new Option(version, version));
-   known.add(version);
-  }
+ const select = $('version');
+ const known = new Set(Array.from(select.options, option => option.value));
+ const versions = [...new Set(reports.map(report => report.business_version))]
+  .filter(version => version && !known.has(version)).sort();
+ if (!versions.length) return;
+
+ let group = $('historical-versions');
+ if (!group) {
+  group = add(select,'optgroup');
+  group.id = 'historical-versions';
+  group.label = '历史版本';
+ }
+ const labels = new Map([['before','修复前（历史）'], ['r04-repaired','修复后（历史）']]);
+ for (const version of versions) {
+  group.append(new Option(labels.get(version) || version, version));
  }
 }
 
