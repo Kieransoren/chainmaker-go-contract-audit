@@ -200,7 +200,7 @@ func TestLocalDisclosureBindsFindingAndSurvivesReopen(t *testing.T) {
 		t.Fatal(err)
 	}
 	repaired, err := audit.Run(context.Background(), store, audit.Request{
-		Path: input, Project: "local disclosure", Parent: report.ID, Mode: "audit", Model: audit.ModelConfig{Kind: "off"},
+		Path: input, Project: "local disclosure", Parent: superseding.ID, Mode: "audit", Model: audit.ModelConfig{Kind: "off"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -217,6 +217,11 @@ func TestLocalDisclosureBindsFindingAndSurvivesReopen(t *testing.T) {
 		}
 		input["role_token"] = roleTokens[required]
 		if expected == registry.Acknowledged {
+			choices := call(http.MethodGet, path+"/repair-reports", nil)
+			if choices.Code != http.StatusOK || !strings.Contains(choices.Body.String(), repaired.ID) ||
+				strings.Contains(choices.Body.String(), same.ID) {
+				t.Fatal("expected to list the changed source associated with the report revision", choices.Body)
+			}
 			for _, bad := range []string{"", report.ID, same.ID} {
 				input["fix_report_id"] = bad
 				if w := call(http.MethodPost, path+"/local-stage", input); w.Code != http.StatusBadRequest {

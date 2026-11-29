@@ -10,12 +10,15 @@ import (
 )
 
 type ReadingData struct {
-	Report        audit.Report `json:"report"`
-	Original      audit.Report `json:"original_report"`
-	RawSHA        string       `json:"raw_report_sha256"`
-	ContentReview review.State `json:"content_review"`
-	History       []proseTrace `json:"diagnostic_history"`
+	Report           audit.Report `json:"report"`
+	Original         audit.Report `json:"original_report"`
+	RawSHA           string       `json:"raw_report_sha256"`
+	ContentReview    review.State `json:"content_review"`
+	History          []proseTrace `json:"diagnostic_history"`
+	ReadableFindings []string     `json:"readable_finding_ids"`
 }
+
+const contentReviewRedaction = "该字段的内容复核结论为需修订或未决；原文及依据保留在诊断历史。"
 
 func setReviewField(doc map[string]interface{}, path, text string) bool {
 	parts := strings.Split(strings.TrimPrefix(path, "/"), "/")
@@ -65,7 +68,7 @@ func reviewedProjection(r audit.Report, state review.State) (audit.Report, []pro
 			return failedProjection(r), append(history, proseTrace{"report", "CONTENT_REVIEW_BINDING_FAILED", "复核字段无法绑定当前报告"})
 		}
 		history = append(history, proseTrace{a.Path, "CONTENT_" + a.Decision, map[string]string{"text": field.Text, "notes": a.Notes, "actor": state.Record.Actor, "review_id": state.Record.ReviewID}})
-		if !setReviewField(doc, a.Path, "该字段的内容复核结论为需修订或未决；原文及依据保留在诊断历史。") {
+		if !setReviewField(doc, a.Path, contentReviewRedaction) {
 			return failedProjection(r), append(history, proseTrace{a.Path, "CONTENT_REVIEW_PROJECTION_FAILED", "字段未能安全隔离"})
 		}
 	}
@@ -96,5 +99,15 @@ func Reading(store audit.Store, id string) (ReadingData, error) {
 		return ReadingData{}, fmt.Errorf("CONTENT_REVIEW_REPORT_CHANGED")
 	}
 	projected, history := reviewedProjection(r, state)
-	return ReadingData{projected, r, audit.Hash(raw), state, history}, nil
+	var readable []string
+	for _, f := range projected.Findings {
+		for _, value := range []string{f.Reason, f.Preconditions, f.Suggestion} {
+			if value != "" && value != pendingProse {
+				readable = append(readable, f.ID)
+				break
+			}
+		}
+	}
+	return ReadingData{Report: projected, Original: r, RawSHA: audit.Hash(raw), ContentReview: state,
+		History: history, ReadableFindings: readable}, nil
 }

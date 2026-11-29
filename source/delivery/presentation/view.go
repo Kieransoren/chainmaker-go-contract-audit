@@ -16,7 +16,8 @@ import (
 )
 
 const RuntimeVariant = "delivery-shell-r04-chain-bound-r02"
-const ViewSchema = "delivery-reading-view/4"
+const ViewSchema = "delivery-reading-view/5"
+const viewFilePrefix = "report-view-v5-"
 
 const pendingProse = "该模型文字未通过当前门禁；原文见末尾诊断历史，不作为当前解释或修复建议。"
 
@@ -99,6 +100,53 @@ func proposalReadable(family string, c map[string]interface{}) bool {
 	return false
 }
 
+var findingTextFields = [...]string{"reason", "preconditions", "suggestion"}
+
+func sameStaticFinding(f, original map[string]interface{}) bool {
+	origin := text(original["origin"])
+	evidence := object(original["evidence"])
+	return (origin == "RULE" || origin == "POLICY_TOOL") && text(original["finding_id"]) != "" &&
+		text(evidence["file"]) != "" && text(evidence["quote"]) != "" && f["model_explanation"] == nil &&
+		f["finding_id"] == original["finding_id"] && f["category"] == original["category"] &&
+		f["origin"] == original["origin"] && reflect.DeepEqual(f["evidence"], evidence)
+}
+
+// In a static audit the unresolved candidate is an engine placeholder with no model text.
+func offlineStaticCandidate(c, original map[string]interface{}) bool {
+	draft := object(c["draft"])
+	if text(c["candidate_id"]) == "" || text(c["disposition"]) != "unresolved" ||
+		c["model_proposal"] != nil || c["precondition_binding"] != nil || original["model_explanation"] != nil ||
+		text(c["basis"]) != "" || !emptyChecks(c["checks"]) || !sameStaticFinding(draft, original) {
+		return false
+	}
+	for _, field := range findingTextFields {
+		if text(draft[field]) != text(original[field]) {
+			return false
+		}
+	}
+	return true
+}
+
+func offlineStaticTextMatches(f, original map[string]interface{}, corrections []audit.ContentCorrection) bool {
+	if !sameStaticFinding(f, original) {
+		return false
+	}
+	for _, field := range findingTextFields {
+		expected := text(original[field])
+		for _, change := range corrections {
+			if change.Target == text(f["finding_id"]) && change.Field == field &&
+				(change.Actor == "LOCAL_OPERATOR" || change.Actor == "DEVELOPMENT_ASSISTANT") && change.Before == expected {
+				expected = change.After
+			}
+		}
+		value := text(f[field])
+		if value != expected && value != contentReviewRedaction {
+			return false
+		}
+	}
+	return true
+}
+
 // Only the derived reading document is projected. The raw report and all
 // rejected text remain unchanged and hash-bound. This policy follows the
 // recorded machine statuses; it never grants semantic or patch approval.
@@ -113,6 +161,7 @@ func readingProjection(r audit.Report) (audit.Report, []proseTrace) {
 	blocked, matched := map[string]bool{}, map[string]bool{}
 	originals := map[string][]map[string]interface{}{}
 	retained := map[string]bool{}
+	offlineRules := map[string]bool{}
 	currentFindingCounts := map[string]int{}
 	for _, raw := range rows(doc["findings"]) {
 		currentFindingCounts[text(object(raw)["finding_id"])]++
@@ -130,6 +179,10 @@ func readingProjection(r audit.Report) (audit.Report, []proseTrace) {
 		for _, id := range rows(pkg["finding_ids"]) {
 			packageCandidates[text(id)] += len(rows(pkgQuality["candidates"]))
 		}
+	}
+	offline := r.Mode == "audit" && r.AIStatus == "OFF" && r.Usage.Requests == 0
+	for _, scope := range sections {
+		offline = offline && len(rows(scope.q["calls"])) == 0
 	}
 	for _, scope := range sections {
 		q := scope.q
@@ -155,6 +208,8 @@ func readingProjection(r audit.Report) (audit.Report, []proseTrace) {
 				originals[id] = append(originals[id], o)
 				retained[id] = retainedSDKRule(c) && idCounts[text(c["candidate_id"])] == 1 &&
 					findingCounts[id] == 1 && currentFindingCounts[id] == 1
+				offlineRules[id] = offline && offlineStaticCandidate(c, o) && idCounts[text(c["candidate_id"])] == 1 &&
+					findingCounts[id] == 1 && currentFindingCounts[id] == 1
 			}
 			for _, key := range []string{"original", "draft"} {
 				id := text(object(c[key])["finding_id"])
@@ -163,7 +218,7 @@ func readingProjection(r audit.Report) (audit.Report, []proseTrace) {
 					blocked[id] = blocked[id] || !readable || text(c["disposition"]) == "withdraw"
 				}
 			}
-			if readable {
+			if readable || offlineRules[id] {
 				continue
 			}
 			var originalBinding map[string]interface{}
@@ -208,6 +263,9 @@ func readingProjection(r audit.Report) (audit.Report, []proseTrace) {
 		}
 		origin := text(f["origin"])
 		static := origin == "RULE" || origin == "POLICY_TOOL"
+		if offlineRules[id] && len(originals[id]) == 1 && offlineStaticTextMatches(f, originals[id][0], r.ContentCorrections) {
+			continue
+		}
 		unboundAI := (!static || len(rows(q["candidates"])) > 0 || packageCandidates[id] > 0) && !matched[id]
 		if matched[id] {
 			blocked[id] = blocked[id] || len(originals[id]) != 1
@@ -235,7 +293,7 @@ func readingProjection(r audit.Report) (audit.Report, []proseTrace) {
 			// Render fixed rule text. The detailed host premise remains in the original report.
 			f["preconditions"] = audit.UncheckedSDKScope + " 需核对该状态操作返回非空错误时的后续业务路径。"
 		} else {
-			for _, key := range []string{"reason", "preconditions", "suggestion"} {
+			for _, key := range findingTextFields {
 				f[key] = pendingProse
 			}
 		}
@@ -306,7 +364,7 @@ func renderWithReview(r audit.Report, rawSHA string, state review.State) string 
 	}
 	meta.WriteString(reviewMeta(state))
 	projected, history := reviewedProjection(r, state)
-	if r.Quality != nil {
+	if r.Quality != nil && r.AIStatus != "OFF" {
 		meta.WriteString("模型文字按原报告记录的门禁状态分开展示，内容仍待复核；阅读版未重新验证来源，修复建议未执行验证。\n\n")
 	}
 	fmt.Fprintf(&meta, "诊断历史隔离：%d 项。风险候选数量、源码事实和门禁状态保留；原始 JSON 可单独下载。\n\n", len(history))
@@ -399,8 +457,8 @@ func Ensure(store audit.Store, id string) (View, error) {
 	if state.Record != nil {
 		key = state.Record.ReviewID
 	}
-	view.Path = filepath.Join(dir, "report-view-v4-"+key+".md")
-	view.ManifestPath = filepath.Join(dir, "report-view-v4-"+key+".json")
+	view.Path = filepath.Join(dir, viewFilePrefix+key+".md")
+	view.ManifestPath = filepath.Join(dir, viewFilePrefix+key+".json")
 	view.Record = Record{Schema: ViewSchema, Runtime: RuntimeVariant, ReportID: r.ID, ReportSHA: audit.Hash(raw), SourceDigest: r.SourceDigest, EngineDigest: r.EngineDigest, Parent: r.Parent, Supersedes: r.Supersedes, MarkdownSHA: audit.Hash(view.Markdown), Scope: "Derived view quarantines rejected/unresolved or unbound model prose in diagnostic history; immutable raw JSON retains all originals. Machine-gate passage is not semantic approval or tested contract repair."}
 	view.Record.ContentReviewStatus = state.Status
 	if state.Record != nil {

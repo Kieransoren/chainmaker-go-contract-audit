@@ -19,7 +19,7 @@ func TestEditorialAttributionAndLegacyExportsRemainSeparate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if filepath.Base(v.Path) != "report-view-v4-unreviewed.md" {
+	if filepath.Base(v.Path) != viewFilePrefix+"unreviewed.md" {
 		t.Fatal("reused old export name")
 	}
 	old, _ := os.ReadFile(filepath.Join(dir, "report-view-v2.md"))

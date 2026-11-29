@@ -268,7 +268,7 @@ func TestR09TraceEscapesMarkupAndV1ArtifactsRemainImmutable(t *testing.T) {
 		t.Fatal(e)
 	}
 	again, e := Ensure(store, report.ID)
-	if e != nil || !bytes.Equal(v.Markdown, again.Markdown) || v.Record.Schema != "delivery-reading-view/4" || filepath.Base(v.Path) != "report-view-v4-unreviewed.md" {
+	if e != nil || !bytes.Equal(v.Markdown, again.Markdown) || v.Record.Schema != ViewSchema || filepath.Base(v.Path) != viewFilePrefix+"unreviewed.md" {
 		t.Fatal("v2 idempotence/version", e)
 	}
 	for _, name := range []string{"report-view-v1.md", "report-view-v1.json"} {

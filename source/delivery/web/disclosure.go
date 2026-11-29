@@ -375,6 +375,63 @@ func (s *Server) localDisclosureRepairExample(w http.ResponseWriter, id string) 
 	send(w, http.StatusOK, reply)
 }
 
+func (s *Server) repairParentMatches(timeline disclosure.LocalTimeline, origin disclosureKey, parent audit.Report) bool {
+	if origin.FindingDigest == "" || parent.SourceDigest != timeline.Report.SourceDigest {
+		return false
+	}
+	if parent.ID == timeline.Report.ReportID {
+		return true
+	}
+	_, digest, err := s.disclosureFinding(parent, timeline.FindingID)
+	return err == nil && digest == origin.FindingDigest &&
+		s.reportDisclosureKey(parent, timeline.FindingID, digest) == origin
+}
+
+func (s *Server) localDisclosureRepairReports(w http.ResponseWriter, id string) {
+	timeline, err := s.LocalDisclosures.Read(id)
+	if err != nil {
+		disclosureError(w, err)
+		return
+	}
+	reports, err := s.Store.List()
+	if err != nil {
+		failure(w, http.StatusInternalServerError, "STORE_UNAVAILABLE")
+		return
+	}
+	origin := s.timelineDisclosureKey(timeline)
+	byID := make(map[string]audit.Report, len(reports))
+	for _, report := range reports {
+		byID[report.ID] = report
+	}
+	type option struct {
+		ID      string `json:"report_id"`
+		Matches int    `json:"same_category_count"`
+	}
+	allowed := make(map[string]bool)
+	options := make([]option, 0)
+	for _, report := range reports {
+		if report.Parent == "" || report.SourceDigest == timeline.Report.SourceDigest {
+			continue
+		}
+		matches, checked := allowed[report.Parent]
+		if !checked {
+			matches = s.repairParentMatches(timeline, origin, byID[report.Parent])
+			allowed[report.Parent] = matches
+		}
+		if !matches {
+			continue
+		}
+		row := option{ID: report.ID}
+		for _, finding := range report.Findings {
+			if finding.Category == timeline.Category {
+				row.Matches++
+			}
+		}
+		options = append(options, row)
+	}
+	send(w, http.StatusOK, options)
+}
+
 func (s *Server) advanceLocalDisclosure(w http.ResponseWriter, r *http.Request, id string) {
 	var input struct {
 		Expected string `json:"expected_state"`
@@ -415,7 +472,12 @@ func (s *Server) advanceLocalDisclosure(w http.ResponseWriter, r *http.Request, 
 			return
 		}
 		report, raw, err := s.Store.Load(input.FixID)
-		if err != nil || report.Parent != original.Report.ReportID || report.SourceDigest == original.Report.SourceDigest {
+		if err != nil || report.SourceDigest == original.Report.SourceDigest {
+			disclosureError(w, disclosure.ErrLocalFixInvalid)
+			return
+		}
+		parent, _, err := s.Store.Load(report.Parent)
+		if err != nil || !s.repairParentMatches(original, s.timelineDisclosureKey(original), parent) {
 			disclosureError(w, disclosure.ErrLocalFixInvalid)
 			return
 		}

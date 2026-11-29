@@ -194,6 +194,10 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		s.localDisclosureRepairExample(w, p[2])
 		return
 	}
+	if len(p) == 4 && p[1] == "disclosures" && p[3] == "repair-reports" && r.Method == http.MethodGet && s.LocalDisclosures != nil {
+		s.localDisclosureRepairReports(w, p[2])
+		return
+	}
 	if len(p) == 3 && p[1] == "disclosures" && r.Method == http.MethodGet {
 		s.disclosureTimeline(w, r, p[2])
 		return
@@ -518,6 +522,16 @@ func (s *Server) scan(w http.ResponseWriter, r *http.Request) {
 		failure(w, 400, "RECOVERY_AUDIT_MODE_AND_ID_REQUIRED")
 		return
 	}
+	if q.Parent != "" {
+		if !audit.ValidID(q.Parent) {
+			failure(w, http.StatusBadRequest, "SCAN_PARENT_ID_INVALID")
+			return
+		}
+		if _, _, err := s.Store.Load(q.Parent); err != nil {
+			failure(w, http.StatusBadRequest, "SCAN_PARENT_UNAVAILABLE")
+			return
+		}
+	}
 	seen := map[string]bool{}
 	var budget audit.InputBudget
 	for _, f := range q.Files {
@@ -529,6 +543,10 @@ func (s *Server) scan(w http.ResponseWriter, r *http.Request) {
 		seen[key] = true
 		if !budget.Add(f.Path, int64(len(f.Text))) {
 			failure(w, 413, "SOURCE_LIMIT")
+			return
+		}
+		if f.Path == "audit-policy.json" && !json.Valid([]byte(f.Text)) {
+			failure(w, http.StatusBadRequest, "SCAN_POLICY_JSON_INVALID")
 			return
 		}
 	}
@@ -618,7 +636,7 @@ func (s *Server) scan(w http.ResponseWriter, r *http.Request) {
 	send(w, 202, Job{ID: id, State: "QUEUED"})
 }
 
-func Listen(address string, s *Server) error {
+func Listen(address string, s *Server, ready ...func(string)) error {
 	host, _, e := net.SplitHostPort(address)
 	if e != nil {
 		return e
@@ -626,9 +644,16 @@ func Listen(address string, s *Server) error {
 	if host != "127.0.0.1" && host != "::1" {
 		return fmt.Errorf("listen address must be an explicit loopback IP")
 	}
+	listener, err := net.Listen("tcp", address)
+	if err != nil {
+		return err
+	}
 	server := &http.Server{Addr: address, Handler: s.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 * 1024}
+	for _, onReady := range ready {
+		onReady(listener.Addr().String())
+	}
 	if s.managedModels == nil {
-		return server.ListenAndServe()
+		return server.Serve(listener)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -637,7 +662,7 @@ func Listen(address string, s *Server) error {
 		<-ctx.Done()
 		_ = server.Close()
 	}()
-	err := server.ListenAndServe()
+	err = server.Serve(listener)
 	if errors.Is(err, http.ErrServerClosed) && ctx.Err() != nil {
 		return nil
 	}

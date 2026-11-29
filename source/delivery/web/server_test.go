@@ -117,3 +117,33 @@ func TestLocalModelDoesNotEnableRemoteRoute(t *testing.T) {
 		t.Fatal("local configuration enabled remote request")
 	}
 }
+
+func TestScanInputErrorsIdentifyParentAndPolicy(t *testing.T) {
+	s := New(audit.Store{Root: t.TempDir()}, t.TempDir())
+	for _, test := range []struct {
+		parent, policy, expected string
+	}{
+		{"short", "{}", "SCAN_PARENT_ID_INVALID"},
+		{strings.Repeat("0", 32), "{}", "SCAN_PARENT_UNAVAILABLE"},
+		{"", "{invalid", "SCAN_POLICY_JSON_INVALID"},
+	} {
+		body := audit.JSON(map[string]interface{}{
+			"project": "repair", "mode": "audit", "ai": "off", "parent": test.parent,
+			"files": []map[string]string{
+				{"path": "main.go", "text": "package p"},
+				{"path": "audit-policy.json", "text": test.policy},
+			},
+		})
+		req := httptest.NewRequest(http.MethodPost, "/api/scans", strings.NewReader(string(body)))
+		req.Host = "localhost:8080"
+		req.Header.Set("X-Audit-Token", s.Token)
+		result := httptest.NewRecorder()
+		s.Handler().ServeHTTP(result, req)
+		if result.Code != http.StatusBadRequest || !strings.Contains(result.Body.String(), test.expected) {
+			t.Fatalf("expected %s, got %d %s", test.expected, result.Code, result.Body.String())
+		}
+	}
+	if len(s.jobs) != 0 {
+		t.Fatal("input error created a scan job")
+	}
+}

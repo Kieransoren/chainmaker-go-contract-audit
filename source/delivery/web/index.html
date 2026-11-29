@@ -80,6 +80,7 @@
 .disclosure-worklist h4{margin:12px 0 4px}
 .disclosure-worklist details{flex-basis:100%}
 #disclosure-worklist-scope{max-width:22rem}
+#session-expired{position:sticky;top:0;z-index:10}
 .report-section{border:1px solid #dbe5df;border-radius:8px;padding:11px 14px;margin:10px 0}
 .report-section>summary{font-weight:650}
 .report-empty{border:1px solid #dbe5df;border-radius:8px;padding:12px 14px;margin:0;color:#466054}
@@ -94,9 +95,16 @@
 </style></head><body>
 <header><small>BYNS / CHAINMAKER GO · {{.RuntimeVariant}}</small><h1>合约审计工作台</h1><p>源码证据 · 风险预警 · 报告完整性核验</p></header>
 <main><div class="ribbon">{{if .DeepSeekEnabled}}<b>规则 + AI 审计开发版</b>　DeepSeek 官方 API 已配置；选择该项后发送本次源码并计费。{{if .LocalEnabled}} 本地模型 {{.LocalModel}} 也可选。{{end}}{{else}}{{if .LocalEnabled}}<b>本地 AI 开发版</b>　模型 {{.LocalModel}} 在本机运行。{{else}}<b>离线开发版</b>　可选本地 AI、静态规则或 mock 演示。{{end}}{{end}}{{if .ChainEnabled}}真实链存证：{{.ChainContract}}。{{else}}存证为本地模拟，真实链未配置。{{end}}</div>
+<div id="session-expired" class="ribbon" role="alert" hidden>工作台会话已失效。刷新浏览器页面后可以继续。
+ <button type="button" class="secondary" id="reload-session">刷新工作台</button>
+</div>
 {{if .ChainEnabled}}<div class="ribbon" role="status">{{.ReadinessNotice}}</div>{{end}}
 <div class="grid"><aside><section class="card"><h2>新建审计</h2><form id="scanform"><label for="project">项目名称</label><input id="project" value="BYNS 合约示例" required maxlength="128"><label for="version">业务版本</label>
 <select id="version"><option value="v1">v1 · 初始版</option><option value="v2">v2 · 修订版</option><option value="v3">v3 · 后续迭代</option></select>
+<div id="repair-scan-notice" class="report-notice" hidden>
+ <p>修复复扫已关联原报告。请选择修改后的源码，再点击「开始扫描」。</p>
+ <button type="button" class="secondary" id="cancel-repair-scan">退出修复复扫</button>
+</div>
 <label for="inputmode">源码来源</label>
 <select id="inputmode">{{if .ExamplesEnabled}}<option value="project">项目本地目录</option>{{end}}<option value="computer">从电脑选择</option><option value="paste">粘贴源码</option></select>
 <div id="sourcepanel" {{if not .ExamplesEnabled}}hidden{{end}}>
@@ -197,7 +205,15 @@ function renderRecoveryNotice(box,report){
 function displayTime(value){let d=new Date(value);return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d).replaceAll('/','-')+' 北京时间'}
 {{if .LocalEnabled}}const localOption=document.createElement('option');localOption.value='local';localOption.textContent='已配置的本地模型服务 · {{.LocalModel}}';$('ai').prepend(localOption);$('ai').value='off';{{end}}
 {{if .DeepSeekEnabled}}const deepseekOption=document.createElement('option');deepseekOption.value='deepseek';deepseekOption.textContent='AI 辅助完整审计 · DeepSeek 官方 API（按量计费）';$('ai').prepend(deepseekOption);$('ai').value='deepseek';let cloudNote=node('p','选择 DeepSeek 将向官方服务发送本次源码和策略，按 token 计费；AI 建议仍需复核。','muted');$('ai').after(cloudNote);{{end}}
-async function api(path,method='GET',data,signal){let r=await fetch(path,{method,signal,headers:{'X-Audit-Token':token,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});let b=await r.json();if(!r.ok){const error=new Error(b.error||'请求失败');error.job=b.job;throw error}return b}
+async function api(path,method='GET',data,signal){let r=await fetch(path,{method,signal,headers:{'X-Audit-Token':token,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});let b=await r.json();if(!r.ok){if(b.error==='SESSION_REQUIRED') $('session-expired').hidden=false;const error=new Error(b.error||'请求失败');error.job=b.job;throw error}return b}
+$('reload-session').onclick=()=>{
+ const url=new URL(location.href);
+ if(current?.report_id) url.searchParams.set('report',current.report_id);
+ const event=$('disclosure-timeline')?.querySelector('[data-disclosure-review]')?.dataset.disclosureReview;
+ if(event){url.searchParams.set('disclosure',event);url.hash='disclosure-panel'}
+ window.history.replaceState(null,'',url);
+ location.reload();
+};
 function node(tag,text,cls){let n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
 function add(parent,tag,text,cls){let n=node(tag,text,cls);parent.append(n);return n}
 function button(parent,text,action){let b=add(parent,'button',text,'secondary');b.type='button';b.onclick=()=>action().catch(e=>$('status').textContent=e.message);return b;}
@@ -221,7 +237,8 @@ async function history(){
  const reports=await request;
  if(historyRequest!==request) return;
  historyByID=new Map(reports.map(row=>[row.report_id,row]));
- updateFixReportChoices();
+ await updateFixReportChoices();
+ if(historyRequest!==request) return;
  addHistoryVersions(reports);
  const list=$('history');
  list.replaceChildren();
@@ -262,7 +279,6 @@ function candidateViewReadable(q,c,findings){let a=Array.isArray(q?.candidates)?
 function checkProseReadable(family,c){let p=c?.model_proposal;if(!p||typeof p!=='object'||Array.isArray(p)||!c.check_id||p.check_id!==c.check_id)return false;let status=c.status,source=c.source_status,d=p.disposition;if(family==='business_checks'){if(status==='CANDIDATE_VIOLATION_REVIEW_REQUIRED'&&source==='DECLARED_GUARD_MISSING'&&d==='candidate_violation')return emptyModelChecks(c.checks)||(Array.isArray(c.checks)&&c.checks.every(x=>x==='NONEMPTY_MARKER_REQUIREMENT_NOT_ESTABLISHED_AT_PROTECTED_WRITE'));return status==='SOURCE_CONSISTENT_REVIEW_REQUIRED'&&source==='GUARD_AND_MARKER_PRESENT'&&d==='source_consistent'&&emptyModelChecks(c.checks)}if(!emptyModelChecks(c.checks))return false;if(family==='transfer_topic_checks')return status==='CONDITIONAL_EFFECT_REVIEW_REQUIRED'&&d==='conditional_effect';if(family==='source_return_checks')return (status==='SOURCE_RELATION_REVIEW_REQUIRED'&&source==='RETURN_MATCH_WITHIN_SCOPE'&&d==='source_consistent')||(status==='SOURCE_MISMATCH_REVIEW_REQUIRED'&&source==='RETURN_MISMATCH'&&d==='source_mismatch');return false}
 function diagnosticProse(parent,label,value){let d=add(parent,'details',undefined,'diagnostic-prose');d.dataset.proseStatus='QUARANTINED';add(d,'summary',label+' · 未通过门禁的模型原文（诊断历史）');add(d,'p','保留原文用于排查，不作为当前解释或修复建议。','danger');add(d,'pre',JSON.stringify(value,null,2));return d}
 function renderModelProposal(parent,c,family){if(!c?.model_proposal)return;if(!checkProseReadable(family,c)){add(parent,'p','模型文字已隔离；结果及源码证据仍按上方状态保留。','muted');diagnosticProse(parent,c.check_id||family,{status:c.status,checks:c.checks,model_proposal:c.model_proposal});return}add(parent,'p','模型文字按机器检查和上方内容复核记录展示；修复建议未执行验证。','badge warn');add(parent,'p',c.model_proposal.basis);let bound=family==='business_checks'&&c.host_replay_preconditions;if(bound){add(parent,'p','程序核对的成立前提：'+bound.rendered);let original=add(parent,'details');add(original,'summary','模型原前提（历史）');add(original,'p',c.model_proposal.preconditions)}else add(parent,'p','成立前提：'+c.model_proposal.preconditions);add(parent,'p','待复核建议：'+c.model_proposal.suggestion)}
-function findingProseReadable(r,f){let q=r.quality;if(q?.packages?.length){let scopes=q.packages.filter(p=>p.finding_ids.includes(f.finding_id));if(scopes.length!==1)return false;q=scopes[0].quality}let candidates=Array.isArray(q?.candidates)?q.candidates:[],linked=candidates.filter(c=>f.finding_id&&[c?.original?.finding_id,c?.draft?.finding_id].includes(f.finding_id));if(linked.length)return linked.length===1&&linked.every(c=>candidateViewReadable(q,c,r.findings)&&c.disposition!=='withdraw'&&c.original.category===f.category&&sameFindingEvidence(c.original.evidence,f.evidence));return ['RULE','POLICY_TOOL'].includes(f.origin)&&candidates.length===0}
 const auditScopeNames={
  source_risk_categories:'源码风险规则',six_source_risk_categories:'六类基础源码风险',
  arithmetic_and_statement_claims:'算术与语句顺序',transfer_arithmetic:'局部转账算术与账户别名',
@@ -560,7 +576,8 @@ function renderReportTools(box,id,reviewId,announcement) {
   const outcome = outcomes[result.status];
   message(outcome || label+'返回 '+(result.status || '未知状态')+'，请查看操作回执。',!outcome || !['MOCK_CONFIRMED','MOCK_MATCH','CONFIRMED','MATCH'].includes(result.status));
  }
- action('模拟存证','正在写入本地模拟账本…',()=>ledgerResult('mock-anchor','模拟存证',{
+ const related=Boolean(current?.parent_report_id||current?.supersedes_report_id);
+ action('模拟存证','正在写入本地模拟账本…',()=>ledgerResult(related?'mock-anchor-related':'mock-anchor','模拟存证',{
   MOCK_CONFIRMED:'已确认模拟存证。报告摘要已记录在本地模拟账本。',
   CONFLICT:'当前报告与本地账本中的摘要冲突，请核对报告版本。',
   UNKNOWN:'暂时无法确认模拟存证，请查看操作回执。'
@@ -947,6 +964,7 @@ if(r.quality){
 const severityOrder={critical:0,high:1,medium:2,low:3,info:4};
 const levelOf=f=>String(f.severity||'').toLowerCase();
 const ordered=[...r.findings].sort((a,b)=>(severityOrder[levelOf(a)]??5)-(severityOrder[levelOf(b)]??5));
+const readableFindings=new Set(reading.readable_finding_ids||[]);
 for(const f of ordered){
  const level=levelOf(f);
  const item=add(risks,'section',undefined,'risk-card');
@@ -963,7 +981,7 @@ for(const f of ordered){
  add(evidence,'pre',f.evidence.quote);
  add(evidence,'p',f.origin+' / '+f.evidence_kind,'muted');
  renderFindingReview(item,tags,f,loaded,reading.content_review,reference);
- const readable=findingProseReadable(r,f);
+ const readable=readableFindings.has(f.finding_id);
  if(readable){
   const fields=add(item,'dl',undefined,'risk-summary');
   for(const [label,text] of [['风险解释',f.reason],['成立前提',f.preconditions],['待复核建议',f.suggestion]]){
@@ -974,9 +992,9 @@ for(const f of ordered){
  }
  if(readable&&f.model_explanation){let d=add(item,'details');add(d,'summary','AI 发现阶段原始意见（保留用于对照）');add(d,'p','引用已校验 · 解释待复核 · 修复未验证','badge warn');add(d,'p','候选的人工确认只针对风险判断，不代表确认 AI 建议。','muted');add(d,'p',f.model_explanation.reason);add(d,'p','AI 前提：'+f.model_explanation.preconditions,'muted');add(d,'p','AI 建议：'+f.model_explanation.suggestion,'muted')}
  let a=add(item,'div',undefined,'actions');
+ const response=add(item,'p','','muted');
+ response.setAttribute('role','status');
  if($('disclosure-form')){
-  const response=add(item,'p','','muted');
-  response.setAttribute('role','status');
   const run=async(control,register)=>{
    if(register&&disclosureIdentity?.role!=='reporter'){
     $('disclosure-role').value='reporter';
@@ -1010,13 +1028,22 @@ for(const f of ordered){
   {{end}}
  }
  for(const [name,decision] of [['确认候选','CONFIRMED'],['忽略并说明理由','DISMISSED']]){
-  button(a,name,async()=>{
-   const reason=prompt('请填写人工复核理由（生成新报告，不改旧版）');
-   if(!reason) return;
-   const next=await api('/api/reports/'+id+'/reviews','POST',{finding_id:f.finding_id,decision,reason});
-   refreshLocalDisclosureReview();
-   await history();
-   await show(next.report_id);
+  const action=button(a,name,async()=>{
+   const input=prompt('请填写人工复核理由（生成一份报告修订版）');
+   if(input===null) return;
+   const reason=input.trim();
+   if(!reason){response.textContent='请填写人工复核理由。';return}
+   if(new TextEncoder().encode(reason).length>2000){response.textContent='复核理由过长，请缩短后再保存。';return}
+   action.disabled=true;
+   response.textContent='正在保存人工复核…';
+   try{
+    const next=await api('/api/reports/'+id+'/reviews','POST',{finding_id:f.finding_id,decision,reason});
+    response.textContent='已保存人工复核，可在审计历史中查看。';
+    refreshLocalDisclosureReview();
+    await history();
+    await show(next.report_id);
+   }catch{response.textContent='暂时无法打开复核结果。请先刷新审计历史，再重试。'}
+   finally{action.disabled=false}
   });
  }
  const original=loaded.findings.find(x=>x.finding_id===f.finding_id)||f;
@@ -1058,6 +1085,14 @@ function addHistoryVersions(reports) {
 
 let localSourceFiles = [], pickedScanFiles=[];
 let repairScan=null;
+const scanErrorText={
+ SCAN_PARENT_ID_INVALID:'修复前报告 ID 应为 32 位小写十六进制字符。请从时间线发起复扫，或清空该字段后发起独立扫描。',
+ SCAN_PARENT_UNAVAILABLE:'找不到或无法读取修复前报告。请从披露时间线重新发起复扫，或清空该字段后发起独立扫描。',
+ SCAN_POLICY_JSON_INVALID:'audit-policy.json 的 JSON 语法无效。请修正文件，在页面重新选择源码后重试。',
+ INPUT_OR_ANALYSIS_FAILED:'请核对 Go 源码、策略字段和所选恢复记录，再重试扫描。',
+ LIVE_MODEL_DISABLED:'本机未启用所选模型。请检查模型配置，或选择「仅静态规则」。',
+ WORKER_BUSY:'当前扫描任务较多，请等待已有任务结束后重试。'
+};
 let folderSelection = 0;
 let pickedReportFile, pickedVerifySources=[];
 let pickerEpoch=0;
@@ -1334,6 +1369,7 @@ $('scanform').onsubmit=async e=>{
  if($('scanbtn').disabled) return;
  $('scanbtn').disabled=true;
  const repair=repairScan?.parent===$('parent').value?repairScan:null;
+ if(repair) $('cancel-repair-scan').disabled=true;
  try{
   const inputMode = $('inputmode').value;
   if (inputMode === 'project' && !localSourceFiles.length) throw new Error('请选择并读取一个项目本地合约目录');
@@ -1367,8 +1403,8 @@ $('scanform').onsubmit=async e=>{
    }
   }
   throw new Error('查询超时，请刷新历史');
- }catch(e){$('status').textContent='未完成：'+(ggufErrors[e.message] || e.message)}
- finally{$('scanbtn').disabled=false}
+ }catch(e){$('status').textContent='未完成：'+(scanErrorText[e.message]||ggufErrors[e.message]||e.message)}
+ finally{$('scanbtn').disabled=false;$('cancel-repair-scan').disabled=false}
 };
 $('refresh').onclick=()=>history().catch(e=>$('status').textContent=e.message);
 const snapshotIgnoredDirs = new Set(['vendor','work','outputs','private','node_modules']);
@@ -1545,7 +1581,7 @@ const localDisclosureErrors={
  FINDING_NOT_FOUND:'当前报告中没有这条候选。',
  LOCAL_DISCLOSURE_ROLE_REQUIRED:'当前演练身份不能执行此步骤，请切换到所需角色后重试。',
  LOCAL_DISCLOSURE_FIX_REQUIRED:'请选择修复后的复扫报告。',
- LOCAL_DISCLOSURE_FIX_INVALID:'请选择关联原报告且源码已变化的复扫报告。'
+ LOCAL_DISCLOSURE_FIX_INVALID:'请选择源码已经修改、且通过本条时间线关联原报告的复扫报告。'
 };
 const disclosureRoleNames={reporter:'报告提交者',maintainer:'维护方',disclosure_admin:'披露管理员'};
 const disclosureStages={REGISTERED:'漏洞登记',ACKNOWLEDGED:'维护方确认',FIXED:'修复确认',DISCLOSED:'公开披露'};
@@ -1679,21 +1715,35 @@ if($('disclosure-identity-form')){
   risk.scrollIntoView({block:'start'});
  };
 }
-function updateFixReportChoices(){
+async function updateFixReportChoices(){
  const select=$('disclosure-timeline')?.querySelector('[data-fix-report]');
  if(!select) return;
- const previous=select.value;
- const reports=[...historyByID.values()].filter(row=>row.parent_report_id===select.dataset.originalReport&&
-  row.source_digest!==select.dataset.originalSource);
- select.replaceChildren(new Option(reports.length?'选择一份已完成的复扫报告':'暂无关联的复扫报告',''));
- for(const row of reports) select.add(new Option(historyLabel(row,row.report_id.slice(0,8)),row.report_id));
- if(reports.some(row=>row.report_id===previous)) select.value=previous;
+ if(!select.options.length) select.add(new Option('正在读取可用的复扫报告…',''));
+ const request=api('/api/disclosures/'+select.dataset.disclosure+'/repair-reports');
+ select.reportChoicesRequest=request;
+ try{
+  const reports=await request;
+  if(!select.isConnected||select.reportChoicesRequest!==request) return;
+  const previous=select.value;
+  select.replaceChildren(new Option(reports.length?'选择一份已完成的复扫报告':'暂无关联的复扫报告',''));
+  for(const row of reports){
+   const history=historyByID.get(row.report_id);
+   const choice=new Option(history?historyLabel(history,row.report_id.slice(0,8)):'报告 '+row.report_id.slice(0,8),row.report_id);
+   choice.dataset.categoryCount=String(row.same_category_count);
+   select.add(choice);
+  }
+  if(reports.some(row=>row.report_id===previous)) select.value=previous;
+ }catch{
+  if(!select.isConnected||select.reportChoicesRequest!==request) return;
+  select.replaceChildren(new Option('复扫列表读取失败，可重新查询时间线',''));
+ }
  select.dispatchEvent(new Event('change'));
 }
 function prepareRepairScan(timeline){
  if($('scanbtn').disabled||disclosureIdentity?.role!=='maintainer') return false;
  repairScan={id:timeline.id,parent:timeline.report.report_id,source:timeline.report.source_digest};
  $('parent').value=repairScan.parent;
+ $('repair-scan-notice').hidden=false;
  const original=historyByID.get(repairScan.parent);
  if(original) $('project').value=original.project_name;
  $('status').textContent='已填入修复前报告 ID。请选择修改后的源码，再点击「开始扫描」。';
@@ -1701,14 +1751,29 @@ function prepareRepairScan(timeline){
  $('inputmode').focus({preventScroll:true});
  return true;
 }
+function clearRepairScan(){
+ if(repairScan&&$('parent').value===repairScan.parent) $('parent').value='';
+ repairScan=null;
+ $('repair-scan-notice').hidden=true;
+}
+$('parent').addEventListener('input',()=>{
+ if(repairScan&&$('parent').value!==repairScan.parent) clearRepairScan();
+});
+$('cancel-repair-scan').onclick=()=>{
+ clearRepairScan();
+ $('status').textContent='已退出修复复扫，可以发起独立扫描。';
+ $('inputmode').focus();
+};
 function finishRepairScan(repair,report){
+ const select=$('disclosure-timeline').querySelector('[data-fix-report]');
  if(!report||report.parent_report_id!==repair.parent||report.source_digest===repair.source){
-  $('status').textContent='已保存本次扫描。请选择源码有变化的修复版，并保留修复前报告 ID 后再扫描。';
+  const note='已保存本次扫描。请选择源码有变化的修复版，并保留修复前报告 ID 后再扫描。';
+  $('status').textContent=note;
+  if(select?.dataset.disclosure===repair.id) select.closest('.disclosure-next').querySelector('[data-repair-status]').textContent=note;
   return;
  }
- if(repairScan===repair) repairScan=null;
+ if(repairScan===repair) clearRepairScan();
  const status=$('status');
- const select=$('disclosure-timeline').querySelector('[data-fix-report]');
  status.textContent='已生成关联复扫报告。请核对结果，再由维护方确认。';
  button(status,'返回修复确认',async()=>{
   if(select?.isConnected&&select.dataset.disclosure===repair.id) select.focus();
@@ -1866,12 +1931,18 @@ function renderLocalTimeline(timeline,result,refresh){
    const label=add(editor,'label','修复后的复扫报告');
    fixSelect=add(label,'select');
    fixSelect.dataset.fixReport='';
-   fixSelect.dataset.originalReport=result.report.report_id;
-   fixSelect.dataset.originalSource=result.report.source_digest;
    fixSelect.dataset.disclosure=result.id;
    const actions=add(editor,'div',undefined,'actions');
    const preview=repairReportButton(actions,'查看所选复扫报告',()=>({report_id:fixSelect.value}),status);
-   fixSelect.onchange=()=>{preview.disabled=!fixSelect.value;};
+   const comparison=add(editor,'p','','badge warn');
+   comparison.hidden=true;
+   fixSelect.onchange=()=>{
+    preview.disabled=!fixSelect.value;
+    const count=Number(fixSelect.selectedOptions[0]?.dataset.categoryCount||0);
+    comparison.hidden=count===0;
+    comparison.textContent=count?'复扫仍有 '+count+' 项 '+result.category+' 候选。请核对它们是否包含原风险。':'';
+   };
+   preview.disabled=true;
    button(actions,'扫描修复后源码',async()=>prepareRepairScan(result));
    const example=button(actions,'用合成修复示例生成报告',async()=>{});
    example.hidden=true;
@@ -1981,7 +2052,7 @@ if (disclosureForm) {
     } catch (error) {
       if(epoch===timelineEpoch) status.textContent = error.message==='DISCLOSURE_NOT_FOUND'
        ? '所查账本尚无此编号的登记记录。{{if .LocalDisclosureEnabled}}可返回对应风险卡片点击「本地登记」。{{else}}可查看预载演示记录。{{end}}'
-       : '查询失败 · ' + error.message;
+       : error.message==='SESSION_REQUIRED'?'工作台会话已失效，请刷新浏览器页面。':'查询失败 · ' + error.message;
     } finally {
       if(epoch===timelineEpoch) submit.disabled = false;
     }

@@ -51,3 +51,5 @@ r13 增补 8 份标记为 SYNTHETIC_ENGINEERING_FIXTURE 的源码样例，分别
 | 多类 | [risk-mixed-overview](risk-mixed-overview/) | 6 | CM-G01 × 2、CM-G02、CM-G03、CM-G05 × 2 |
 
 所有样例的机器可读验收清单见 [静态样例清单](risk-fixture-manifest.json)。
+
+[repair-mixed-clock-number](repair-mixed-clock-number/) 与 `risk-mixed-clock-number` 配对。修复样例显式接收业务时间并返回数值解析错误，静态复扫为 0 项候选。可从该合成案例的本地披露时间线发起修复复扫。

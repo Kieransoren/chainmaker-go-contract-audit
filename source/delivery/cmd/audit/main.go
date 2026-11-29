@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -84,6 +85,9 @@ func run() int {
 		c := modelConfig(selected)
 		r, e := audit.Run(ctx, store, audit.Request{Path: *p, Project: *name, Version: *version, Parent: *parent, Mode: *mode, Model: c, CheckpointID: *checkpoint, ResumeCheckpoint: *resume})
 		if e != nil {
+			if strings.Contains(e.Error(), "policy duplicate or invalid JSON:") {
+				return fail(fmt.Errorf("audit-policy.json contains invalid JSON or duplicate keys"))
+			}
 			return fail(e)
 		}
 		viewStart := time.Now()
@@ -395,8 +399,9 @@ func run() int {
 				return fail(err)
 			}
 		}
-		fmt.Printf("BYNS local audit: http://%s (local model=%s; dedicated chain=%s)\n", *addr, *localModel, *chainContract)
-		if e := web.Listen(*addr, s); e != nil {
+		if e := web.Listen(*addr, s, func(bound string) {
+			fmt.Printf("BYNS local audit: http://%s (local model=%s; dedicated chain=%s)\n", bound, *localModel, *chainContract)
+		}); e != nil {
 			return fail(e)
 		}
 		return 0
