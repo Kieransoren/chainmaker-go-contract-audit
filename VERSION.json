@@ -2,19 +2,19 @@
   "build": "R91",
   "scope": "ENGINEERING_PROTOTYPE",
   "platform": "linux-amd64",
-  "binary_sha256": "e46cd6ae9990de091297ec9efbce8d9212e9fc07dc8de933bc3a78045725334b",
+  "binary_sha256": "5b9516f15df7130cd041d1ab3c96de72cf253f4dea19351ac5926423b58f1e67",
   "synthetic_case_count": 4,
   "real_case_required": false,
   "ruleset_version": "0.5.0-detection-r80",
   "rule_digest": "f345d8ce2e6b20cc7fb077e8544b4413abc2c5f0e8c190c75d5920cab40a66b9",
   "engine_source_digest": "7d397c3640417147c13158c65cfce5264475cae169f81c0595cf4c03570a6524",
-  "package_revision": "r26-chain",
+  "package_revision": "r27-local-chain",
   "baseline_acceptance_binary_sha256": "80ca7528bacfdfb61323a59bf82cd3e8a1b70abced077b14dbb081c6596b1956",
-  "workbench_acceptance": "evidence/workbench-r26-chain-switch.json",
-  "previous_package_binary_sha256": "eff2fe72df0cb380b4f1343cfb8e0a3f1fd4008022d364e8e683fa5e0a009dd6",
+  "workbench_acceptance": "evidence/workbench-r27-local-chain.json",
+  "previous_package_binary_sha256": "e46cd6ae9990de091297ec9efbce8d9212e9fc07dc8de933bc3a78045725334b",
   "local_model_runtime": "llama.cpp b12719",
   "local_model_acceptance": "evidence/workbench-r08.json",
-  "previous_workbench_acceptance": "evidence/workbench-r23.json",
+  "previous_workbench_acceptance": "evidence/workbench-r26-chain-switch.json",
   "toolchain": "Go 1.18.10",
   "source_url": "https://github.com/Kieransoren/chainmaker-go-contract-audit",
   "example_counts": {
@@ -23,7 +23,7 @@
     "risk_regression_contracts": 8,
     "repair_regression_contracts": 1
   },
-  "base_package_revision": "r25-chain",
+  "base_package_revision": "r26-chain",
   "fixture_acceptance": "examples/risk-fixture-manifest.json",
   "online_disclosure": {
     "backend": "chainmaker-sdk",
@@ -32,13 +32,24 @@
     "sdk_bridge": "build/chain-sdk-linux",
     "sdk_bridge_sha256": "e31789378df3624db65e512ff0aedd28f250e04ffcdf7a4fb7243dd764d61289",
     "offline_demo_enabled_by_default": true,
-    "external_sdk_config_required": true,
+    "external_sdk_config_required": false,
     "contract_label": "chain/audit-disclosure-registry.7z",
     "contract_package_sha256": "d102731792b632239d018eb5ad29b8f4dbe21e3ac996e51353de765ae7f8c494",
     "readback_evidence": "evidence/workbench-r25-chain.json",
     "workbench_ledger_selector": true,
-    "switch_verification": "evidence/workbench-r26-chain-switch.json"
+    "switch_verification": "evidence/workbench-r26-chain-switch.json",
+    "local_four_node_deployment": true,
+    "local_deployment_scripts": [
+      "start-local-chain.sh",
+      "start-local-chain.ps1"
+    ],
+    "existing_chain_config_supported": true,
+    "local_deployment_verification": "evidence/workbench-r27-local-chain.json",
+    "bundled_local_deployment_tools": {
+      "build/disclosure-acceptance-linux": "5245522d9e26a710f156ef1b944553a8f4502bf029d71da1925d105f1178d7b5",
+      "build/chainmaker-cryptogen-linux": "cc5577478d2d43d688e8570c2b03b918c4fb23e8d80201e188690111c84122e7"
+    }
   },
-  "source_base_commit": "459324aaa5ad2edb32d549bec38fb8ff4de06363",
+  "source_base_commit": "57f687f6d6a8aa8055452cb4dd28408642c015ad",
   "audit_engine_base_tag": "r91-r23"
 }

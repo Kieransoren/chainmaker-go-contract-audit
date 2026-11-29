@@ -1,0 +1,12 @@
+{
+  "content_review_status": "NOT_REVIEWED",
+  "schema": "delivery-reading-view/4",
+  "runtime_variant": "delivery-shell-r04-chain-bound-r02",
+  "report_id": "0d7e919aac76383bb9916ce3f8eccd1c",
+  "report_sha256": "7737fc5859f603968054acd1376b75a7e6bc2e6da58944f4f08aa5edfb8e53b6",
+  "source_digest": "403ab708766c8447fa4881222b595cadbca6b92b387b84775fa6acb184a25f8c",
+  "engine_source_digest": "c18236f491de77b20a457fb2279730997cd61418d4508ce29442db076a4fef18",
+  "parent_report_id": "a9bf0349834ee568172f44335892e166",
+  "markdown_sha256": "59115b53cb51ffb706d3362a1b3501cf2e6cdf1cf2c81e24afbc2602cae4d889",
+  "scope": "Derived view quarantines rejected/unresolved or unbound model prose in diagnostic history; immutable raw JSON retains all originals. Machine-gate passage is not semantic approval or tested contract repair."
+}

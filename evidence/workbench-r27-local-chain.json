@@ -1,0 +1,126 @@
+{
+  "status": "PASS",
+  "package_revision": "r27-local-chain",
+  "environment": "Windows x64, WSL2 Ubuntu-22.04 amd64, Docker Desktop Linux Engine 29.8.2, Compose v5.5.1",
+  "scenarios": {
+    "new_chains_created": 2,
+    "active_nodes_per_chain": 4,
+    "docker_go_vms_per_chain": 4,
+    "old_deployment_reused_after_stop_start": true,
+    "distinct_ca_certificates": true,
+    "distinct_tx_ids": true,
+    "distinct_block_hashes": true,
+    "public_checkout_build": "fresh checkout with pre-existing Go module cache",
+    "first_run_images": "official pinned images present in local Docker cache"
+  },
+  "deployments": [
+    {
+      "entry": "PowerShell_5.1_bundled",
+      "nodes_with_matching_record_and_report_hashes": 4,
+      "disclosure_id": "1930918b0b0c45663e45656f7411193651a6c5c3af205bdba1df6b68191750f1",
+      "deployment_height": 1,
+      "stages": [
+        {
+          "tx_id": "c21c2aba632943fd0c2de1404e6664dc689b9f46b284ee61224e2a768e0273b4",
+          "block_height": 6,
+          "block_hash": "45c6a7a39103543bec6b04b7425cd8c0dde28842cd76a9828ada745b66c33d8e",
+          "block_timestamp": 1795945783,
+          "state": "REGISTERED",
+          "signing_role": "reporter"
+        },
+        {
+          "tx_id": "cb9cf39f988e23518176e08851876bed1ab805d1dbbc1ea88455f5daa0655245",
+          "block_height": 7,
+          "block_hash": "29cff18f65a0349636eea968dc384397f975295bbc99c54bd3d7f1ab72bf581d",
+          "block_timestamp": 1795945784,
+          "state": "ACKNOWLEDGED",
+          "signing_role": "maintainer"
+        },
+        {
+          "tx_id": "65e7162aec466ed1baf82ee1d7a290aefbae8cf485aa157ddb91d5fe32baad8a",
+          "block_height": 9,
+          "block_hash": "1189f7c8d9467319aec064fa16ce7535da2852bcd3fd1fdbf53f050bc3caa9cf",
+          "block_timestamp": 1795945786,
+          "state": "FIXED",
+          "signing_role": "maintainer"
+        },
+        {
+          "tx_id": "ee16b2ff4f55b171859bfbe89a97cf2ce0d9a3bbe4e6e9b5d45a99da0a84d903",
+          "block_height": 10,
+          "block_hash": "be9e5045532434c25a88496b6160cd72ff7ea1df25fdbbe682e3a6f839c4db6b",
+          "block_timestamp": 1795945788,
+          "state": "DISCLOSED",
+          "signing_role": "disclosure_admin"
+        }
+      ],
+      "verified_reports": [
+        "a9bf0349834ee568172f44335892e166",
+        "0d7e919aac76383bb9916ce3f8eccd1c"
+      ]
+    },
+    {
+      "entry": "Bash_from_public_checkout",
+      "nodes_with_matching_record_and_report_hashes": 4,
+      "disclosure_id": "1930918b0b0c45663e45656f7411193651a6c5c3af205bdba1df6b68191750f1",
+      "deployment_height": 1,
+      "stages": [
+        {
+          "tx_id": "bf266106932b82ff69377246e970123ac9d94ccf3067c684bf4da5b21b790540",
+          "block_height": 6,
+          "block_hash": "83a11b0ff017cb357112baf41695d79c70e148536f7c7ef3fcd89e64a44216db",
+          "block_timestamp": 1795945909,
+          "state": "REGISTERED",
+          "signing_role": "reporter"
+        },
+        {
+          "tx_id": "ecac489b3fc654cab58046bfaddd5d2baa45151eeb39b1418b60d8beb89aff62",
+          "block_height": 7,
+          "block_hash": "d72fc7b0551d4d4dd7eaf8ba8c6706921d7805ae9d991dc3e40546f6200d5085",
+          "block_timestamp": 1795945910,
+          "state": "ACKNOWLEDGED",
+          "signing_role": "maintainer"
+        },
+        {
+          "tx_id": "0bfb2c65d67231cacf6540b1a24c5334bf498b984bbf59b01ba1d74085ee7ad3",
+          "block_height": 9,
+          "block_hash": "38406ce96a7c397c91b2865229d5f990de52ec9e152be2ac324a5a4cce0c3741",
+          "block_timestamp": 1795945913,
+          "state": "FIXED",
+          "signing_role": "maintainer"
+        },
+        {
+          "tx_id": "cface9914039110bf09f68eb60863f62db7677ad9db7167ca7c794c83a6ad189",
+          "block_height": 10,
+          "block_hash": "847957f58ee9d2cabc2e575b73457483d36094c34cda422200907bc63a244345",
+          "block_timestamp": 1795945914,
+          "state": "DISCLOSED",
+          "signing_role": "disclosure_admin"
+        }
+      ],
+      "verified_reports": [
+        "a9bf0349834ee568172f44335892e166",
+        "0d7e919aac76383bb9916ce3f8eccd1c"
+      ]
+    }
+  ],
+  "delivery_go_unit_tests": "PASS",
+  "browser": {
+    "status": "PASS",
+    "online_to_offline_to_online": true,
+    "same_browser_tab": true,
+    "online_report_verification": "MATCH",
+    "offline_demo_used_local_reader": true,
+    "kept_last_online_disclosure_id": true,
+    "local_role_form_available_offline": true,
+    "repaired_report_opened_and_verified": true,
+    "heights": [
+      6,
+      7,
+      9,
+      10
+    ],
+    "online_timeline_source": "chainmaker-sdk",
+    "chain_writes": 0,
+    "original_report_opened_from_timeline": true
+  }
+}

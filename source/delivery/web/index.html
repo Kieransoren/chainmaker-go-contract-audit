@@ -1852,10 +1852,10 @@ async function loadRepairExample(button,timeline,status){
   // The manual scan stays available if the optional example lookup fails.
  }
 }
-function repairReportButton(parent,label,selection,status){
+function linkedReportButton(parent,label,selection,status,reportName="复扫报告"){
  return button(parent,label,async()=>{
   const report=selection();
-  if(!report?.report_id){status.textContent='请先选择一份复扫报告。';return}
+  if(!report?.report_id){status.textContent='请先选择一份'+reportName+'。';return}
   try{
    if(report.report_hash){
     const binding=await api('/api/reports/'+report.report_id+'/content-review');
@@ -1868,9 +1868,9 @@ function repairReportButton(parent,label,selection,status){
    title.tabIndex=-1;
    title.focus({preventScroll:true});
    title.scrollIntoView({block:'start'});
-   status.textContent='已打开复扫报告。';
+   status.textContent='已打开'+reportName+'。';
   }catch(error){
-   status.textContent='无法打开复扫报告 · '+error.message;
+   status.textContent='无法打开'+reportName+' · '+error.message;
   }
  });
 }
@@ -1945,7 +1945,7 @@ function renderLocalTimeline(timeline,result,refresh){
   if(event.fix_report){
    add(row,'p','复扫报告 '+event.fix_report.report_id,'muted');
    const repairStatus=add(row,'p','','muted');repairStatus.setAttribute('role','status');
-   repairReportButton(row,'打开修复后报告',()=>event.fix_report,repairStatus);
+   linkedReportButton(row,'打开修复后报告',()=>event.fix_report,repairStatus);
   }
  }
  const step=next[result.state];
@@ -1968,7 +1968,7 @@ function renderLocalTimeline(timeline,result,refresh){
    fixSelect.dataset.fixReport='';
    fixSelect.dataset.disclosure=result.id;
    const actions=add(editor,'div',undefined,'actions');
-   const preview=repairReportButton(actions,'查看所选复扫报告',()=>({report_id:fixSelect.value}),status);
+   const preview=linkedReportButton(actions,'查看所选复扫报告',()=>({report_id:fixSelect.value}),status);
    const comparison=add(editor,'p','','badge warn');
    comparison.hidden=true;
    fixSelect.onchange=()=>{
@@ -2100,6 +2100,12 @@ if (disclosureForm) {
       }
       add(timeline, 'p', '披露事件编号 '+id);
       add(timeline, 'p', '原报告摘要 ' + result.report.report_hash);
+      if (result.backend==='chainmaker-sdk') {
+        const actions=add(timeline,'div',undefined,'actions');
+        const status=add(timeline,'p','','muted');
+        status.setAttribute('role','status');
+        linkedReportButton(actions,'打开关联报告',()=>result.report,status,'原报告');
+      }
       add(timeline, 'p', '规则 ' + result.report.ruleset_id + ' / ' + result.report.ruleset_version + ' · ' + result.report.rule_digest);
       const ruleStatus = {MATCH: '规则摘要一致', MISMATCH: '规则身份或摘要不一致', UNVERIFIED: '尚未核验规则'};
       add(timeline, 'p', (ruleStatus[result.rule_status] || result.rule_status) +
@@ -2116,7 +2122,17 @@ if (disclosureForm) {
           add(row, 'p', '区块回执待核验。');
         }
         add(row, 'p', '证据摘要 ' + step.evidence_digest);
-        if (step.fix_report_id) add(row, 'p', '修复报告 ' + step.fix_report_id);
+        if (step.fix_report_id) {
+          add(row,'p','修复报告 '+step.fix_report_id);
+          if (result.backend==='chainmaker-sdk'&&step.block) {
+            const actions=add(row,'div',undefined,'actions');
+            const status=add(row,'p','','muted');
+            status.setAttribute('role','status');
+            linkedReportButton(actions,'打开修复后报告',()=>({
+              report_id:step.fix_report_id,report_hash:step.evidence_digest
+            }),status);
+          }
+        }
       }
       if (result.public_brief) {
         add(timeline, 'h3', '公开说明');

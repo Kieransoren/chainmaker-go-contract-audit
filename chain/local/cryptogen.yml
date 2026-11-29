@@ -1,0 +1,31 @@
+crypto_config:
+  - domain: chainmaker.org
+    host_name: audit-demo-org
+    count: 4
+    pk_algo: ecc_p256
+    ski_hash: sha256
+    tls_mode: 0
+    location: &location
+      country: CN
+      locality: Beijing
+      province: Beijing
+    specs: &specs
+      expire_year: 5
+      sans: [chainmaker.org, localhost, 127.0.0.1]
+    ca:
+      location: *location
+      specs: *specs
+    node:
+      - type: consensus
+        count: 1
+        location: *location
+        specs: *specs
+    user:
+      - type: admin
+        count: 1
+        location: *location
+        expire_year: 5
+      - type: client
+        count: 2
+        location: *location
+        expire_year: 5

@@ -1,0 +1,102 @@
+{
+  "report_id": "0d7e919aac76383bb9916ce3f8eccd1c",
+  "schema_version": "1.0",
+  "report_revision": 1,
+  "parent_report_id": "a9bf0349834ee568172f44335892e166",
+  "project_name": "de5d2fcec0f5",
+  "business_version": "r04-repaired",
+  "generated_at": "2026-11-24T15:18:20.023274941Z",
+  "engine_version": "0.5.0",
+  "engine_source_digest": "c18236f491de77b20a457fb2279730997cd61418d4508ce29442db076a4fef18",
+  "delivery_build": "unified-audit-v2.4.4-delivery-r09-delegation-r04-store-r02",
+  "ruleset_id": "chainmaker-go",
+  "ruleset_version": "0.4.2",
+  "rule_digest": "7c0162c97735c572dbb2c730ef3147beda6163dd49e2ebc029f0d9789dc21df1",
+  "prompt_digest": "15345725184e2ae3144943d9d161aeff0265d2ee28f361056c1a41be749b4bc3",
+  "source_digest": "403ab708766c8447fa4881222b595cadbca6b92b387b84775fa6acb184a25f8c",
+  "source_manifest": {
+    "version": "source-manifest/1.0",
+    "files": [
+      {
+        "path": "audit-policy.json",
+        "size": 54,
+        "sha256": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0"
+      },
+      {
+        "path": "entry.go",
+        "size": 520,
+        "sha256": "f3f24a629379659a792418f53b96b791a70fc724737399d157d56b3661caa39e"
+      },
+      {
+        "path": "go.mod",
+        "size": 103,
+        "sha256": "1f68ad0a491c891f46dd83aefae7bea73c95308705f9a2c934a038b04403c3f4"
+      },
+      {
+        "path": "service.go",
+        "size": 423,
+        "sha256": "d232c43df42f9eaa323c62a8adda612f91ab883a283acf1ba9969db354464169"
+      },
+      {
+        "path": "storage.go",
+        "size": 351,
+        "sha256": "51809536f4afb8ea9ec0dfd55f1a325a18817b01e9580dada48d4e6994e68b4c"
+      }
+    ]
+  },
+  "mode": "rule",
+  "ai_status": "OFF",
+  "analysis_status": "PATTERN_SCAN_COMPLETE",
+  "gate": "REVIEW_REQUIRED",
+  "coverage": [
+    {
+      "category": "CM-G01",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G02",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G03",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G04",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G05",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G06",
+      "status": "NEEDS_POLICY",
+      "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+    }
+  ],
+  "findings": [],
+  "alerts": [],
+  "diagnostics": [],
+  "review_snapshot": [],
+  "model_usage": {
+    "provider": "",
+    "model": "",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "requests": 0,
+    "latency_ms": 0,
+    "cost_estimate_cny": 0,
+    "cost_known": false,
+    "price_source": ""
+  },
+  "stage_ms": {
+    "rules": 0,
+    "snapshot": 26
+  }
+}

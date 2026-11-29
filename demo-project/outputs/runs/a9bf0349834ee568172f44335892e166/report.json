@@ -1,0 +1,774 @@
+{
+  "report_id": "a9bf0349834ee568172f44335892e166",
+  "schema_version": "1.0",
+  "report_revision": 1,
+  "project_name": "de5d2fcec0f5",
+  "business_version": "before",
+  "generated_at": "2026-11-22T08:45:00.0395123Z",
+  "engine_version": "unified-audit-v2.4.4",
+  "engine_source_digest": "c18236f491de77b20a457fb2279730997cd61418d4508ce29442db076a4fef18",
+  "delivery_build": "unified-audit-v2.4.4-delivery-r09-delegation-r04-store-r02",
+  "ruleset_id": "chainmaker-go",
+  "ruleset_version": "0.4.2",
+  "rule_digest": "7c0162c97735c572dbb2c730ef3147beda6163dd49e2ebc029f0d9789dc21df1",
+  "prompt_digest": "ca9c884897a3186205005ddf8d7ee7e71fc78b0e7614f76caec3ddc3719c720e",
+  "source_digest": "1744c069cf9194f9765ed6bf83cd8e272a8ec9f904da615780e77e1a924a5448",
+  "source_manifest": {
+    "version": "source-manifest/1.0",
+    "files": [
+      {
+        "path": "audit-policy.json",
+        "size": 54,
+        "sha256": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0"
+      },
+      {
+        "path": "entry.go",
+        "size": 520,
+        "sha256": "f3f24a629379659a792418f53b96b791a70fc724737399d157d56b3661caa39e"
+      },
+      {
+        "path": "go.mod",
+        "size": 103,
+        "sha256": "1f68ad0a491c891f46dd83aefae7bea73c95308705f9a2c934a038b04403c3f4"
+      },
+      {
+        "path": "service.go",
+        "size": 423,
+        "sha256": "d232c43df42f9eaa323c62a8adda612f91ab883a283acf1ba9969db354464169"
+      },
+      {
+        "path": "storage.go",
+        "size": 319,
+        "sha256": "55d9fa7490bd1c9d2ed63eca1a53d1472428683ce75ab31dfaeaaceaf6aa6417"
+      }
+    ]
+  },
+  "mode": "audit",
+  "ai_status": "OK",
+  "analysis_status": "PATTERN_SCAN_COMPLETE",
+  "gate": "REVIEW_REQUIRED",
+  "coverage": [
+    {
+      "category": "CM-G01",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G02",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G03",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G04",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G05",
+      "status": "EXECUTED",
+      "note": "AST patterns only; no general control/data-flow proof"
+    },
+    {
+      "category": "CM-G06",
+      "status": "NEEDS_POLICY",
+      "note": "provide protected_methods in audit-policy.json; public writes are not automatically vulnerabilities"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "62fe6d63a3a0259c00ae0412",
+      "category": "CM-G04",
+      "title": "AI 补充候选（待人工复核）",
+      "severity": "Medium",
+      "origin": "LLM",
+      "evidence_kind": "HEURISTIC",
+      "function": "",
+      "evidence": {
+        "file": "storage.go",
+        "start_byte": 140,
+        "end_byte": 318,
+        "start_line": 3,
+        "end_line": 3,
+        "quote": "func persist(key,value string)protogo.Response{err:=chain.Instance.PutState(\"records\",key,value);if err!=nil{chain.Instance.Log(err.Error())};return chain.Success([]byte(value))}"
+      },
+      "observed_fact": "source quote verified; semantic claim unproven",
+      "reason": "PutState 在 storage.go:3 调用 SDK。返回非 nil 错误时，源码先求值该错误的 Error()，再调用 Log 记录它。假设 Error()、Log 及响应构造均正常返回，这条分支会继续到 storage.go:3 的 Success 响应，没有把 SDK 错误返回给调用方。该证据只说明源码的错误传播；实际状态应用与链上提交结果均待核验。",
+      "preconditions": "进入所示函数且该 SDK 写调用正常返回非 nil 错误。错误的 Error() 求值、Log 调用及 Success 响应构造均正常返回时，源码可向调用方返回成功响应，没有转发该错误。链上状态效果需要另外核验。",
+      "suggestion": "在 persist 中检查 PutState 返回的 err，若 err != nil 则返回 chain.Error(err.Error()) 或等价失败响应，仅在 err == nil 时返回 chain.Success([]byte(value))；保留原有 key/value 语义不变。",
+      "review_state": "UNREVIEWED",
+      "fix_verification": "UNVERIFIED"
+    }
+  ],
+  "alerts": [
+    {
+      "alert_id": "a9bf0349834ee568172f44335892e166-62fe6d63a3a0259c00ae0412",
+      "finding_id": "62fe6d63a3a0259c00ae0412",
+      "priority": "P2",
+      "status": "UNREVIEWED"
+    }
+  ],
+  "diagnostics": [],
+  "review_snapshot": [],
+  "model_usage": {
+    "provider": "deepseek-official",
+    "model": "deepseek-flash",
+    "input_tokens": 10776,
+    "output_tokens": 538,
+    "requests": 2,
+    "latency_ms": 6187,
+    "cost_estimate_cny": 0,
+    "cost_known": false,
+    "price_source": "https://api-docs.deepseek.com/quick_start/pricing/ checked 2026-10-25; USD peak/cache-miss upper estimate, not actual billing or a CNY quote",
+    "cost_estimate_usd": 0.0038783999999999997,
+    "cost_known_usd": true
+  },
+  "stage_ms": {
+    "candidate_review": 2763,
+    "discovery": 3466,
+    "quality_gate": 0,
+    "snapshot": 25,
+    "static": 0,
+    "workflow_before_save": 6264
+  },
+  "quality": {
+    "effect_scope_policy": "source-effect-evidence-scope/1.0",
+    "host_effect_scopes": [
+      {
+        "scope_id": "es_b2eeba57eb35afdce45d845318468937587048e7fae8aca28d755f6eb1717680",
+        "actor": "HOST_SOURCE_SCOPE_VERIFIER",
+        "policy": "source-effect-evidence-scope/1.0",
+        "source_digest": "1744c069cf9194f9765ed6bf83cd8e272a8ec9f904da615780e77e1a924a5448",
+        "business_policy_sha256": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+        "sdk_reference_sha256": "2d0475f4a0b68a270a7b6e4463f91256bc3259bd76b88ff0534046f26a8a8a24",
+        "finding_fields_sha256": "1aab615bc1303e5a09f9838c231256cfc258d6aaf1d020acbf61827b0b0a102b",
+        "source_binding": "VALIDATED_LOCATION_ONLY",
+        "sdk_condition": "UNRESOLVED",
+        "sdk_execution": "NOT_OBSERVED",
+        "ledger_commit": "NOT_OBSERVED",
+        "prose_semantics": "UNVERIFIED",
+        "patch_execution": "NOT_TESTED"
+      }
+    ],
+    "host_source_repair244": {
+      "actor": "HOST_VERIFIED_FIELD_REPAIR",
+      "policy": "source-proved-field-repair/full-gate-revalidation/1.0",
+      "source_digest": "1744c069cf9194f9765ed6bf83cd8e272a8ec9f904da615780e77e1a924a5448",
+      "business_policy_digest": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+      "raw_model_review_sha256": "8367bc925a8fb9b4a2e9e2a1adabb3b90cff81a2198780e760858da0d46e11d1",
+      "attempts": [
+        {
+          "candidate_id": "candidate-0001",
+          "status": "APPLIED_FULL_GATE_CONTENT_REVIEW_REQUIRED",
+          "checks_before": [],
+          "unapproved_resolved_model_decision": {
+            "candidate_id": "candidate-0001",
+            "disposition": "revise",
+            "basis": "源码 storage.go 中 persist 调用 chain.Instance.PutState(\"records\",key,value) 后，仅以 chain.Instance.Log(err.Error()) 记录非 nil 错误，随后无条件 return chain.Success([]byte(value))，未将 PutState 的 SDK 错误传播给调用方，符合 CM-G04 丢弃状态 SDK 操作错误。但原 reason 断言“成功响应可能在状态未持久化时返回”属于未证实的应用效果推断：非 nil 错误并不必然意味着写入未生效，且未观察到 SDK 执行或链上提交/回滚，故该句需修正为仅描述错误被丢弃、调用方无法感知失败这一源码可证事实。",
+            "patch": {
+              "reason": "persist 调用 chain.Instance.PutState(\"records\",key,value) 写入业务数据后，仅用 chain.Instance.Log(err.Error()) 记录非 nil 错误，随后无条件 return chain.Success([]byte(value))。PutState 的 SDK 错误未被检查也未传播，调用方无法感知写入失败，属于丢弃状态 SDK 操作错误；源码未证明该错误是否已部分应用或链上回滚，故不据此断言状态一定未持久化。"
+            }
+          },
+          "host_field_decision": {
+            "candidate_id": "candidate-0001",
+            "disposition": "revise",
+            "basis": "源码 storage.go 中 persist 调用 chain.Instance.PutState(\"records\",key,value) 后，仅以 chain.Instance.Log(err.Error()) 记录非 nil 错误，随后无条件 return chain.Success([]byte(value))，未将 PutState 的 SDK 错误传播给调用方，符合 CM-G04 丢弃状态 SDK 操作错误。但原 reason 断言“成功响应可能在状态未持久化时返回”属于未证实的应用效果推断：非 nil 错误并不必然意味着写入未生效，且未观察到 SDK 执行或链上提交/回滚，故该句需修正为仅描述错误被丢弃、调用方无法感知失败这一源码可证事实。",
+            "patch": {
+              "source_fields242": [
+                {
+                  "field": "preconditions",
+                  "template_id": "hf244_c88fd704759a75a50432015358869b9d"
+                },
+                {
+                  "field": "reason",
+                  "template_id": "hf244_08f60c9f04e7513aedeefb533976f7e9"
+                }
+              ]
+            }
+          },
+          "source_fields": [
+            "preconditions",
+            "reason"
+          ]
+        }
+      ],
+      "duration_ms": 3,
+      "model_calls_added": 0,
+      "scope": "Only failed local source-fact fields or the paired explanation and conditions of one closed effect proof may change. Original model output is retained. Other content remains UNREVIEWED; patches NOT_TESTED. No model, source, SDK or chain execution."
+    },
+    "source_closed_value_flows": {
+      "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+      "scope": "Bounded supplied-source analysis: at most64 Go files/256KiB/128 functions, closed shapes only. Absence of a witness is unknown, not a vulnerability or safety verdict.",
+      "policy": "closed-source-value-flow/1.2",
+      "source_digest": "1744c069cf9194f9765ed6bf83cd8e272a8ec9f904da615780e77e1a924a5448",
+      "business_policy_digest": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+      "witnesses": []
+    },
+    "source_native_transfer_stages": {
+      "version": "native-transfer-stages/1.0",
+      "source_digest": "1744c069cf9194f9765ed6bf83cd8e272a8ec9f904da615780e77e1a924a5448",
+      "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+      "traces": [],
+      "unsupported_functions": [
+        {
+          "function": "InitContract",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 196,
+            "end_byte": 270,
+            "start_line": 5,
+            "end_line": 5,
+            "quote": "func(c *Contract)InitContract()protogo.Response{return chain.Success(nil)}"
+          },
+          "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+        },
+        {
+          "function": "UpgradeContract",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 271,
+            "end_byte": 348,
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "func(c *Contract)UpgradeContract()protogo.Response{return chain.Success(nil)}"
+          },
+          "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+        },
+        {
+          "function": "InvokeContract",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 349,
+            "end_byte": 519,
+            "start_line": 7,
+            "end_line": 7,
+            "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{switch method{case \"record\":return execute(chain.Instance.GetArgs());default:return chain.Error(\"method\")}}"
+          },
+          "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+        },
+        {
+          "function": "execute",
+          "function_evidence": {
+            "file": "service.go",
+            "start_byte": 312,
+            "end_byte": 422,
+            "start_line": 4,
+            "end_line": 4,
+            "quote": "func execute(args map[string][]byte)protogo.Response{return persist(string(args[\"key\"]),string(args[\"body\"]))}"
+          },
+          "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+        },
+        {
+          "function": "persist",
+          "function_evidence": {
+            "file": "storage.go",
+            "start_byte": 140,
+            "end_byte": 318,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func persist(key,value string)protogo.Response{err:=chain.Instance.PutState(\"records\",key,value);if err!=nil{chain.Instance.Log(err.Error())};return chain.Success([]byte(value))}"
+          },
+          "reason": "Outside bounded direct parse/read/guard/one increment/two updates/two checked writes/Success language; no stage proof"
+        }
+      ]
+    },
+    "source_sdk_success_paths": {
+      "version": "source-sdk-success-path/1.0",
+      "source_digest": "1744c069cf9194f9765ed6bf83cd8e272a8ec9f904da615780e77e1a924a5448",
+      "status": "BOUNDED_SOURCE_ANALYSIS_ONLY",
+      "paths": [],
+      "unsupported_functions": [
+        {
+          "function": "Contract.InitContract",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 196,
+            "end_byte": 270,
+            "start_line": 5,
+            "end_line": 5,
+            "quote": "func(c *Contract)InitContract()protogo.Response{return chain.Success(nil)}"
+          },
+          "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+        },
+        {
+          "function": "Contract.UpgradeContract",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 271,
+            "end_byte": 348,
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "func(c *Contract)UpgradeContract()protogo.Response{return chain.Success(nil)}"
+          },
+          "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+        },
+        {
+          "function": "Contract.InvokeContract",
+          "function_evidence": {
+            "file": "entry.go",
+            "start_byte": 349,
+            "end_byte": 519,
+            "start_line": 7,
+            "end_line": 7,
+            "quote": "func(c *Contract)InvokeContract(method string)protogo.Response{switch method{case \"record\":return execute(chain.Instance.GetArgs());default:return chain.Error(\"method\")}}"
+          },
+          "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+        },
+        {
+          "function": "execute",
+          "function_evidence": {
+            "file": "service.go",
+            "start_byte": 312,
+            "end_byte": 422,
+            "start_line": 4,
+            "end_line": 4,
+            "quote": "func execute(args map[string][]byte)protogo.Response{return persist(string(args[\"key\"]),string(args[\"body\"]))}"
+          },
+          "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+        },
+        {
+          "function": "persist",
+          "function_evidence": {
+            "file": "storage.go",
+            "start_byte": 140,
+            "end_byte": 318,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func persist(key,value string)protogo.Response{err:=chain.Instance.PutState(\"records\",key,value);if err!=nil{chain.Instance.Log(err.Error())};return chain.Success([]byte(value))}"
+          },
+          "reason": "Outside bounded linear SDK/string/error-guard language; no success-path proof"
+        }
+      ]
+    },
+    "prompt_digest_scope": "BASE_PROTOCOL_ONLY_FULL_PROMPTS_IN_CALLS",
+    "initial_review_field_plans": {
+      "candidate-0001": {
+        "host_effect_scope": {
+          "scope_id": "es_5e2384265103f6614e9e5b1a673fda1538af421a9ca3e85e3190ba2dd291b0ca",
+          "actor": "HOST_SOURCE_SCOPE_VERIFIER",
+          "policy": "source-effect-evidence-scope/1.0",
+          "source_digest": "1744c069cf9194f9765ed6bf83cd8e272a8ec9f904da615780e77e1a924a5448",
+          "business_policy_sha256": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+          "sdk_reference_sha256": "2d0475f4a0b68a270a7b6e4463f91256bc3259bd76b88ff0534046f26a8a8a24",
+          "finding_fields_sha256": "0c00131817e51ce41368d1fe1870b485e29204143e7e49025a39bb5438d427cf",
+          "source_binding": "VALIDATED_LOCATION_ONLY",
+          "sdk_condition": "UNRESOLVED",
+          "sdk_execution": "NOT_OBSERVED",
+          "ledger_commit": "NOT_OBSERVED",
+          "prose_semantics": "UNVERIFIED",
+          "patch_execution": "NOT_TESTED"
+        },
+        "host_sdk_error_effect_counterexamples": [
+          {
+            "actor": "HOST_SDK_ERROR_EFFECT_REVIEWER",
+            "policy": "sdk-error-application-scope/1.0",
+            "source_digest": "1744c069cf9194f9765ed6bf83cd8e272a8ec9f904da615780e77e1a924a5448",
+            "field": "reason",
+            "source_target": "写入",
+            "start_byte": 198,
+            "end_byte": 252,
+            "quote": "写入失败，成功响应可能在状态未持久化",
+            "source_write_evidence": [
+              {
+                "file": "storage.go",
+                "start_byte": 192,
+                "end_byte": 236,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "chain.Instance.PutState(\"records\",key,value)"
+              }
+            ],
+            "check": "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+            "scope": "The supplied source binds this state write but does not establish that non-nil error implies no application. Applying a value before returning an error is a countermodel, not a claim of executed target behavior, chain rollback/commitment or arbitrary prose proof. Explicit local uncertainty, criticism and fail-before-apply assumptions are outside this assertion."
+          }
+        ],
+        "field_failures": [
+          {
+            "field": "reason",
+            "check": "STATE_LOGGED_ERROR_RESPONSE_CONDITION_UNSPECIFIED",
+            "current_proposed_text": "persist 调用 chain.Instance.PutState 写入业务数据后，仅用 chain.Instance.Log 记录错误，随后无条件返回 chain.Success。PutState 的 SDK 错误被丢弃，调用方无法感知写入失败，成功响应可能在状态未持久化时返回，属于丢弃状态 SDK 操作错误。"
+          },
+          {
+            "field": "reason",
+            "check": "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN",
+            "current_proposed_text": "写入失败，成功响应可能在状态未持久化"
+          }
+        ],
+        "required_patch_fields": [
+          "reason"
+        ]
+      }
+    },
+    "version": "unified-audit-v2.4.4",
+    "execution": "COMPLETE",
+    "semantics": "UNREVIEWED",
+    "fix_verification": "NOT_TESTED",
+    "stages": [
+      {
+        "name": "snapshot",
+        "status": "COMPLETE",
+        "duration_ms": 25
+      },
+      {
+        "name": "static",
+        "status": "COMPLETE",
+        "duration_ms": 0
+      },
+      {
+        "name": "discovery",
+        "status": "COMPLETE",
+        "duration_ms": 3466
+      },
+      {
+        "name": "candidate_review",
+        "status": "COMPLETE",
+        "duration_ms": 2763
+      },
+      {
+        "name": "quality_gate",
+        "status": "COMPLETE",
+        "duration_ms": 0
+      },
+      {
+        "name": "save",
+        "status": "REPORT_JSON_COMMIT_MARKER",
+        "duration_ms": -1
+      }
+    ],
+    "candidates": [
+      {
+        "host_effective_field_decision244": {
+          "candidate_id": "candidate-0001",
+          "disposition": "revise",
+          "basis": "源码 storage.go 中 persist 调用 chain.Instance.PutState(\"records\",key,value) 后，仅以 chain.Instance.Log(err.Error()) 记录非 nil 错误，随后无条件 return chain.Success([]byte(value))，未将 PutState 的 SDK 错误传播给调用方，符合 CM-G04 丢弃状态 SDK 操作错误。但原 reason 断言“成功响应可能在状态未持久化时返回”属于未证实的应用效果推断：非 nil 错误并不必然意味着写入未生效，且未观察到 SDK 执行或链上提交/回滚，故该句需修正为仅描述错误被丢弃、调用方无法感知失败这一源码可证事实。",
+          "patch": {
+            "source_fields242": [
+              {
+                "field": "preconditions",
+                "template_id": "hf244_c88fd704759a75a50432015358869b9d"
+              },
+              {
+                "field": "reason",
+                "template_id": "hf244_08f60c9f04e7513aedeefb533976f7e9"
+              }
+            ]
+          }
+        },
+        "host_source_field_materialization242": {
+          "actor": "HOST_VERIFIED_FIELD_REPAIR",
+          "policy": "source-bound-field-selection/1.0",
+          "source_digest": "1744c069cf9194f9765ed6bf83cd8e272a8ec9f904da615780e77e1a924a5448",
+          "business_policy_digest": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+          "resolved_host_decision_sha256244": "9843999d96216dae3f9e65a9d30fa63a4d7a62e8e5266940b8bdc9d8e83b294f",
+          "unapproved_incoming_fields": {
+            "preconditions": "record 方法被调用并进入 persist；PutState 返回非 nil 错误（例如写入失败）；代码路径不检查该错误而直接返回 Success。",
+            "reason": "persist 调用 chain.Instance.PutState 写入业务数据后，仅用 chain.Instance.Log 记录错误，随后无条件返回 chain.Success。PutState 的 SDK 错误被丢弃，调用方无法感知写入失败，成功响应可能在状态未持久化时返回，属于丢弃状态 SDK 操作错误。"
+          },
+          "host_rendered_fields": {
+            "preconditions": {
+              "template_id": "hf244_c88fd704759a75a50432015358869b9d",
+              "field": "preconditions",
+              "kind": "logged_sdk_error_response",
+              "source_digest": "1744c069cf9194f9765ed6bf83cd8e272a8ec9f904da615780e77e1a924a5448",
+              "business_policy_digest": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+              "candidate_evidence": {
+                "file": "storage.go",
+                "start_byte": 140,
+                "end_byte": 318,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func persist(key,value string)protogo.Response{err:=chain.Instance.PutState(\"records\",key,value);if err!=nil{chain.Instance.Log(err.Error())};return chain.Success([]byte(value))}"
+              },
+              "source_proof_sha256": "aa555ccc36188a92296f1209e9e331626b39d69fb1e3b75caba56444ddd05779",
+              "host_rendered_text": "进入所示函数且该 SDK 写调用正常返回非 nil 错误。错误的 Error() 求值、Log 调用及 Success 响应构造均正常返回时，源码可向调用方返回成功响应，没有转发该错误。链上状态效果需要另外核验。",
+              "summary": "Necessary assumptions for continuation through the logged error path.",
+              "scope": "HOST-selected source fact after a bound field failure; not a model selection. Only this field is rendered. Other prose, business judgments, deployed effects and executable patches remain unapproved. No source execution."
+            },
+            "reason": {
+              "template_id": "hf244_08f60c9f04e7513aedeefb533976f7e9",
+              "field": "reason",
+              "kind": "logged_sdk_error_response",
+              "source_digest": "1744c069cf9194f9765ed6bf83cd8e272a8ec9f904da615780e77e1a924a5448",
+              "business_policy_digest": "aa9ab23236fa7c7bf0b5a61fe5fc96732a9993a68be2de1bf92685d8adf687d0",
+              "candidate_evidence": {
+                "file": "storage.go",
+                "start_byte": 140,
+                "end_byte": 318,
+                "start_line": 3,
+                "end_line": 3,
+                "quote": "func persist(key,value string)protogo.Response{err:=chain.Instance.PutState(\"records\",key,value);if err!=nil{chain.Instance.Log(err.Error())};return chain.Success([]byte(value))}"
+              },
+              "source_proof_sha256": "aa555ccc36188a92296f1209e9e331626b39d69fb1e3b75caba56444ddd05779",
+              "host_rendered_text": "PutState 在 storage.go:3 调用 SDK。返回非 nil 错误时，源码先求值该错误的 Error()，再调用 Log 记录它。假设 Error()、Log 及响应构造均正常返回，这条分支会继续到 storage.go:3 的 Success 响应，没有把 SDK 错误返回给调用方。该证据只说明源码的错误传播；实际状态应用与链上提交结果均待核验。",
+              "summary": "Local error, message evaluation, logging and response control-flow evidence.",
+              "scope": "HOST-selected source fact after a bound field failure; not a model selection. Only this field is rendered. Other prose, business judgments, deployed effects and executable patches remain unapproved. No source execution."
+            }
+          },
+          "semantics": "SOURCE_FACT_SCOPE_ONLY_OTHER_CONTENT_UNREVIEWED",
+          "fix_verification": "NOT_TESTED"
+        },
+        "candidate_id": "candidate-0001",
+        "original": {
+          "finding_id": "62fe6d63a3a0259c00ae0412",
+          "category": "CM-G04",
+          "title": "AI 补充候选（待人工复核）",
+          "severity": "Medium",
+          "origin": "LLM",
+          "evidence_kind": "HEURISTIC",
+          "function": "",
+          "evidence": {
+            "file": "storage.go",
+            "start_byte": 140,
+            "end_byte": 318,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func persist(key,value string)protogo.Response{err:=chain.Instance.PutState(\"records\",key,value);if err!=nil{chain.Instance.Log(err.Error())};return chain.Success([]byte(value))}"
+          },
+          "observed_fact": "source quote verified; semantic claim unproven",
+          "reason": "persist 调用 chain.Instance.PutState 写入业务数据后，仅用 chain.Instance.Log 记录错误，随后无条件返回 chain.Success。PutState 的 SDK 错误被丢弃，调用方无法感知写入失败，成功响应可能在状态未持久化时返回，属于丢弃状态 SDK 操作错误。",
+          "preconditions": "record 方法被调用并进入 persist；PutState 返回非 nil 错误（例如写入失败）；代码路径不检查该错误而直接返回 Success。",
+          "suggestion": "在 persist 中检查 PutState 返回的 err，若 err != nil 则返回 chain.Error(err.Error()) 或等价失败响应，仅在 err == nil 时返回 chain.Success([]byte(value))；保留原有 key/value 语义不变。",
+          "review_state": "UNREVIEWED",
+          "fix_verification": "UNVERIFIED"
+        },
+        "draft": {
+          "finding_id": "62fe6d63a3a0259c00ae0412",
+          "category": "CM-G04",
+          "title": "AI 补充候选（待人工复核）",
+          "severity": "Medium",
+          "origin": "LLM",
+          "evidence_kind": "HEURISTIC",
+          "function": "",
+          "evidence": {
+            "file": "storage.go",
+            "start_byte": 140,
+            "end_byte": 318,
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "func persist(key,value string)protogo.Response{err:=chain.Instance.PutState(\"records\",key,value);if err!=nil{chain.Instance.Log(err.Error())};return chain.Success([]byte(value))}"
+          },
+          "observed_fact": "source quote verified; semantic claim unproven",
+          "reason": "persist 调用 chain.Instance.PutState 写入业务数据后，仅用 chain.Instance.Log 记录错误，随后无条件返回 chain.Success。PutState 的 SDK 错误被丢弃，调用方无法感知写入失败，成功响应可能在状态未持久化时返回，属于丢弃状态 SDK 操作错误。",
+          "preconditions": "record 方法被调用并进入 persist；PutState 返回非 nil 错误（例如写入失败）；代码路径不检查该错误而直接返回 Success。",
+          "suggestion": "在 persist 中检查 PutState 返回的 err，若 err != nil 则返回 chain.Error(err.Error()) 或等价失败响应，仅在 err == nil 时返回 chain.Success([]byte(value))；保留原有 key/value 语义不变。",
+          "review_state": "UNREVIEWED",
+          "fix_verification": "UNVERIFIED"
+        },
+        "disposition": "revise",
+        "basis": "源码 storage.go 中 persist 调用 chain.Instance.PutState(\"records\",key,value) 后，仅以 chain.Instance.Log(err.Error()) 记录非 nil 错误，随后无条件 return chain.Success([]byte(value))，未将 PutState 的 SDK 错误传播给调用方，符合 CM-G04 丢弃状态 SDK 操作错误。但原 reason 断言“成功响应可能在状态未持久化时返回”属于未证实的应用效果推断：非 nil 错误并不必然意味着写入未生效，且未观察到 SDK 执行或链上提交/回滚，故该句需修正为仅描述错误被丢弃、调用方无法感知失败这一源码可证事实。",
+        "checks": [],
+        "initial_checks": [
+          "STATE_LOGGED_ERROR_RESPONSE_CONDITION_UNSPECIFIED",
+          "STATE_SDK_ERROR_NO_APPLICATION_UNPROVEN"
+        ],
+        "model_proposal": {
+          "candidate_id": "candidate-0001",
+          "disposition": "revise",
+          "basis": "源码 storage.go 中 persist 调用 chain.Instance.PutState(\"records\",key,value) 后，仅以 chain.Instance.Log(err.Error()) 记录非 nil 错误，随后无条件 return chain.Success([]byte(value))，未将 PutState 的 SDK 错误传播给调用方，符合 CM-G04 丢弃状态 SDK 操作错误。但原 reason 断言“成功响应可能在状态未持久化时返回”属于未证实的应用效果推断：非 nil 错误并不必然意味着写入未生效，且未观察到 SDK 执行或链上提交/回滚，故该句需修正为仅描述错误被丢弃、调用方无法感知失败这一源码可证事实。",
+          "patch": {
+            "reason": "persist 调用 chain.Instance.PutState(\"records\",key,value) 写入业务数据后，仅用 chain.Instance.Log(err.Error()) 记录非 nil 错误，随后无条件 return chain.Success([]byte(value))。PutState 的 SDK 错误未被检查也未传播，调用方无法感知写入失败，属于丢弃状态 SDK 操作错误；源码未证明该错误是否已部分应用或链上回滚，故不据此断言状态一定未持久化。"
+          }
+        },
+        "claims_status": "NOT_APPLICABLE",
+        "transfer_claims_status": "NOT_APPLICABLE"
+      }
+    ],
+    "calls": [
+      {
+        "prompt_sha256": "fed593f5c27437966fe4389c93f0f8bf8ea22547d76460fbc94990560fc64c83",
+        "stage": "discovery",
+        "usage": {
+          "model_transport": {
+            "version": "model-http-lifecycle/1.0",
+            "phase": "complete",
+            "request_attempted": true,
+            "http_status": 200,
+            "response_bytes_read": 1546,
+            "headers_ms": 281,
+            "body_read_ms": 3166,
+            "cleanup_ms": 0,
+            "http_ms": 3448,
+            "body_close_completed": true,
+            "body_close_owner": "MODEL_HTTP_HELPER",
+            "body_close_failed": false,
+            "automatic_retry": false
+          },
+          "provider": "deepseek-official",
+          "model": "deepseek-flash",
+          "input_tokens": 4031,
+          "output_tokens": 255,
+          "requests": 1,
+          "latency_ms": 3450,
+          "cost_estimate_cny": 0,
+          "cost_known": false,
+          "price_source": "https://api-docs.deepseek.com/quick_start/pricing/ checked 2026-10-25; USD peak/cache-miss upper estimate, not actual billing or a CNY quote",
+          "cost_estimate_usd": 0.0015153,
+          "cost_known_usd": true
+        },
+        "raw_output": "{\"findings\":[{\"category\":\"CM-G04\",\"evidence\":{\"file\":\"storage.go\",\"start_byte\":140,\"end_byte\":318,\"start_line\":3,\"end_line\":3,\"quote\":\"func persist(key,value string)protogo.Response{err:=chain.Instance.PutState(\\\"records\\\",key,value);if err!=nil{chain.Instance.Log(err.Error())};return chain.Success([]byte(value))}\"},\"reason\":\"persist 调用 chain.Instance.PutState 写入业务数据后，仅用 chain.Instance.Log 记录错误，随后无条件返回 chain.Success。PutState 的 SDK 错误被丢弃，调用方无法感知写入失败，成功响应可能在状态未持久化时返回，属于丢弃状态 SDK 操作错误。\",\"preconditions\":\"record 方法被调用并进入 persist；PutState 返回非 nil 错误（例如写入失败）；代码路径不检查该错误而直接返回 Success。\",\"suggestion\":\"在 persist 中检查 PutState 返回的 err，若 err != nil 则返回 chain.Error(err.Error()) 或等价失败响应，仅在 err == nil 时返回 chain.Success([]byte(value))；保留原有 key/value 语义不变。\"}]}",
+        "request_sha256": "fba854fc649e525275388aa867620495b8d55f328dc53eb7d9d4c4acc7a06bba"
+      },
+      {
+        "prompt_sha256": "e1687d47b2b711f917cfb971dc0b60deb2eee3469c14693c6d47a31440ab1174",
+        "stage": "candidate_review",
+        "usage": {
+          "model_transport": {
+            "version": "model-http-lifecycle/1.0",
+            "phase": "complete",
+            "request_attempted": true,
+            "http_status": 200,
+            "response_bytes_read": 1669,
+            "headers_ms": 215,
+            "body_read_ms": 2522,
+            "cleanup_ms": 0,
+            "http_ms": 2737,
+            "body_close_completed": true,
+            "body_close_owner": "MODEL_HTTP_HELPER",
+            "body_close_failed": false,
+            "automatic_retry": false
+          },
+          "provider": "deepseek-official",
+          "model": "deepseek-flash",
+          "input_tokens": 6745,
+          "output_tokens": 283,
+          "requests": 1,
+          "latency_ms": 2737,
+          "cost_estimate_cny": 0,
+          "cost_known": false,
+          "price_source": "https://api-docs.deepseek.com/quick_start/pricing/ checked 2026-10-25; USD peak/cache-miss upper estimate, not actual billing or a CNY quote",
+          "cost_estimate_usd": 0.0023631,
+          "cost_known_usd": true
+        },
+        "raw_output": "{\"decisions\":[{\"candidate_id\":\"candidate-0001\",\"disposition\":\"revise\",\"basis\":\"源码 storage.go 中 persist 调用 chain.Instance.PutState(\\\"records\\\",key,value) 后，仅以 chain.Instance.Log(err.Error()) 记录非 nil 错误，随后无条件 return chain.Success([]byte(value))，未将 PutState 的 SDK 错误传播给调用方，符合 CM-G04 丢弃状态 SDK 操作错误。但原 reason 断言“成功响应可能在状态未持久化时返回”属于未证实的应用效果推断：非 nil 错误并不必然意味着写入未生效，且未观察到 SDK 执行或链上提交/回滚，故该句需修正为仅描述错误被丢弃、调用方无法感知失败这一源码可证事实。\",\"claims\":[],\"patch\":{\"reason\":\"persist 调用 chain.Instance.PutState(\\\"records\\\",key,value) 写入业务数据后，仅用 chain.Instance.Log(err.Error()) 记录非 nil 错误，随后无条件 return chain.Success([]byte(value))。PutState 的 SDK 错误未被检查也未传播，调用方无法感知写入失败，属于丢弃状态 SDK 操作错误；源码未证明该错误是否已部分应用或链上回滚，故不据此断言状态一定未持久化。\"}}]}",
+        "request_sha256": "de76ef338fa105993a67bd84880a5bb2cc500bc6be4609a4b2445664c11a4420"
+      }
+    ],
+    "sdk": {
+      "declared_version": "v2.3.4",
+      "status": "DECLARED_VERSION_MATCH",
+      "interface_sha256": "4348db60ae76133e972ff05a465ba281f05e1ed36c906636ff09110e3e052a23",
+      "methods": {
+        "CallContract": "CallContract(contractName, method string, args map[string][]byte) protogo.Response",
+        "Debugf": "Debugf(format string, a ...interface{})",
+        "DelState": "DelState(key, field string) error",
+        "DelStateFromKey": "DelStateFromKey(key string) error",
+        "EmitEvent": "EmitEvent(topic string, data []string)",
+        "Errorf": "Errorf(format string, a ...interface{})",
+        "GetArgs": "GetArgs() map[string][]byte",
+        "GetBatchState": "GetBatchState(batchKeys []*vmPb.BatchKey) ([]*vmPb.BatchKey, error)",
+        "GetBlockHeight": "GetBlockHeight() (int, error)",
+        "GetCreatorOrgId": "GetCreatorOrgId() (string, error)",
+        "GetCreatorPk": "GetCreatorPk() (string, error)",
+        "GetCreatorRole": "GetCreatorRole() (string, error)",
+        "GetSenderAddr": "GetSenderAddr() (string, error)",
+        "GetSenderOrgId": "GetSenderOrgId() (string, error)",
+        "GetSenderPk": "GetSenderPk() (string, error)",
+        "GetSenderRole": "GetSenderRole() (string, error)",
+        "GetState": "GetState(key, field string) (string, error)",
+        "GetStateByte": "GetStateByte(key, field string) ([]byte, error)",
+        "GetStateFromKey": "GetStateFromKey(key string) (string, error)",
+        "GetStateFromKeyByte": "GetStateFromKeyByte(key string) ([]byte, error)",
+        "GetStateFromKeyWithExists": "GetStateFromKeyWithExists(key string) (string, bool, error)",
+        "GetStateWithExists": "GetStateWithExists(key, field string) (string, bool, error)",
+        "GetTxId": "GetTxId() (string, error)",
+        "GetTxInfo": "GetTxInfo(txId string) protogo.Response",
+        "GetTxTimeStamp": "GetTxTimeStamp() (string, error)",
+        "Infof": "Infof(format string, a ...interface{})",
+        "Log": "Log(message string)",
+        "NewHistoryKvIterForKey": "NewHistoryKvIterForKey(key, field string) (KeyHistoryKvIter, error)",
+        "NewIterator": "NewIterator(startKey string, limitKey string) (ResultSetKV, error)",
+        "NewIteratorPrefixWithKey": "NewIteratorPrefixWithKey(key string) (ResultSetKV, error)",
+        "NewIteratorPrefixWithKeyField": "NewIteratorPrefixWithKeyField(key string, field string) (ResultSetKV, error)",
+        "NewIteratorWithField": "NewIteratorWithField(key string, startField string, limitField string) (ResultSetKV, error)",
+        "Origin": "Origin() (string, error)",
+        "PutState": "PutState(key, field string, value string) error",
+        "PutStateByte": "PutStateByte(key, field string, value []byte) error",
+        "PutStateFromKey": "PutStateFromKey(key string, value string) error",
+        "PutStateFromKeyByte": "PutStateFromKeyByte(key string, value []byte) error",
+        "Sender": "Sender() (string, error)",
+        "Warnf": "Warnf(format string, a ...interface{})"
+      }
+    },
+    "runtime": "Eino v0.3.23 / eino-runtime-next cancellation-aware resource fork",
+    "source_executed": false,
+    "source_observations": [],
+    "source_facts": {
+      "policy_version": "source-facts/1.5.0",
+      "scope": "READ_ONLY_SOURCE_SYNTAX_AND_SIGNED_INTEGER_ARITHMETIC; passes_guards does not prove reachability, write success or exploitation",
+      "numeric": [],
+      "assignment_orders": [],
+      "checked_state_writes": [],
+      "unproved_state_writes": [
+        {
+          "file": "storage.go",
+          "start_byte": 192,
+          "end_byte": 236,
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "chain.Instance.PutState(\"records\",key,value)"
+        }
+      ]
+    },
+    "audit_scope": [
+      {
+        "dimension": "six_source_risk_categories",
+        "status": "HEURISTIC_REVIEW",
+        "note": "只覆盖已声明的六类源码风险；完成不等于合约整体安全"
+      },
+      {
+        "dimension": "arithmetic_and_statement_claims",
+        "status": "BOUNDED_SOURCE_SUBSET",
+        "note": "仅核算受支持语法的整数和语句顺序，不能证明任意自然语言或所有执行路径"
+      },
+      {
+        "dimension": "business_replay",
+        "status": "NOT_DECLARED",
+        "note": "未声明防重放业务规则，不能推定所有方法允许重复或都需要防重放"
+      },
+      {
+        "dimension": "transfer_arithmetic",
+        "status": "NOT_ESTABLISHED",
+        "note": "未建立受支持的转账形状，不表示不存在转账或资金风险"
+      },
+      {
+        "dimension": "financial_conservation",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "state_machine_transitions",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "cross_contract_atomicity",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "upgrade_and_migration",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "privacy_and_cryptography",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "availability_and_resource_exhaustion",
+        "status": "NOT_AUTOMATICALLY_VERIFIED",
+        "note": "需要额外业务规则、专项工具和独立执行/人工验证；基础风险未发现不能代替此项验收"
+      },
+      {
+        "dimension": "source_stated_return_contract",
+        "status": "NOT_ESTABLISHED",
+        "note": "未建立受支持的源码自述返回约束；不表示符合外部业务需求，未确认外部策略。"
+      }
+    ]
+  }
+}

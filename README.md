@@ -10,6 +10,8 @@ R91 是一个面向长安链 Docker-Go 合约的源码审计原型。它面向�
 
 页面顶部的「存证与披露」可切换「离线演练」和「在线链上」。离线使用本地账本，在线通过长安链 SDK 查询链上时间线和核验报告摘要。「分析方式」仍可独立选择静态规则、本地模型或已配置的 DeepSeek。
 
+要在自己的电脑上演示链上时间线，可直接按下文启动四节点测试链。工程包无需安装 Go。详见 [本地部署步骤](#在自己电脑上部署四节点测试链)。
+
 以登记合约为例，开发者可用 `audit-policy.json` 声明写入前需要管理员检查。规则扫描会把可能缺少鉴权的写入定位到源码行，并将结果保留为待复核候选。这样审阅者能同时看到业务规则、命中的语句和当前复核状态。
 
 工作台截图
@@ -67,7 +69,7 @@ flowchart LR
 R91 的验证范围
 --------------
 
-当前交付版为 R91 r26-chain，规则版本为 0.5.0-detection-r80。构建标识与二进制摘要记录在 [VERSION.json](VERSION.json)。登记对照在 CLI 与 Web 都得到同样的规则结果，registry-open 有一条 CM-G06，registry-guarded 为零条发现。
+当前交付版为 R91 r27-local-chain，规则版本为 0.5.0-detection-r80。构建标识与二进制摘要记录在 [VERSION.json](VERSION.json)。登记对照在 CLI 与 Web 都得到同样的规则结果，registry-open 有一条 CM-G06，registry-guarded 为零条发现。
 四份合成案例的历史本地模型验收保留 2 份 COMPLETE 和 6 份 PARTIAL，随包预载于 `reports/` 与初始 `demo-project/outputs/runs/`（索引见 [reports/index.json](reports/index.json)，基线记录见 [evidence/acceptance.json](evidence/acceptance.json)）。需要注意：这 8 份预载历史报告生成于早期规则版本 `0.5.0-detection-r79`（引擎摘要 `53a29128...`），该版本下 `notification-before` 规则发现数为 0；从 r23 起，交付二进制使用 `0.5.0-detection-r80`（引擎摘要 `7d397c36...`），对 `notification-before` 在 CLI 与 Web 规则扫描均检出 1 条条件性 `CM-G07`（详见下方 r08 复验），对预载历史报告勾选「核对当前程序的规则与引擎」时按预期返回不匹配。真实 VM 行为以对应链路的部署及执行证据为准。
 
 准备环境
@@ -75,7 +77,7 @@ R91 的验证范围
 
 适用环境为 Linux amd64，或 Windows x64 上的 Ubuntu-22.04 WSL。Windows 用户先[安装 WSL](https://learn.microsoft.com/en-us/windows/wsl/install)，在项目目录打开 PowerShell，执行 `wsl -d Ubuntu-22.04`，再执行文中的 Bash 命令。
 
-从 GitHub 克隆仓库，或用页面上的「Code」菜单下载源码 ZIP。进入含 `build-from-source.sh` 的项目根目录。复验使用 Go 1.18.10，可从[Go 下载页](https://go.dev/dl/)和[安装说明](https://go.dev/doc/install)获取 Linux amd64 工具链。首次编译需要能够下载公共 Go 模块。若在 WSL 中通过官方压缩包安装到 `/usr/local/go`，非登录 shell 中可能需要先执行 `export PATH="/usr/local/go/bin:$PATH"`。
+只演示链上时间线可直接进入下一节。从 GitHub 克隆仓库，或用页面上的「Code」菜单下载源码 ZIP。手动编译离线工作台时，进入含 `build-from-source.sh` 的项目根目录。复验使用 Go 1.18.10，可从[Go 下载页](https://go.dev/dl/)和[安装说明](https://go.dev/doc/install)获取 Linux amd64 工具链。首次编译需要能够下载公共 Go 模块。若在 WSL 中通过官方压缩包安装到 `/usr/local/go`，非登录 shell 中可能需要先执行 `export PATH="/usr/local/go/bin:$PATH"`。
 
 ```bash
 go version
@@ -84,41 +86,48 @@ bash ./build-from-source.sh
 cp build/audit-linux-rebuilt build/audit-linux
 ```
 
-下载的是已包含 `build/audit-linux` 的 R91 工程包时，解压后可直接从下一节开始。
+下载的是已包含 `build/audit-linux` 的 R91 工程包时，解压后可直接从下面的四节点测试链部署开始。
 
-读取链上披露时间线
-------------------
+在自己电脑上部署四节点测试链
+----------------------------
 
-`r26-chain` 随包提供 Linux amd64 的长安链 SDK 桥接程序。按下方命令加载 SDK 配置后，同一工作台可直接切换两种账本。普通启动可用离线演练，页面会提示在线模式所需的 SDK 配置。
+工程包和 GitHub 源码均可在自己的电脑上部署全新的长安链测试网络。首次启动会在本机生成四个组织的证书和三个演示账户，启动四个 TBFT 节点及对应的 Docker-Go VM，部署披露合约并发送一组四阶段演示交易。启动成功后，终端会打印直接打开链上时间线的地址。
 
-1. 准备能够访问的长安链和已部署的披露合约。本机验收使用长安链 v2.3.4 四节点测试链 `chain1`、Docker-Go 合约 `audit_byns_disclose_r01` 和已有的披露记录。
-2. 使用节点环境签发的长安链 SDK 配置 YAML。配置应指向实际 RPC 节点，并能在 Linux 或 WSL 中读取相应的证书与密钥文件。配置及账户私钥由部署环境保存。把下方变量换成该 YAML 文件在 Linux 或 WSL 中的绝对路径。
-3. 在工程根目录启动工作台。Bash 和 Windows PowerShell 任选其一。
+1. **工程包用户**解压后进入含 `start-local-chain.sh` 的目录。Windows x64 需启动 Docker Desktop，并在「Resources → WSL Integration」为 `Ubuntu-22.04` 开启集成。Linux amd64 使用本机 Docker Engine 和 Compose 插件。Linux 或 WSL 终端内应能执行 `docker compose version`、`docker info` 和 `python3 --version`（Python 3.9 或更高）。首次需下载长安链镜像。 [Windows Docker 设置](https://docs.docker.com/desktop/features/wsl/) · [Linux Compose 安装](https://docs.docker.com/compose/install/linux/)
+2. **GitHub 源码用户**可用同一入口。首次会自动编译工作台、SDK、证书生成工具和披露合约。请在 Linux 或 WSL 中准备 Go 1.18.10、GCC、`7z` 和公共 Go 模块访问权限。Ubuntu 可用 `sudo apt install build-essential p7zip-full` 安装构建依赖。工程包已经包含编译产物。
+3. 在工程根目录执行对应的启动命令。
 
-```bash
-sdk_config=/absolute/path/to/sdk-publisher.yml
-bash ./run-web.sh --disclosure-chain --chain-config "$sdk_config" --listen 127.0.0.1:8792
-```
+Windows PowerShell
 
 ```powershell
-$sdkConfig = '/absolute/path/to/sdk-publisher.yml'
-.\start-web.ps1 --disclosure-chain --chain-config $sdkConfig --listen 127.0.0.1:8792
+.\start-local-chain.ps1
 ```
 
-4. 打开 [链上工作台](http://127.0.0.1:8792)，在页面顶部选择「在线链上」。若使用上述已验收测试链，可打开 [四阶段时间线](http://127.0.0.1:8792/?ledger=online&report=a9bf0349834ee568172f44335892e166&disclosure=1930918b0b0c45663e45656f7411193651a6c5c3af205bdba1df6b68191750f1#disclosure-panel)。验证页面状态含 `chainmaker-sdk`，四个阶段的区块高度依次为 72、76、80 和 82。工程包的审计历史附有两份关联报告，可分别点击「真实链核验」核对报告摘要。
-5. 在同一页面选「离线演练」，即可用「查看离线演示」或报告提交者身份练习本地登记。切回「在线链上」后，点击「查询时间线」重新查链。工作台分别记住两个模式下最后使用的披露编号。
-
-启动脚本默认使用随包桥接程序及 `audit_byns_disclose_r01`。链 ID 从 SDK 配置读取。部署在其他合约名下时可加 `--chain-contract`，也可用 `--chain-id` 指定要核对的链 ID。上述编号属于已验收的 `chain1`。在新链上，需要先部署 `chain/audit-disclosure-registry.7z` 中的 Docker-Go 合约、配置签名账户，并使用该链上实际登记的披露编号。该工程包中的两份报告是已提交交易关联的报告原件。
-
-「在线链上」的查询和核验使用长安链 SDK，页面显示链上签名账户、交易号、区块高度和区块时间。四阶段的历史交易由教学链签名账户通过 SDK 提交。「离线演练」的本地登记和核验使用本地账本。两个模式的披露编号均在所选账本内查询。 [模式切换验收](evidence/workbench-r26-chain-switch.json) · [长安链四节点部署说明](https://docs.chainmaker.org.cn/v2.3.5/html/instructions/%E5%9F%BA%E4%BA%8E%E7%8E%B0%E6%9C%89%E8%8A%82%E7%82%B9%E6%96%B0%E5%A2%9E%E4%B8%80%E6%9D%A1%E9%93%BE.html)
-
-如需重新编译 SDK 桥接程序，可在 Linux amd64 下用 Go 1.18.10、C 编译器和 Go 模块依赖执行以下命令。工程包已含实测桥接程序。
+Linux 或 WSL
 
 ```bash
-cd bridge-source/chain-sdk
-CGO_ENABLED=1 go build -mod=readonly -trimpath -o ../../build/chain-sdk-linux .
-cd ../..
+bash ./start-local-chain.sh
 ```
+
+4. 打开终端打印的链接，默认工作台地址为 `http://127.0.0.1:8793`，链接会带上报告 ID 和披露编号。页面顶部选择「在线链上」，在时间线查看登记、维护方确认、修复确认、公开披露的交易号、区块高度和区块时间。可打开原报告或修复报告，点击「真实链核验」比对摘要。
+5. 在同一页面选择「离线演练」即可切换本地账本，点击「查看离线演示」或用报告提交者身份登记扫描结果。两种模式都可独立选择静态规则、本地模型或 DeepSeek 作为分析方式。
+
+各安装实例使用独立的 Docker 网络、数据卷和本地证书。启动脚本为 RPC 自动分配本机回环端口，网页也只监听回环地址。教学合约通过固定版本的官方 Docker-Go VM 执行，VM 使用独立 IPC 命名空间及启动合约子进程所需的容器权限。链上存证只记录报告摘要等元数据。各机器的交易号、区块哈希和时间由各自的链产生。 [镜像版本来源](https://docs.chainmaker.org.cn/instructions/%E7%89%88%E6%9C%AC%E8%BF%AD%E4%BB%A3%E8%AF%B4%E6%98%8E.html) · [全新部署验收记录](evidence/workbench-r27-local-chain.json)
+
+如果 `8793` 已占用，可用 `bash ./start-local-chain.sh --port 8794` 或 `.\start-local-chain.ps1 --port 8794`。如 PowerShell 限制本地脚本执行，可直接用 `wsl -d Ubuntu-22.04 --exec bash ./start-local-chain.sh`。
+
+用完先在启动终端按 `Ctrl+C` 停止工作台，再用 `bash ./start-local-chain.sh stop`（PowerShell 为 `.\start-local-chain.ps1 stop`）停止测试链。重新运行启动命令会保留原证书和交易。将 `stop` 换成 `status` 或 `logs` 可查看节点状态和日志。运行 `bash ./start-local-chain.sh --instance demo2 --port 8794` 可在另一套证书、网络和数据卷上展开第二次独立演示。
+
+连接已有测试链
+--------------
+
+有单独测试链时，可使用部署环境提供的 SDK 配置，连接已部署的 `audit_byns_disclose_r01`。直接部署本地四节点链时，启动脚本会生成并使用自己的 SDK 配置。
+
+```bash
+bash ./run-web.sh --disclosure-chain --chain-config /absolute/path/to/sdk.yml --listen 127.0.0.1:8792
+```
+
+如果合约名不同，可指定 `--chain-contract`。链 ID 默认从 SDK 配置读取。页面用当前链已经登记的披露编号查询。
 
 先试一下命令行
 --------------

@@ -1,0 +1,112 @@
+{
+  "version": "report-content-review/1.0",
+  "catalog_version": "current-report-text/1.0",
+  "report_id": "a9bf0349834ee568172f44335892e166",
+  "report_sha256": "ea97564abcdaebadf22c098e3ff0262db484c267174bf808687b0d8760a90d6c",
+  "source_digest": "1744c069cf9194f9765ed6bf83cd8e272a8ec9f904da615780e77e1a924a5448",
+  "actor": "DEVELOPMENT_ASSISTANT",
+  "notes": "沿用历史 M06 源码复核，逐字段核对当前原报告、存档源码和已验证的修复方向。登记为开发助手的源码限定复核，供合成样本的披露流程演示。",
+  "fields": [
+    {
+      "path": "/findings/0/observed_fact",
+      "text_sha256": "fec0d2d805be3de0208167f8720817eb92cec98892b9a6727766ebd9f58fcc42",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "源码引用与保存的 storage.go 一致。该标记仅记录文本引用核验。"
+    },
+    {
+      "path": "/findings/0/preconditions",
+      "text_sha256": "e1b69727af882f75c7808a3b8ab02e9b69370ec3c52a55c6479370bbd6efcdf2",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "进入 persist 后写调用返回非空错误。日志与响应构造正常返回时才适用此结论。"
+    },
+    {
+      "path": "/findings/0/reason",
+      "text_sha256": "2999a0dbaa1a0466b538193aae7cbb5db99abbf29cfda3c72799c4ba0ca0d953",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "源码先记录非空错误，随后构造成功响应。该顺序支持源码层的错误传播结论。"
+    },
+    {
+      "path": "/findings/0/suggestion",
+      "text_sha256": "06ab2928fbc40c9266283bceb4fcb77619cb25300a01ab86f7ea796f36baadfc",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "建议在原错误分支提前返回失败。已冻结修复快照保留键、值、日志和正常响应。"
+    },
+    {
+      "path": "/quality/audit_scope/0/note",
+      "text_sha256": "6cd11faff377f0731393c34a5d13396723d91eb88297d12c0b558f6771b7d88b",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "此处声明静态分类的范围，保留对整体合约安全的人工判断。"
+    },
+    {
+      "path": "/quality/audit_scope/1/note",
+      "text_sha256": "ad235fc059aadd6e3f0bf38f72e09cc4a97d72c6f71436e18ec4e9538ddf64d7",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "本例使用源码顺序核对，不依赖未声明的数值或路径性质。"
+    },
+    {
+      "path": "/quality/audit_scope/10/note",
+      "text_sha256": "040535aefc974bbf8fe9c2c9273c39e542da97a3995499929d78e4c14858849a",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "候选之外的业务返回约束缺少外部策略。该字段只标注范围。"
+    },
+    {
+      "path": "/quality/audit_scope/2/note",
+      "text_sha256": "97d96eb9618ac04b748b5d1f3c0fc7a3c68f3b5738b752fc97f86ce4900b50a6",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "业务策略文件未给出防重放要求。此处保留待确认的业务规则。"
+    },
+    {
+      "path": "/quality/audit_scope/3/note",
+      "text_sha256": "c4d2b3763d90e6b8026c61fdbaecdabfa1e52f5b3f15c9d413be2325f74cbc6c",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "报告未提出转账结论。覆盖说明与本次状态写入问题相符。"
+    },
+    {
+      "path": "/quality/audit_scope/4/note",
+      "text_sha256": "576aeab8cd62166102a104ede02b731cb3973100cf016abb3a996bfb995e2e29",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "此项是覆盖边界，专项能力和独立证据仍须分别核对。"
+    },
+    {
+      "path": "/quality/audit_scope/5/note",
+      "text_sha256": "576aeab8cd62166102a104ede02b731cb3973100cf016abb3a996bfb995e2e29",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "此项是覆盖边界，专项能力和独立证据仍须分别核对。"
+    },
+    {
+      "path": "/quality/audit_scope/6/note",
+      "text_sha256": "576aeab8cd62166102a104ede02b731cb3973100cf016abb3a996bfb995e2e29",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "此项是覆盖边界，专项能力和独立证据仍须分别核对。"
+    },
+    {
+      "path": "/quality/audit_scope/7/note",
+      "text_sha256": "576aeab8cd62166102a104ede02b731cb3973100cf016abb3a996bfb995e2e29",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "此项是覆盖边界，专项能力和独立证据仍须分别核对。"
+    },
+    {
+      "path": "/quality/audit_scope/8/note",
+      "text_sha256": "576aeab8cd62166102a104ede02b731cb3973100cf016abb3a996bfb995e2e29",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "此项是覆盖边界，专项能力和独立证据仍须分别核对。"
+    },
+    {
+      "path": "/quality/audit_scope/9/note",
+      "text_sha256": "576aeab8cd62166102a104ede02b731cb3973100cf016abb3a996bfb995e2e29",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "此项是覆盖边界，专项能力和独立证据仍须分别核对。"
+    },
+    {
+      "path": "/quality/candidates/0/basis",
+      "text_sha256": "eb0580814be21304bf4f460c9a78641804ad20fe1658a0896453cd0459b3066c",
+      "decision": "SUPPORTED_WITH_LIMITS",
+      "notes": "原始候选中的提交效果推断与当前源码限定解释已区分。分类依据是丢弃错误后的返回顺序。"
+    }
+  ],
+  "review_id": "20b895e8faaf1a6dd231021634216a61",
+  "sequence": 1,
+  "at": "2026-11-24T15:21:39.743888705Z",
+  "status": "LIMITED_ACCEPT",
+  "scope": "SOURCE_AND_TEXT_HASH_BOUND_LOCAL_REVIEW; no independent attestation, new model inference, risk confirmation or tested patch approval"
+}
