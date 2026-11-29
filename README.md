@@ -66,7 +66,7 @@ R91 的验证范围
 --------------
 
 当前源代码对应 R91 r23，规则版本为 0.5.0-detection-r80。构建标识与二进制摘要记录在 [VERSION.json](VERSION.json)。登记对照在 CLI 与 Web 都得到同样的规则结果，registry-open 有一条 CM-G06，registry-guarded 为零条发现。
-四份合成案例的历史本地模型验收保留 2 份 COMPLETE 和 6 份 PARTIAL，随包预载于 `reports/` 与初始 `demo-project/outputs/runs/`（索引见 [reports/index.json](reports/index.json)，基线记录见 [evidence/acceptance.json](evidence/acceptance.json)）。需要注意：这 8 份预载历史报告生成于早期规则版本 `0.5.0-detection-r79`（引擎摘要 `53a29128...`），该版本下 `notification-before` 规则发现数为 0；当前 r22 二进制使用 `0.5.0-detection-r80`（引擎摘要 `7d397c36...`），对 `notification-before` 在 CLI 与 Web 规则扫描均检出 1 条条件性 `CM-G07`（详见下方 r08 复验），对预载历史报告勾选「核对当前程序的规则与引擎」时按预期返回不匹配。真实 VM 行为以对应链路的部署及执行证据为准。
+四份合成案例的历史本地模型验收保留 2 份 COMPLETE 和 6 份 PARTIAL，随包预载于 `reports/` 与初始 `demo-project/outputs/runs/`（索引见 [reports/index.json](reports/index.json)，基线记录见 [evidence/acceptance.json](evidence/acceptance.json)）。需要注意：这 8 份预载历史报告生成于早期规则版本 `0.5.0-detection-r79`（引擎摘要 `53a29128...`），该版本下 `notification-before` 规则发现数为 0；当前 r23 二进制使用 `0.5.0-detection-r80`（引擎摘要 `7d397c36...`），对 `notification-before` 在 CLI 与 Web 规则扫描均检出 1 条条件性 `CM-G07`（详见下方 r08 复验），对预载历史报告勾选「核对当前程序的规则与引擎」时按预期返回不匹配。真实 VM 行为以对应链路的部署及执行证据为准。
 
 准备环境
 --------
