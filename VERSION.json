@@ -2,7 +2,7 @@
   "build": "R91",
   "scope": "ENGINEERING_PROTOTYPE",
   "platform": "linux-amd64",
-  "binary_sha256": "133dc9512f47fdb8ba976b7e95f170f4b185c0a0fbedd4d3b4a7addbfa13c5c2",
+  "binary_sha256": "eb37bfd8a33c93ce8ef0bc6356d46f2d301a3574c5af1a8dd4840538a0aa1b1d",
   "synthetic_case_count": 4,
   "real_case_required": false,
   "ruleset_version": "0.5.0-detection-r80",

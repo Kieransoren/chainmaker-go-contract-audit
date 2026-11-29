@@ -573,6 +573,7 @@ function renderReportTools(box,id,reviewId,announcement) {
  });
  action('查看 Markdown','正在加载 Markdown 阅读版…',async()=>{
   let view = markdownViews.get(markdownKey);
+  const reused = view?.text !== undefined;
   if (!view) {
    view = {};
    view.pending = (async()=>{
@@ -586,7 +587,8 @@ function renderReportTools(box,id,reviewId,announcement) {
   try {
    const text = await view.pending;
    if (preview.hidden) displayMarkdown(text,true);
-   message('Markdown 已生成，可在下方查看。');
+   else preview.open = true;
+   message(reused ? 'Markdown 已生成，已打开已有阅读版。' : 'Markdown 已生成，可在下方查看。');
   } catch (error) {
    if (markdownViews.get(markdownKey) === view) markdownViews.delete(markdownKey);
    throw error;
