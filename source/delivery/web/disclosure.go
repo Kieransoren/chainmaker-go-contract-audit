@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 
@@ -341,6 +342,37 @@ func (s *Server) registerLocalDisclosure(w http.ResponseWriter, r *http.Request,
 		return
 	}
 	send(w, http.StatusOK, timeline)
+}
+
+func (s *Server) localDisclosureRepairExample(w http.ResponseWriter, id string) {
+	timeline, err := s.LocalDisclosures.Read(id)
+	if err != nil {
+		disclosureError(w, err)
+		return
+	}
+	reply := map[string]string{"folder": ""}
+	if timeline.State == registry.Acknowledged && s.ExamplesDir != "" {
+		var before, after string
+		switch timeline.Category {
+		case "CM-G06":
+			before, after = "registry-open", "registry-guarded"
+		case "CM-G01", "CM-G05":
+			before, after = "risk-mixed-clock-number", "repair-mixed-clock-number"
+		}
+		if before != "" {
+			source, sourceErr := audit.SnapshotDir(filepath.Join(s.ExamplesDir, before))
+			target, targetErr := os.Lstat(filepath.Join(s.ExamplesDir, after))
+			if sourceErr == nil && source.Digest == timeline.Report.SourceDigest && targetErr == nil && target.IsDir() {
+				report, raw, reportErr := s.Store.Load(timeline.Report.ReportID)
+				if reportErr == nil && report.SourceDigest == source.Digest && audit.Hash(raw) == timeline.Report.ReportHash {
+					if _, digest, err := s.disclosureFinding(report, timeline.FindingID); err == nil && digest == timeline.FindingDigest {
+						reply["folder"] = after
+					}
+				}
+			}
+		}
+	}
+	send(w, http.StatusOK, reply)
 }
 
 func (s *Server) advanceLocalDisclosure(w http.ResponseWriter, r *http.Request, id string) {

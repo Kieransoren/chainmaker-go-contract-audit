@@ -1057,6 +1057,7 @@ function addHistoryVersions(reports) {
 }
 
 let localSourceFiles = [], pickedScanFiles=[];
+let repairScan=null;
 let folderSelection = 0;
 let pickedReportFile, pickedVerifySources=[];
 let pickerEpoch=0;
@@ -1309,7 +1310,7 @@ $('inputmode').onchange = () => {
 };
 $('files').onchange = () => {if(localPick?.forScan) stopLocalPick();pickedScanFiles=[];$('scandir').value = '';showInputMode()};
 $('scandir').onchange = () => {if(localPick?.forScan) stopLocalPick();pickedScanFiles=[];$('files').value = '';showInputMode()};
-$('localfolder').onchange = async () => {
+async function loadProjectFolder() {
  const selection = ++folderSelection;
  const folder = $('localfolder').value;
  localSourceFiles = [];
@@ -1320,13 +1321,19 @@ $('localfolder').onchange = async () => {
   if (selection !== folderSelection) return;
   localSourceFiles = files;
   if ($('inputmode').value === 'project') showInputMode();
+  return true;
  } catch (error) {
   if (selection === folderSelection && $('inputmode').value === 'project')
    showScanFiles([], '无法读取此目录。请检查 Go 源码、audit-policy.json 和文件大小，或从电脑选择。');
  }
-};
+ return false;
+}
+$('localfolder').onchange=loadProjectFolder;
 $('scanform').onsubmit=async e=>{
- e.preventDefault();$('scanbtn').disabled=true;
+ e.preventDefault();
+ if($('scanbtn').disabled) return;
+ $('scanbtn').disabled=true;
+ const repair=repairScan?.parent===$('parent').value?repairScan:null;
  try{
   const inputMode = $('inputmode').value;
   if (inputMode === 'project' && !localSourceFiles.length) throw new Error('请选择并读取一个项目本地合约目录');
@@ -1352,7 +1359,10 @@ $('scanform').onsubmit=async e=>{
    if(job.state==='FAILED')throw new Error(job.error);
    if(job.state==='READY'){
     await history();await show(job.report_id);
-    $('status').textContent=job.warning?'原始报告已保存；阅读版暂不可用，请重试导出。':current.ai_status==='FAILED'||current.analysis_status==='PARTIAL'?'报告已生成；存在未完成分析或证据被拒绝，请查看诊断。':'报告已生成；请复核候选与覆盖边界。';
+    const report=historyByID.get(job.report_id);
+    const partial=current?.report_id===job.report_id&&(current.ai_status==='FAILED'||current.analysis_status==='PARTIAL');
+    $('status').textContent=job.warning?'原始报告已保存；阅读版暂不可用，请重试导出。':partial?'报告已生成；存在未完成分析或证据被拒绝，请查看诊断。':'报告已生成；请复核候选与覆盖边界。';
+    if(repair) finishRepairScan(repair,report);
     return;
    }
   }
@@ -1678,6 +1688,69 @@ function updateFixReportChoices(){
  select.replaceChildren(new Option(reports.length?'选择一份已完成的复扫报告':'暂无关联的复扫报告',''));
  for(const row of reports) select.add(new Option(historyLabel(row,row.report_id.slice(0,8)),row.report_id));
  if(reports.some(row=>row.report_id===previous)) select.value=previous;
+ select.dispatchEvent(new Event('change'));
+}
+function prepareRepairScan(timeline){
+ if($('scanbtn').disabled||disclosureIdentity?.role!=='maintainer') return false;
+ repairScan={id:timeline.id,parent:timeline.report.report_id,source:timeline.report.source_digest};
+ $('parent').value=repairScan.parent;
+ const original=historyByID.get(repairScan.parent);
+ if(original) $('project').value=original.project_name;
+ $('status').textContent='已填入修复前报告 ID。请选择修改后的源码，再点击「开始扫描」。';
+ $('scanform').scrollIntoView({block:'start'});
+ $('inputmode').focus({preventScroll:true});
+ return true;
+}
+function finishRepairScan(repair,report){
+ if(!report||report.parent_report_id!==repair.parent||report.source_digest===repair.source){
+  $('status').textContent='已保存本次扫描。请选择源码有变化的修复版，并保留修复前报告 ID 后再扫描。';
+  return;
+ }
+ if(repairScan===repair) repairScan=null;
+ const status=$('status');
+ const select=$('disclosure-timeline').querySelector('[data-fix-report]');
+ status.textContent='已生成关联复扫报告。请核对结果，再由维护方确认。';
+ button(status,'返回修复确认',async()=>{
+  if(select?.isConnected&&select.dataset.disclosure===repair.id) select.focus();
+  else openWorklistTimeline(repair.id);
+ });
+ if(disclosureIdentity?.role!=='maintainer'||select?.dataset.disclosure!==repair.id) return;
+ select.value=report.report_id;
+ if(!select.value) return;
+ select.dispatchEvent(new Event('change'));
+ const stage=select.closest('.disclosure-next');
+ stage.querySelector('[data-repair-status]').textContent='复扫报告已生成并选中。请打开报告核对结果。';
+ select.focus({preventScroll:true});
+ stage.scrollIntoView({block:'start'});
+}
+async function loadRepairExample(button,timeline,status){
+ try{
+  const {folder}=await api('/api/disclosures/'+timeline.id+'/repair-example');
+  if(!folder||!button.isConnected) return;
+  button.hidden=false;
+  button.onclick=async()=>{
+   if(!prepareRepairScan(timeline)) return;
+   button.disabled=true;
+   try{
+    if(!Array.from($('localfolder').options).some(option=>option.value===folder)) await listProjectFolders();
+    $('inputmode').value='project';
+    $('inputmode').onchange();
+    $('localfolder').value=folder;
+    if(!(await loadProjectFolder())) throw new Error('修复示例目录暂不可用。');
+    $('version').value='v2';
+    $('ai').value='off';
+    showGGUFPanel();
+    $('recoverymode').value='off';
+    $('status').textContent='正在使用工程样例复扫 · '+folder;
+    $('scanform').requestSubmit();
+   }catch(error){
+    status.textContent=error.message;
+    $('status').textContent=error.message;
+   }finally{button.disabled=false}
+  };
+ }catch{
+  // The manual scan stays available if the optional example lookup fails.
+ }
 }
 function repairReportButton(parent,label,selection,status){
  return button(parent,label,async()=>{
@@ -1788,22 +1861,21 @@ function renderLocalTimeline(timeline,result,refresh){
   const status=add(editor,'p','','muted');status.setAttribute('role','status');
   let fixSelect;
   if(result.state==='ACKNOWLEDGED'){
+   status.dataset.repairStatus='';
+   add(editor,'p','选择已有复扫报告，或扫描修改后的源码生成报告。生成后会自动选中，可打开核对。','muted');
    const label=add(editor,'label','修复后的复扫报告');
    fixSelect=add(label,'select');
    fixSelect.dataset.fixReport='';
    fixSelect.dataset.originalReport=result.report.report_id;
    fixSelect.dataset.originalSource=result.report.source_digest;
+   fixSelect.dataset.disclosure=result.id;
    const actions=add(editor,'div',undefined,'actions');
-   repairReportButton(actions,'查看所选复扫报告',()=>({report_id:fixSelect.value}),status);
-   button(actions,'准备修复复扫',async()=>{
-    $('parent').value=result.report.report_id;
-    const original=historyByID.get(result.report.report_id);
-    if(original) $('project').value=original.project_name;
-    $('status').textContent='已关联修复前报告。请选择修改后的源码，再点击「开始扫描」。';
-    $('scanform').scrollIntoView({block:'start'});
-    $('inputmode').focus({preventScroll:true});
-   });
-   add(editor,'p','选择关联原报告且源码发生变化的复扫报告。','muted');
+   const preview=repairReportButton(actions,'查看所选复扫报告',()=>({report_id:fixSelect.value}),status);
+   fixSelect.onchange=()=>{preview.disabled=!fixSelect.value;};
+   button(actions,'扫描修复后源码',async()=>prepareRepairScan(result));
+   const example=button(actions,'用合成修复示例生成报告',async()=>{});
+   example.hidden=true;
+   loadRepairExample(example,result,status);
   }
   const label=add(editor,'label','本次说明');
   const note=add(label,'textarea');note.rows=2;note.maxLength=500;

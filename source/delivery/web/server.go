@@ -190,6 +190,10 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		s.localDisclosureReview(w, p[2])
 		return
 	}
+	if len(p) == 4 && p[1] == "disclosures" && p[3] == "repair-example" && r.Method == http.MethodGet && s.LocalDisclosures != nil {
+		s.localDisclosureRepairExample(w, p[2])
+		return
+	}
 	if len(p) == 3 && p[1] == "disclosures" && r.Method == http.MethodGet {
 		s.disclosureTimeline(w, r, p[2])
 		return
