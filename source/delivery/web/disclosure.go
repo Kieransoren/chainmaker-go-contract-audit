@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"os"
@@ -569,7 +570,11 @@ func (s *Server) disclosureTimeline(w http.ResponseWriter, r *http.Request, id s
 		failure(w, http.StatusServiceUnavailable, "DISCLOSURE_LEDGER_NOT_CONFIGURED")
 		return
 	}
+	ctx := r.Context()
 	if chainID != "" {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, chainRequestTimeout)
+		defer cancel()
 		select {
 		case s.chainSlot <- struct{}{}:
 			defer func() { <-s.chainSlot }()
@@ -578,7 +583,7 @@ func (s *Server) disclosureTimeline(w http.ResponseWriter, r *http.Request, id s
 			return
 		}
 	}
-	timeline, err := disclosure.ReadTimeline(r.Context(), reader, id, chainID, contract)
+	timeline, err := disclosure.ReadTimeline(ctx, reader, id, chainID, contract)
 	if err != nil {
 		if err.Error() == "NOT_FOUND" {
 			failure(w, http.StatusNotFound, "DISCLOSURE_NOT_FOUND")

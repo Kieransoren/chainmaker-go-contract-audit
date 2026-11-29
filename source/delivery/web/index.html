@@ -808,10 +808,11 @@ function renderReportOverview(box,r,link) {
   add(section,'p','部分分析尚未完成。展开「分析依据与覆盖范围」查看诊断。','report-notice');
  }
 }
-async function show(id,announcement='',focusCandidate=''){
+async function show(id,announcement='',focusCandidate='',expectedHash=''){
  resetVerificationSelection();
  let generation=++showGeneration238;let reading;
-try{reading=await api('/api/reports/'+id+'/reading-data')}catch(e){if(generation!==showGeneration238)return;current=null;refreshReporterWorklist();$('report').replaceChildren();add($('report'),'p','报告阅读版无法通过绑定检查，当前文字不予展示。','danger');add($('report'),'p',e.message,'muted');return}
+const query=expectedHash?'?expected_sha256='+encodeURIComponent(expectedHash):'';
+try{reading=await api('/api/reports/'+id+'/reading-data'+query)}catch(e){if(generation!==showGeneration238)return;if(expectedHash)throw e;current=null;refreshReporterWorklist();$('report').replaceChildren();add($('report'),'p','报告阅读版无法通过绑定检查，当前文字不予展示。','danger');add($('report'),'p',e.message,'muted');return}
 if(generation!==showGeneration238)return;let loaded=reading.original_report;
 let originViews={report_id:loaded.report_id,source_digest:loaded.source_digest,origins:[]};if((loaded.quality?.business_checks||[]).some(c=>c.requirement_origin237)){try{originViews=await api('/api/reports/'+id+'/origins')}catch(e){originViews={error:'来源展示暂不可用；原报告仍需复核',origins:[]}}}let sdkViews={report_id:loaded.report_id,source_digest:loaded.source_digest,bindings:[]};if((loaded.quality?.business_checks||[]).some(c=>c.source_delegation_binding)){try{sdkViews=await api('/api/reports/'+id+'/sdk-bindings')}catch(e){sdkViews={bindings:[]}}}if(generation!==showGeneration238)return;
 const ownReview=reading.content_review.record;
@@ -1857,12 +1858,8 @@ function linkedReportButton(parent,label,selection,status,reportName="复扫报�
   const report=selection();
   if(!report?.report_id){status.textContent='请先选择一份'+reportName+'。';return}
   try{
-   if(report.report_hash){
-    const binding=await api('/api/reports/'+report.report_id+'/content-review');
-    if(binding.report_sha256!==report.report_hash) throw new Error('报告摘要不一致');
-   }
    const id=report.report_id;
-   if(current?.report_id!==id) await show(id);
+   if(report.report_hash||current?.report_id!==id) await show(id,'','',report.report_hash);
    const title=$('report').querySelector('.report-overview h3');
    if(current?.report_id!==id||!title) throw new Error('本地报告不可读');
    title.tabIndex=-1;
@@ -1870,15 +1867,18 @@ function linkedReportButton(parent,label,selection,status,reportName="复扫报�
    title.scrollIntoView({block:'start'});
    status.textContent='已打开'+reportName+'。';
   }catch(error){
-   status.textContent='无法打开'+reportName+' · '+error.message;
+   status.textContent='无法打开'+reportName+' · '+reportLinkError(error);
   }
  });
 }
-async function openDisclosureFinding(id,findingId,control,status){
+function reportLinkError(error){
+ return error.message==='REPORT_HASH_MISMATCH'?'报告摘要与披露记录不一致。':error.message;
+}
+async function openDisclosureFinding(id,findingId,control,status,expectedHash=''){
  control.disabled=true;
  status.textContent='正在打开报告…';
  try{
-  if(current?.report_id!==id) await show(id);
+  if(expectedHash||current?.report_id!==id) await show(id,'','',expectedHash);
   if(!control.isConnected) return;
   const report=$('report');
   if(current?.report_id!==id) throw new Error('无法打开报告，请确认报告仍在本地。');
@@ -1890,7 +1890,7 @@ async function openDisclosureFinding(id,findingId,control,status){
   target.scrollIntoView({block:'start'});
   status.textContent=finding?'已定位到关联风险。':'已打开报告。当前报告阅读版未列出这条风险。';
  }catch(error){
-  status.textContent=error.message;
+  status.textContent=reportLinkError(error);
  }finally{control.disabled=false}
 }
 let localDisclosureReviewEpoch=0;
@@ -1925,7 +1925,7 @@ function renderLocalTimeline(timeline,result,refresh){
  };
  add(timeline,'p','本地演练记录 · '+result.category+' · '+result.title);
  add(timeline,'p','原报告摘要 '+result.report.report_hash,'muted');
- const open=button(timeline,'打开关联报告',()=>openDisclosureFinding(result.report.report_id,result.finding_id,open,linkedStatus));
+ const open=button(timeline,'打开关联报告',()=>openDisclosureFinding(result.report.report_id,result.finding_id,open,linkedStatus,result.report.report_hash));
  const linkedStatus=add(timeline,'p','','muted linked-report-status');
  linkedStatus.setAttribute('role','status');
  const review=add(timeline,'section',undefined,'disclosure-risk-review');
@@ -2009,6 +2009,32 @@ function renderLocalTimeline(timeline,result,refresh){
 }
 const disclosureForm = document.getElementById('disclosure-form');
 const disclosureByLedger={offline:'',online:''};
+const urlParams=new URLSearchParams(location.search);
+const reportFromURL=urlParams.get('report');
+const initialDisclosureID=urlParams.get('disclosure');
+let initialLinkedReport=reportFromURL&&/^[a-f0-9]{32}$/.test(reportFromURL)&&/^[a-f0-9]{64}$/.test(initialDisclosureID||'')?reportFromURL:'';
+function showInitialLinkedReport(result,status){
+ const id=initialLinkedReport;
+ initialLinkedReport='';
+ if(!id) return;
+ const isLocal=result.backend==='local-disclosure';
+ const isOnline=result.backend==='chainmaker-sdk';
+ const isOriginal=result.report?.report_id===id;
+ const repair=result.events.find(event=>event.fix_report?.report_id===id||event.fix_report_id===id);
+ if(!isOriginal&&!repair){
+  status.textContent+=' · 链接中的报告与当前披露无关联。';
+  show(id).catch(error=>{status.textContent+=' · '+reportLinkError(error)});
+  return;
+ }
+ const digest=isOriginal
+  ?((isLocal||isOnline&&result.events[0]?.block)?result.report.report_hash:'')
+  :(isLocal?repair.fix_report?.report_hash:(isOnline&&repair.block?repair.evidence_digest:''));
+ if(!digest){
+  status.textContent+=' · 链接中的报告缺少已核验的披露记录。';
+  return;
+ }
+ show(id,'','',digest).catch(error=>{status.textContent+=' · '+reportLinkError(error)});
+}
 function syncLedgerMode(){
  ledgerSelect.value=ledgerMode;
  $('verifybackend').value=ledgerMode==='online'?'chainmaker-sdk':'mock';
@@ -2025,6 +2051,8 @@ function selectLedger(mode){
  const field=$('disclosure-id');
  if(field) disclosureByLedger[ledgerMode]=field.value.trim();
  ledgerMode=mode;
+ initialLinkedReport='';
+ if(mode==='online') clearRepairScan();
  syncLedgerMode();
  invalidateFileVerification('账本已切换，请重新核验。');
  const oldReceipt=$('savedverifydetails');
@@ -2092,6 +2120,7 @@ if (disclosureForm) {
       if(result.backend==='local-disclosure'){
        status.textContent='本地时间线已加载。';
        renderLocalTimeline(timeline,result,()=>disclosureForm.requestSubmit());
+       showInitialLinkedReport(result,status);
        return;
       }
       status.textContent = (disclosureStages[result.state] || result.state) + ' · ' + (result.backend==='offline-demo'?'离线演示':result.backend);
@@ -2100,7 +2129,7 @@ if (disclosureForm) {
       }
       add(timeline, 'p', '披露事件编号 '+id);
       add(timeline, 'p', '原报告摘要 ' + result.report.report_hash);
-      if (result.backend==='chainmaker-sdk') {
+      if (result.backend==='chainmaker-sdk'&&result.events[0]?.block) {
         const actions=add(timeline,'div',undefined,'actions');
         const status=add(timeline,'p','','muted');
         status.setAttribute('role','status');
@@ -2138,6 +2167,7 @@ if (disclosureForm) {
         add(timeline, 'h3', '公开说明');
         add(timeline, 'p', result.public_brief);
       }
+      showInitialLinkedReport(result,status);
     } catch (error) {
       if(epoch===timelineEpoch) status.textContent = error.message==='DISCLOSURE_NOT_FOUND'
        ? (mode==='online'?'链上尚无此编号的登记记录。请核对链、合约和披露编号。'
@@ -2148,14 +2178,12 @@ if (disclosureForm) {
       if(epoch===timelineEpoch) submit.disabled = false;
     }
   });
-  const disclosureID = new URLSearchParams(location.search).get('disclosure');
-  if (disclosureID && /^[a-f0-9]{64}$/.test(disclosureID)) {
-    $('disclosure-id').value = disclosureID;
+  if (initialDisclosureID && /^[a-f0-9]{64}$/.test(initialDisclosureID)) {
+    $('disclosure-id').value = initialDisclosureID;
     disclosureForm.requestSubmit();
   }
 }
-const reportFromURL=new URLSearchParams(location.search).get('report');
-if(reportFromURL && /^[a-f0-9]{32}$/.test(reportFromURL)) show(reportFromURL).catch(error=>{
+if(reportFromURL && /^[a-f0-9]{32}$/.test(reportFromURL) && (!disclosureForm||!initialLinkedReport)) show(reportFromURL).catch(error=>{
  $('status').textContent=error.message;
 });
 </script></body></html>

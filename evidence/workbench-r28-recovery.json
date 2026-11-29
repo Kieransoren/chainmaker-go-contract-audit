@@ -1,0 +1,120 @@
+{
+  "source_upgrade": {
+    "subsequent_start_reused_cached_build": true,
+    "rebuilt_stale_r27_helper": true,
+    "contract_rebuild_matches_shipped_bytes": true
+  },
+  "browser": {
+    "status": "PASS",
+    "online_to_offline_to_online": true,
+    "same_browser_tab": true,
+    "online_report_verification": "MATCH",
+    "offline_demo_used_local_reader": true,
+    "kept_last_online_disclosure_id": true,
+    "local_role_form_available_offline": true,
+    "repaired_report_opened_and_verified": true,
+    "heights": [
+      6,
+      7,
+      9,
+      10
+    ],
+    "online_timeline_source": "chainmaker-sdk",
+    "chain_writes": 0
+  },
+  "unit_tests": {
+    "python_recovery_cases": 6,
+    "sdk_go_packages_passed": 2,
+    "delivery_go_packages_passed": 6
+  },
+  "startup_guards": {
+    "windows_listener_rejected": true,
+    "nonlocal_docker_context_rejected": true,
+    "existing_docker_volumes_with_missing_pki_rejected": true,
+    "windows_check_with_linux_bind_available": true
+  },
+  "codex_recovery": {
+    "status": "PASS",
+    "pki_partial_preserved_and_recreated": true,
+    "interrupted_before_submit_reused_same_tx_id": true,
+    "restart_recovered_committed_tx_without_resubmission": true,
+    "same_four_transactions_after_stop_start": true,
+    "verified_nodes": 4,
+    "heights": [
+      6,
+      7,
+      9,
+      10
+    ],
+    "both_report_hashes": "MATCH"
+  },
+  "status": "PASS",
+  "package_revision": "r28-local-chain",
+  "codex_api": {
+    "status": "PASS",
+    "startup_state": "listening",
+    "new_r80_report_anchored": "CONFIRMED",
+    "new_r80_report_verification": "MATCH",
+    "tampered_offline_original_rejected": true,
+    "expected_hash_validated": true,
+    "online_confirmed_events": 4
+  },
+  "slow_chain_http": {
+    "status": "PASS",
+    "duration_seconds": 18.21,
+    "response_http": 200,
+    "verified_events": 4
+  },
+  "gemini": {
+    "model": "gemini-4-neon",
+    "baseline_review_completed": true,
+    "baseline_findings": {
+      "P1": 4,
+      "P2": 5,
+      "P3": 2
+    },
+    "followup_review": "PASS",
+    "blocking_issues": [],
+    "p1_retested_independently": 4,
+    "p2_p3_reviewed": 7,
+    "slow_timeline_seconds": 18.219,
+    "qa_candidate_zip_sha256": "7556945f7529cb83cdcf7f786623480e1b8a9b3e831f38f534823a206be145d0",
+    "environment_limits": [
+      "Docker images and Go modules were cached",
+      "The 120s cancellation deadline was reviewed in source",
+      "Native Windows/WSL NAT with separate network namespaces was not available"
+    ]
+  },
+  "recipient_package": {
+    "go_build_fallback_without_go_path": true,
+    "browser_report_binding": {
+      "status": "PASS",
+      "bound_offline_button_rejected_changed_bytes": true,
+      "bound_offline_deep_link_rejected_changed_bytes": true
+    },
+    "fresh_unzip_in_windows_directory_with_cjk_and_space": true,
+    "stable_ca_file_on_restart": true,
+    "cleared_offline_repair_form_on_switch": true,
+    "windows_powershell_start": true,
+    "rebuild_matches_audit_binary": true,
+    "partial_build_uses_bundled_contract_7z": true,
+    "browser_smoke": {
+      "status": "PASS",
+      "online_to_offline_to_online": true,
+      "same_browser_tab": true,
+      "online_report_verification": "MATCH",
+      "offline_demo_used_local_reader": true,
+      "kept_last_online_disclosure_id": true,
+      "local_role_form_available_offline": true,
+      "repaired_report_opened_and_verified": true,
+      "heights": [
+        6,
+        7,
+        9,
+        10
+      ],
+      "online_timeline_source": "chainmaker-sdk",
+      "chain_writes": 0
+    }
+  }
+}

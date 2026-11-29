@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"strings"
 	"time"
 )
 
@@ -62,10 +63,26 @@ func evidence(info *common.TransactionInfo, block *common.BlockInfo, id, contrac
 	}
 	return map[string]interface{}{"tx_id": id, "chain_id": p.ChainId, "contract": p.ContractName, "method": p.Method, "block_height": info.BlockHeight, "block_hash": hex.EncodeToString(h.BlockHash), "block_timestamp": h.BlockTimestamp, "transaction_sha256": hash(x), "parameter_sha256": params, "execution_code": tx.Result.Code, "contract_result": tx.Result.ContractResult}, nil
 }
+
+// The pinned test chain reports this message only when the ledger has no transaction.
+func transactionNotFound(err error) bool {
+	if err == nil {
+		return false
+	}
+	message := strings.TrimPrefix(err.Error(), "QUERY_CONTRACT failed, ")
+	message = strings.TrimPrefix(message,
+		"txStatusCode:4, resultCode:1, contractName[CHAIN_QUERY] method[GET_TX_BY_TX_ID] txType[QUERY_CONTRACT], ")
+	switch message {
+	case "no such transaction", "no such transaction, chainId:chain1":
+		return true
+	}
+	return false
+}
+
 func main() { os.Exit(run()) }
 func run() int {
 	config := flag.String("config", "", "single-node existing credential references")
-	mode := flag.String("mode", "", "inspect|query|deploy|invoke|evidence")
+	mode := flag.String("mode", "", "inspect|query|deploy|invoke|evidence|probe")
 	method := flag.String("method", "", "allowlisted registry method")
 	contract := flag.String("contract", target, "registry name")
 	payload := flag.String("payload", "", "frozen request JSON")
@@ -84,7 +101,7 @@ func run() int {
 	if *contract != target && !(*mode == "query" && *method == "whoAmI" && *contract == "audit_byns_v02") {
 		return fail("WRONG_CONTRACT")
 	}
-	if !map[string]bool{"inspect": true, "query": true, "deploy": true, "invoke": true, "evidence": true}[*mode] {
+	if !map[string]bool{"inspect": true, "query": true, "deploy": true, "invoke": true, "evidence": true, "probe": true}[*mode] {
 		return fail("WRONG_MODE")
 	}
 	if *mode == "query" && !queries[*method] || *mode == "invoke" && !writes[*method] {
@@ -158,10 +175,11 @@ func run() int {
 		return emit(0)
 	}
 	expectedContract, expectedMethod := *contract, *method
-	if *mode == "deploy" || (*mode == "evidence" && *method == "INIT_CONTRACT") {
+	readOnlyReceipt := *mode == "evidence" || *mode == "probe"
+	if *mode == "deploy" || (readOnlyReceipt && *method == "INIT_CONTRACT") {
 		expectedContract, expectedMethod = "CONTRACT_MANAGE", "INIT_CONTRACT"
 	}
-	if *mode != "evidence" {
+	if !readOnlyReceipt {
 		var resp *common.TxResponse
 		if *mode == "deploy" {
 			// Fresh name check immediately before a single creation request.
@@ -198,9 +216,17 @@ func run() int {
 			return emit(4)
 		}
 	}
-	for i := 0; i < 20; i++ {
+	attempts := 20
+	if *mode == "probe" {
+		attempts = 1
+	}
+	for i := 0; i < attempts; i++ {
 		reads++
 		info, e := c.GetTxByTxId(*txid)
+		if *mode == "probe" && transactionNotFound(e) {
+			out["status"] = "TRANSACTION_NOT_FOUND"
+			return emit(0)
+		}
 		if e == nil && info != nil && info.Transaction != nil && info.Transaction.Result != nil {
 			reads++
 			block, e := c.GetBlockByHeight(info.BlockHeight, false)
@@ -217,7 +243,9 @@ func run() int {
 			out["status"] = "COMMITTED_RESULT_OBSERVED"
 			return emit(0)
 		}
-		time.Sleep(time.Second)
+		if i+1 < attempts {
+			time.Sleep(time.Second)
+		}
 	}
 	out["status"] = "COMMIT_UNKNOWN_NO_RETRY"
 	return emit(4)

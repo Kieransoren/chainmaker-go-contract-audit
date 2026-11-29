@@ -11,6 +11,13 @@ import (
 // This is an explicitly dated startup observation, never a live chain identity check.
 func (s *Server) startupState() (string, string) {
 	unknown := "链连接尚未检查；已配置不代表当前可用。"
+	if !s.LocalChainCheckedAt.IsZero() {
+		checked := s.LocalChainCheckedAt
+		if time.Since(checked) > 24*time.Hour || time.Until(checked) > time.Minute {
+			return "stale", "本地链启动时的核验记录已过期。可查询当前时间线查看连接状态。"
+		}
+		return "listening", "启动时已从本地链读回四阶段披露并核验两份报告。检查时间：" + displayShanghaiTime(checked)
+	}
 	path := filepath.Join(filepath.Dir(s.Work), "startup-readiness.json")
 	info, err := os.Lstat(path)
 	if err != nil || !info.Mode().IsRegular() || info.Size() > 16384 {

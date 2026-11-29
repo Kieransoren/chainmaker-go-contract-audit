@@ -4,6 +4,7 @@ import (
 	"byns/audit/audit"
 	"byns/delivery/review"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -86,16 +87,27 @@ func reviewMeta(state review.State) string {
 	names := map[string]string{"LIMITED_ACCEPT": "已登记源码限定复核", "REVISE": "内容需修订", "UNRESOLVED": "内容仍有未决项", "NO_REVIEWABLE_CONTENT": "无可复核文字，不能据此认定安全"}
 	return fmt.Sprintf("逐字段内容复核：%s；作者：%s；记录：%s；时间：%s。\n\n复核记录只证明本地复核结论与报告、源码和文字摘要匹配；未独立认证，不改变原模型评分、风险确认或补丁验证状态。原报告存证只覆盖原始 JSON，不包含本地复核附件。\n\n", names[state.Status], escaper.Replace(state.Record.Actor), state.Record.ReviewID, escaper.Replace(state.Record.At))
 }
+
+var ErrReportHashMismatch = errors.New("REPORT_HASH_MISMATCH")
+
 func Reading(store audit.Store, id string) (ReadingData, error) {
+	return ReadingBound(store, id, "")
+}
+
+func ReadingBound(store audit.Store, id, expectedSHA string) (ReadingData, error) {
 	r, raw, e := store.Load(id)
 	if e != nil {
 		return ReadingData{}, e
+	}
+	hash := audit.Hash(raw)
+	if expectedSHA != "" && expectedSHA != hash {
+		return ReadingData{}, ErrReportHashMismatch
 	}
 	state, e := review.Inspect(store, id)
 	if e != nil {
 		return ReadingData{}, e
 	}
-	if state.ReportSHA != audit.Hash(raw) {
+	if state.ReportSHA != hash {
 		return ReadingData{}, fmt.Errorf("CONTENT_REVIEW_REPORT_CHANGED")
 	}
 	projected, history := reviewedProjection(r, state)
@@ -108,6 +120,6 @@ func Reading(store audit.Store, id string) (ReadingData, error) {
 			}
 		}
 	}
-	return ReadingData{Report: projected, Original: r, RawSHA: audit.Hash(raw), ContentReview: state,
+	return ReadingData{Report: projected, Original: r, RawSHA: hash, ContentReview: state,
 		History: history, ReadableFindings: readable}, nil
 }

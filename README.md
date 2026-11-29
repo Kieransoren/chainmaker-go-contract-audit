@@ -69,7 +69,7 @@ flowchart LR
 R91 的验证范围
 --------------
 
-当前交付版为 R91 r27-local-chain，规则版本为 0.5.0-detection-r80。构建标识与二进制摘要记录在 [VERSION.json](VERSION.json)。登记对照在 CLI 与 Web 都得到同样的规则结果，registry-open 有一条 CM-G06，registry-guarded 为零条发现。
+当前交付版为 R91 r28-local-chain，规则版本为 0.5.0-detection-r80。构建标识与二进制摘要记录在 [VERSION.json](VERSION.json)。登记对照在 CLI 与 Web 都得到同样的规则结果，registry-open 有一条 CM-G06，registry-guarded 为零条发现。
 四份合成案例的历史本地模型验收保留 2 份 COMPLETE 和 6 份 PARTIAL，随包预载于 `reports/` 与初始 `demo-project/outputs/runs/`（索引见 [reports/index.json](reports/index.json)，基线记录见 [evidence/acceptance.json](evidence/acceptance.json)）。需要注意：这 8 份预载历史报告生成于早期规则版本 `0.5.0-detection-r79`（引擎摘要 `53a29128...`），该版本下 `notification-before` 规则发现数为 0；从 r23 起，交付二进制使用 `0.5.0-detection-r80`（引擎摘要 `7d397c36...`），对 `notification-before` 在 CLI 与 Web 规则扫描均检出 1 条条件性 `CM-G07`（详见下方 r08 复验），对预载历史报告勾选「核对当前程序的规则与引擎」时按预期返回不匹配。真实 VM 行为以对应链路的部署及执行证据为准。
 
 准备环境
@@ -94,7 +94,7 @@ cp build/audit-linux-rebuilt build/audit-linux
 工程包和 GitHub 源码均可在自己的电脑上部署全新的长安链测试网络。首次启动会在本机生成四个组织的证书和三个演示账户，启动四个 TBFT 节点及对应的 Docker-Go VM，部署披露合约并发送一组四阶段演示交易。启动成功后，终端会打印直接打开链上时间线的地址。
 
 1. **工程包用户**解压后进入含 `start-local-chain.sh` 的目录。Windows x64 需启动 Docker Desktop，并在「Resources → WSL Integration」为 `Ubuntu-22.04` 开启集成。Linux amd64 使用本机 Docker Engine 和 Compose 插件。Linux 或 WSL 终端内应能执行 `docker compose version`、`docker info` 和 `python3 --version`（Python 3.9 或更高）。首次需下载长安链镜像。 [Windows Docker 设置](https://docs.docker.com/desktop/features/wsl/) · [Linux Compose 安装](https://docs.docker.com/compose/install/linux/)
-2. **GitHub 源码用户**可用同一入口。首次会自动编译工作台、SDK、证书生成工具和披露合约。请在 Linux 或 WSL 中准备 Go 1.18.10、GCC、`7z` 和公共 Go 模块访问权限。Ubuntu 可用 `sudo apt install build-essential p7zip-full` 安装构建依赖。工程包已经包含编译产物。
+2. **GitHub 源码用户**可用同一入口。首次会自动编译工作台、SDK、证书生成工具和披露合约。请在 Linux 或 WSL 中准备 Go 1.18.10、GCC、`7z` 和公共 Go 模块访问权限。更新源码发布版本后，启动入口会重新构建本地部署工具。Ubuntu 可用 `sudo apt install build-essential p7zip-full` 安装构建依赖。工程包已经包含编译产物。
 3. 在工程根目录执行对应的启动命令。
 
 Windows PowerShell
@@ -112,11 +112,16 @@ bash ./start-local-chain.sh
 4. 打开终端打印的链接，默认工作台地址为 `http://127.0.0.1:8793`，链接会带上报告 ID 和披露编号。页面顶部选择「在线链上」，在时间线查看登记、维护方确认、修复确认、公开披露的交易号、区块高度和区块时间。可打开原报告或修复报告，点击「真实链核验」比对摘要。
 5. 在同一页面选择「离线演练」即可切换本地账本，点击「查看离线演示」或用报告提交者身份登记扫描结果。两种模式都可独立选择静态规则、本地模型或 DeepSeek 作为分析方式。
 
+本地链同时登记当前工作台规则和历史规则 `0.4.2`。新扫描报告可选「真实链存证」写入当前链，再用「真实链核验」回查。预载时间线关联的两份历史报告仍使用 `0.4.2`，核验当前程序的规则时会提示规则版本不匹配。
+
 各安装实例使用独立的 Docker 网络、数据卷和本地证书。启动脚本为 RPC 自动分配本机回环端口，网页也只监听回环地址。教学合约通过固定版本的官方 Docker-Go VM 执行，VM 使用独立 IPC 命名空间及启动合约子进程所需的容器权限。链上存证只记录报告摘要等元数据。各机器的交易号、区块哈希和时间由各自的链产生。 [镜像版本来源](https://docs.chainmaker.org.cn/instructions/%E7%89%88%E6%9C%AC%E8%BF%AD%E4%BB%A3%E8%AF%B4%E6%98%8E.html) · [全新部署验收记录](evidence/workbench-r27-local-chain.json)
 
-如果 `8793` 已占用，可用 `bash ./start-local-chain.sh --port 8794` 或 `.\start-local-chain.ps1 --port 8794`。如 PowerShell 限制本地脚本执行，可直接用 `wsl -d Ubuntu-22.04 --exec bash ./start-local-chain.sh`。
+如果 `8793` 已占用，可用 `bash ./start-local-chain.sh --port 8794` 或 `.\start-local-chain.ps1 --port 8794`。PowerShell 默认进入 `Ubuntu-22.04`。发行版名称不同时，可先用 `wsl --list --quiet` 确认名称，再设置 `$env:R91_WSL_DISTRO = "Ubuntu"`。如 PowerShell 限制本地脚本执行，可直接用 `wsl -d Ubuntu-22.04 --exec bash ./start-local-chain.sh`。
 
-用完先在启动终端按 `Ctrl+C` 停止工作台，再用 `bash ./start-local-chain.sh stop`（PowerShell 为 `.\start-local-chain.ps1 stop`）停止测试链。重新运行启动命令会保留原证书和交易。将 `stop` 换成 `status` 或 `logs` 可查看节点状态和日志。运行 `bash ./start-local-chain.sh --instance demo2 --port 8794` 可在另一套证书、网络和数据卷上展开第二次独立演示。
+用完先在启动终端按 `Ctrl+C` 停止工作台，再用 `bash ./start-local-chain.sh stop`（PowerShell 为 `.\start-local-chain.ps1 stop`）停止测试链。重新运行启动命令会保留原证书和交易。将 `stop` 换成 `status` 或 `logs` 可查看节点状态和日志。运行 `bash ./start-local-chain.sh --instance demo2 --port 8794` 可在另一套证书、网络和数据卷上部署第二条链。同一工程目录的工作台共享本地报告库和离线账本。如果也要隔离报告和离线数据，请解压到不同目录。
+
+首次部署中断后，可以用同一启动命令继续。脚本保留初始化记录和每笔交易的编号，先查询链上回执。已经落块的交易直接复用回执。节点明确返回该交易尚未落块时，脚本才用原编号和原载荷继续提交。若有已落块的执行错误、原证书缺失或环境故障，终端会显示原因。已有证书和数据卷可继续保留，也可用 `--instance` 另建一套演示。 [恢复流程验收](evidence/workbench-r28-recovery.json)
+
 
 连接已有测试链
 --------------

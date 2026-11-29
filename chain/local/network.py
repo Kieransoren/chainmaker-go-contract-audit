@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import re
+import secrets
 import subprocess
 
 NODE_IMAGE = "chainmakerofficial/chainmaker@sha256:1547ecdae261540fe13120dd1ad905e36b375134b1ed307f16bdb60045e95497"
@@ -12,10 +13,18 @@ AUTH = "permissionedWithCert"
 CONFIG = "/audit-config"
 
 
-def put(path, value):
+def json_bytes(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+def write_atomic(path, raw):
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.write_bytes(raw)
     temporary.replace(path)
+
+
+def put(path, value):
+    write_atomic(path, json_bytes(value))
 
 
 def genesis(peers):
@@ -65,25 +74,45 @@ def node_config(org, peers, number):
     }
 
 
-def initialize(state, cryptogen, config):
-    crypto = state / "crypto"
-    if not crypto.exists():
-        staged = state / "crypto-initializing"
-        if staged.exists():
-            raise RuntimeError(f"初始化证书曾中断。请保留 {staged} 并使用新的部署目录。")
-        subprocess.run([cryptogen, "generate", "-c", config, "-o", staged], check=True,
-                       stdout=subprocess.DEVNULL, timeout=30)
-        staged.rename(crypto)
+def validate_crypto(crypto):
+    paths = [Path("ca/ca.crt")]
+    for prefix in ("node/consensus1/consensus1", "user/admin1/admin1", "user/client1/client1",
+                   "user/client2/client2"):
+        paths.extend(Path(prefix + suffix) for suffix in (".tls.key", ".tls.crt", ".sign.key", ".sign.crt"))
+    for org in ORGS:
+        if any(not (crypto / org / path).is_file() or not (crypto / org / path).stat().st_size for path in paths):
+            raise RuntimeError(f"{org} 的链证书或密钥文件缺失。")
     peers = [(crypto / org / "node/consensus1/consensus1.nodeid").read_text().strip() for org in ORGS]
     if len(set(peers)) != 4 or not all(re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{46}", peer) for peer in peers):
         raise RuntimeError("四个共识节点的身份文件无效。")
+    return peers
+
+
+def initialize(state, cryptogen, config):
+    crypto = state / "crypto"
+    if not crypto.exists():
+        if any((state / name).exists() for name in ("compose.json", "transactions")):
+            raise RuntimeError("此实例已有链配置或交易记录，但缺少原证书。请恢复证书，或使用 --instance 创建新实例。")
+        staged = state / "crypto-initializing"
+        if staged.exists():
+            backup = state / f"crypto-interrupted-{secrets.token_hex(6)}"
+            staged.rename(backup)
+            print(f"已保留上次中断的证书生成记录，重新初始化本实例。目录为 {backup}", flush=True)
+        subprocess.run([cryptogen, "generate", "-c", config, "-o", staged], check=True,
+                       stdout=subprocess.DEVNULL, timeout=30)
+        validate_crypto(staged)
+        staged.rename(crypto)
+    peers = validate_crypto(crypto)
 
     services, volumes = {}, {}
     ca_dir = state / "ca"
     ca_dir.mkdir(exist_ok=True)
     for org in ORGS:
         (ca_dir / org).mkdir(exist_ok=True)
-        (ca_dir / org / "ca.crt").write_bytes((crypto / org / "ca/ca.crt").read_bytes())
+        root_cert = ca_dir / org / "ca.crt"
+        new_cert = (crypto / org / "ca/ca.crt").read_bytes()
+        if not root_cert.is_file() or root_cert.read_bytes() != new_cert:
+            write_atomic(root_cert, new_cert)
 
     for number, org in enumerate(ORGS, 1):
         node, vm = f"node{number}", f"vm{number}"

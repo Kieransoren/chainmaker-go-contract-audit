@@ -28,28 +28,29 @@ import (
 var page string
 
 type Server struct {
-	Store              audit.Store
-	Work               string
-	ExamplesDir        string
-	Token              string
-	LocalModel         audit.ModelConfig
-	managedModels      *managedModels
-	DeepSeekModel      audit.ModelConfig
-	RealLedger         audit.Ledger
-	ChainID            string
-	ChainContract      string
-	projectPicker      *projectFilePicker
-	Disclosures        disclosure.Reader
-	DemoDisclosures    disclosure.Reader
-	LocalDisclosures   *disclosure.LocalLedger
-	localRoleTokens    map[string]string
-	DisclosureChainID  string
-	DisclosureContract string
-	DemoDisclosureID   string
-	mu                 sync.Mutex
-	jobs               map[string]*Job
-	slots              chan struct{}
-	chainSlot          chan struct{}
+	Store               audit.Store
+	Work                string
+	ExamplesDir         string
+	Token               string
+	LocalModel          audit.ModelConfig
+	managedModels       *managedModels
+	DeepSeekModel       audit.ModelConfig
+	RealLedger          audit.Ledger
+	ChainID             string
+	ChainContract       string
+	projectPicker       *projectFilePicker
+	Disclosures         disclosure.Reader
+	DemoDisclosures     disclosure.Reader
+	LocalDisclosures    *disclosure.LocalLedger
+	localRoleTokens     map[string]string
+	DisclosureChainID   string
+	LocalChainCheckedAt time.Time
+	DisclosureContract  string
+	DemoDisclosureID    string
+	mu                  sync.Mutex
+	jobs                map[string]*Job
+	slots               chan struct{}
+	chainSlot           chan struct{}
 }
 type Job struct {
 	ID         string `json:"scan_id"`
@@ -259,7 +260,16 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if len(p) == 4 && p[3] == "reading-data" && r.Method == http.MethodGet {
-			data, err := presentation.Reading(s.Store, id)
+			expected := r.URL.Query().Get("expected_sha256")
+			if expected != "" && !disclosure.ValidID(expected) {
+				failure(w, 400, "INVALID_REPORT_HASH")
+				return
+			}
+			data, err := presentation.ReadingBound(s.Store, id, expected)
+			if errors.Is(err, presentation.ErrReportHashMismatch) {
+				failure(w, 409, err.Error())
+				return
+			}
 			if err != nil {
 				failure(w, 409, "CONTENT_REVIEW_OR_READING_BINDING_INVALID")
 				return
@@ -427,13 +437,15 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			defer func() { <-s.chainSlot }()
+			ctx, cancel := context.WithTimeout(r.Context(), chainRequestTimeout)
+			defer cancel()
 			if p[3] == "chain-verify" {
-				send(w, 200, ledger.verify(r.Context(), raw, id))
+				send(w, 200, ledger.verify(ctx, raw, id))
 				return
 			}
 			expected := audit.AnchorFrom(report, raw)
 			ledger.expected, ledger.engineDigest = &expected, report.EngineDigest
-			receipt, e := audit.Submit(r.Context(), s.Store, id, ledger)
+			receipt, e := audit.Submit(ctx, s.Store, id, ledger)
 			if e != nil {
 				failure(w, 400, "CHAIN_ANCHOR_FAILED")
 				return
@@ -481,7 +493,9 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			defer func() { <-s.chainSlot }()
-			v := ledger.verify(r.Context(), []byte(q.Raw), q.ID)
+			ctx, cancel := context.WithTimeout(r.Context(), chainRequestTimeout)
+			defer cancel()
+			v := ledger.verify(ctx, []byte(q.Raw), q.ID)
 			v.Result = verification.Apply(v.Verification, []byte(q.Raw), options)
 			send(w, 200, v)
 			return
@@ -637,6 +651,15 @@ func (s *Server) scan(w http.ResponseWriter, r *http.Request) {
 	send(w, 202, Job{ID: id, State: "QUEUED"})
 }
 
+const chainRequestTimeout = 120 * time.Second
+
+func writeTimeout(s *Server) time.Duration {
+	if s.RealLedger != nil || s.DisclosureChainID != "" {
+		return chainRequestTimeout + 15*time.Second
+	}
+	return 15 * time.Second
+}
+
 func Listen(address string, s *Server, ready ...func(string)) error {
 	host, _, e := net.SplitHostPort(address)
 	if e != nil {
@@ -649,7 +672,7 @@ func Listen(address string, s *Server, ready ...func(string)) error {
 	if err != nil {
 		return err
 	}
-	server := &http.Server{Addr: address, Handler: s.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 * 1024}
+	server := &http.Server{Addr: address, Handler: s.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: writeTimeout(s), IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 * 1024}
 	for _, onReady := range ready {
 		onReady(listener.Addr().String())
 	}

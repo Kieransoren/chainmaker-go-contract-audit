@@ -2,6 +2,7 @@ package main
 
 import (
 	"chainmaker.org/chainmaker/pb-go/v2/common"
+	"errors"
 	"testing"
 )
 
@@ -50,4 +51,23 @@ func TestEvidenceBoundaries(t *testing.T) {
 			t.Fatal(e)
 		}
 	})
+}
+
+func TestTransactionNotFound(t *testing.T) {
+	for _, tc := range []struct {
+		err  error
+		want bool
+	}{
+		{nil, false},
+		{errors.New("QUERY_CONTRACT failed, no such transaction, chainId:chain1"), true},
+		{errors.New("QUERY_CONTRACT failed, no such transaction"), true},
+		{errors.New("QUERY_CONTRACT failed, txStatusCode:4, resultCode:1, contractName[CHAIN_QUERY] method[GET_TX_BY_TX_ID] txType[QUERY_CONTRACT], no such transaction, chainId:chain1"), true},
+		{errors.New("QUERY_CONTRACT failed, rpc error: code = Unavailable"), false},
+		{errors.New("QUERY_CONTRACT failed, no such transaction, chainId:other"), false},
+		{errors.New("ARCHIVED_TX"), false},
+	} {
+		if got := transactionNotFound(tc.err); got != tc.want {
+			t.Errorf("transactionNotFound(%v) = %v, want %v", tc.err, got, tc.want)
+		}
+	}
 }

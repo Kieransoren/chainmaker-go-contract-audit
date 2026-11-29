@@ -353,6 +353,7 @@ func run() int {
 		disclosureLocal := fs.Bool("disclosure-local", false, "save candidate disclosure events in the local workbench")
 		disclosureDemo := fs.Bool("disclosure-demo", false, "show the synthetic offline disclosure timeline")
 		disclosureChain := fs.Bool("disclosure-chain", false, "show a disclosure timeline from the configured SDK bridge")
+		chainCheckedAt := fs.String("local-chain-startup-checked-at", "", "startup timestamp from successful local deployment readback")
 		if fs.Parse(args) != nil {
 			return 4
 		}
@@ -383,6 +384,13 @@ func run() int {
 		}
 		if *disclosureChain && s.Disclosures == nil {
 			return fail(fmt.Errorf("DISCLOSURE_BACKEND_CONFIGURATION_INVALID"))
+		}
+		if *chainCheckedAt != "" {
+			checked, err := time.Parse(time.RFC3339Nano, *chainCheckedAt)
+			if err != nil || !*disclosureChain {
+				return fail(fmt.Errorf("INVALID_CHAIN_STARTUP_CHECK"))
+			}
+			s.LocalChainCheckedAt = checked
 		}
 		if *disclosureLocal {
 			s.LocalDisclosures = &disclosure.LocalLedger{Root: filepath.Join(project, "outputs", "disclosures")}

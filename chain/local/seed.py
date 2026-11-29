@@ -3,11 +3,12 @@
 import base64
 from hashlib import sha256
 import json
+import os
 import re
 import secrets
 import subprocess
 
-from network import put
+from network import json_bytes, put
 
 TARGET = "audit_byns_disclose_r01"
 ORIGINAL = "a9bf0349834ee568172f44335892e166"
@@ -22,8 +23,8 @@ STATES = ["REGISTERED", "ACKNOWLEDGED", "FIXED", "DISCLOSED"]
 ROLES = ["reporter", "maintainer", "maintainer", "disclosure_admin"]
 
 
-def call(args, timeout=80):
-    proc = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+def call(args, timeout=80, env=None):
+    proc = subprocess.run(args, capture_output=True, text=True, timeout=timeout, env=env)
     try:
         result = json.loads(proc.stdout)
     except ValueError:
@@ -60,34 +61,77 @@ def subject(helper, config):
 
 def transact(folder, helper, config, name, method, request=None, contract=None):
     entry = folder / f"{name}.json"
-    if entry.exists():
-        saved = json.loads(entry.read_bytes())
-        if "receipt" in saved:
-            return saved["receipt"]
-        args = ["-method", method, "-tx-id", saved["tx_id"]]
-        ok, result = acceptance(helper, config, "evidence", *args)
-    else:
-        tx = secrets.token_hex(32)
-        saved = {"method": method, "tx_id": tx}
-        if request is not None:
-            payload = folder / f"{name}-payload.json"
+    previous = entry.is_file()
+    saved = json.loads(entry.read_bytes()) if previous else {"method": method, "tx_id": secrets.token_hex(32)}
+    tx_id = saved.get("tx_id")
+    if saved.get("method") != method or not isinstance(tx_id, str) or not re.fullmatch(r"[a-f0-9]{64}", tx_id):
+        raise RuntimeError(f"事务日志 {name} 与当前步骤不符。")
+
+    if request is not None:
+        payload = folder / f"{name}-payload.json"
+        raw = json_bytes(request)
+        if not previous:
             put(payload, request)
-            mode, args = "invoke", ["-method", method, "-payload", payload]
-        else:
-            mode, args = "deploy", ["-code", contract, "-sha256", sha256(contract.read_bytes()).hexdigest()]
-        put(entry, saved)
-        ok, result = acceptance(helper, config, mode, *args, "-tx-id", tx)
-    receipt = result.get("evidence", {})
-    contract_result = receipt.get("contract_result") or {}
-    if (not ok or receipt.get("execution_code") != 0 or contract_result.get("code", 0) != 0
-            or receipt.get("tx_id") != saved["tx_id"]):
+        elif not payload.is_file() or payload.read_bytes() != raw:
+            raise RuntimeError(f"事务日志 {name} 的请求内容已经变化，请恢复原文件。")
+        mode = "invoke"
+        args = ["-method", method, "-payload", payload]
+        parameters = {"payload": sha256(raw).hexdigest()}
+    else:
+        binary_hash = sha256(contract.read_bytes()).hexdigest()
+        mode = "deploy"
+        args = ["-code", contract, "-sha256", binary_hash]
+        parameters = {"CONTRACT_BYTECODE": binary_hash,
+                      "CONTRACT_NAME": sha256(TARGET.encode()).hexdigest()}
+
+    if saved.get("parameter_sha256", parameters) != parameters:
+        raise RuntimeError(f"事务日志 {name} 的请求摘要不符。")
+    saved["parameter_sha256"] = parameters
+
+    if "receipt" in saved:
+        receipt = saved["receipt"]
+        require_receipt(name, tx_id, parameters, receipt)
+        return receipt
+
+    # Record the exact request (and its ID) before any write call.
+    put(entry, saved)
+    tx_args = ["-tx-id", tx_id]
+    probe_args = ["-method", method, *tx_args]
+    retryable = not previous
+    if previous:
+        ok, result = acceptance(helper, config, "probe", *probe_args)
+        retryable = ok and result.get("status") == "TRANSACTION_NOT_FOUND"
+    if retryable:
+        ok, result = acceptance(helper, config, mode, *args, *tx_args)
+        if not result.get("evidence"):
+            # A response can be lost even after the transaction lands.
+            observed, probe = acceptance(helper, config, "probe", *probe_args)
+            if observed and probe.get("evidence"):
+                ok, result = observed, probe
+    receipt = result.get("evidence")
+    if ok and receipt:
         put(folder / f"{name}-last-response.json", result)
-        detail = contract_result.get("message") or (result.get("acknowledgement") or {}).get("message")
-        reason = f" 原因：{detail}" if detail else ""
-        raise RuntimeError(f"交易 {name} 尚未确认成功，编号 {saved['tx_id']}，状态 {result.get('status')}。"
-                           f"{reason} 再次启动会先核对这个交易的回执。")
-    put(entry, dict(saved, receipt=receipt))
-    return receipt
+        require_receipt(name, tx_id, parameters, receipt)
+        put(entry, dict(saved, receipt=receipt))
+        return receipt
+    put(folder / f"{name}-last-response.json", result)
+    detail = (result.get("acknowledgement") or {}).get("message")
+    reason = f" 原因：{detail}" if detail else ""
+    raise RuntimeError(f"交易 {name} 尚未确认，编号 {tx_id}，状态 {result.get('status')}。"
+                       f"{reason} 再次启动会先查询同一笔交易。")
+
+
+def require_receipt(name, tx_id, parameters, receipt):
+    bound = receipt.get("parameter_sha256", {})
+    if receipt.get("tx_id") != tx_id or any(bound.get(key) != value for key, value in parameters.items()):
+        raise RuntimeError(f"交易 {name} 的区块回执与事务日志不符。")
+    contract_result = receipt.get("contract_result")
+    if not isinstance(contract_result, dict):
+        raise RuntimeError(f"交易 {name} 的区块回执缺少合约执行结果。")
+    if receipt.get("execution_code") != 0 or contract_result.get("code", 0) != 0:
+        detail = contract_result.get("message", "查看本地交易回执")
+        raise RuntimeError(f"交易 {name} 已落块但执行失败，编号 {tx_id}。{detail}。"
+                           "可修复环境后用 --instance 新建演示实例。")
 
 
 def readback(bridge, config, project, signer_ids, transactions):
@@ -106,6 +150,24 @@ def readback(bridge, config, project, signer_ids, transactions):
             raise RuntimeError(f"报告 {report_id} 的链上摘要核验失败。")
         verified.append(report_id)
     return dict(record=record, verified_reports=verified)
+
+
+def register_current_rules(journal, helper, admin, project, bridge, reporter):
+    binary = project / "build/audit-linux"
+    env = dict(os.environ, AUDIT_PROJECT_ROOT=str(project / "demo-project"))
+    rule_ok, rules = call([binary, "rules"], env=env)
+    version_ok, version = call([binary, "version"], env=env)
+    if not rule_ok or not version_ok:
+        raise RuntimeError("无法读取当前工作台规则及引擎信息。")
+    current = {"id": rules["id"], "version": rules["version"], "rule_digest": rules["rule_digest"],
+               "engine_digest": version["engine_source_digest"]}
+    identity = sha256(f"{current['id']}\0{current['version']}".encode()).hexdigest()[:12]
+    transact(journal, helper, admin, f"11-current-rule-{identity}", "registerRuleSet", request=current)
+    ok, registered = call([bridge, "--allow-chain-rpc", "--config", reporter, "--contract", TARGET,
+                           "--command", "rules", "--ruleset-version", current["version"]])
+    if not ok or not registered.get("active") or any(registered.get(key) != value for key, value in current.items()):
+        raise RuntimeError("当前工作台规则在链上的登记信息不一致。")
+    return current
 
 
 def populate(state, helper, bridge, project, contract):
@@ -150,7 +212,8 @@ def populate(state, helper, bridge, project, contract):
     wire = readback(bridge, reporter, project,
                     [reporter_id, maintainer_id, maintainer_id, admin_id],
                     [receipt["tx_id"] for receipt in event_receipts])
-    result = {**wire, "deployment_height": deployment["block_height"], "stages": [
+    current = register_current_rules(journal, helper, admin, project, bridge, reporter)
+    result = {**wire, "current_rules": current, "deployment_height": deployment["block_height"], "stages": [
         {key: receipt[key] for key in ("tx_id", "block_height", "block_hash", "block_timestamp")}
         for receipt in event_receipts], "disclosure_id": DISCLOSURE}
     put(state / "demo.json", result)

@@ -2,6 +2,10 @@
 set -eu
 package_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 export AUDIT_PROJECT_ROOT="$package_dir/demo-project"
+if [[ ! -f "$package_dir/build/audit-linux" ]]; then
+    printf '%s\n' '找不到 build/audit-linux。请完整解压工程包，或按 README 构建工作台。' >&2
+    exit 4
+fi
 chmod +x "$package_dir/build/audit-linux"
 
 chain=false
