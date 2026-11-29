@@ -37,7 +37,7 @@
 静态规则回归样例
 ----------------
 
-r13 增补 8 份标记为 SYNTHETIC_ENGINEERING_FIXTURE 的源码样例，分别覆盖单条、同类多条及多类告警。Go 默认构建排除这些独立片段。以下为仅静态规则的实测结果。
+r13 的 8 份静态规则样例在 r24-fixtures 中补为独立的合成合约工程，分别覆盖单条、同类多条及多类候选。每个目录含 `main.go`、`go.mod`、`go.sum` 和 `audit-policy.json`，使用长安链 Go SDK v2.3.6。合约可登记和查询采集数据，登记需要管理员身份，时间和数量从业务参数取得。触发静态规则的检查片段位于源码末尾，合约入口没有对这些片段的调用。下表记录该版本在 CLI 与 Web 的静态扫描结果。
 
 | 分组 | 目录 | 检出数 | 实测类别 |
 | --- | --- | ---: | --- |
@@ -50,6 +50,6 @@ r13 增补 8 份标记为 SYNTHETIC_ENGINEERING_FIXTURE 的源码样例，分别
 | 多类 | [risk-mixed-env-memory](risk-mixed-env-memory/) | 2 | CM-G02、CM-G03 |
 | 多类 | [risk-mixed-overview](risk-mixed-overview/) | 6 | CM-G01 × 2、CM-G02、CM-G03、CM-G05 × 2 |
 
-所有样例的机器可读验收清单见 [静态样例清单](risk-fixture-manifest.json)。
+8 份回归合约和 1 份配对修复合约均已离线编译。逐案文件摘要、编译结果和扫描证据见 [回归合约清单](risk-fixture-manifest.json)。
 
-[repair-mixed-clock-number](repair-mixed-clock-number/) 与 `risk-mixed-clock-number` 配对。修复样例显式接收业务时间并返回数值解析错误，静态复扫为 0 项候选。可从该合成案例的本地披露时间线发起修复复扫。
+[repair-mixed-clock-number](repair-mixed-clock-number/) 与 `risk-mixed-clock-number` 配对。修订了末尾的检查片段，改为显式接收业务时间并返回数值解析错误，静态复扫为 0 项候选。在工作台扫描新版原样例后，从其本地披露的维护方确认步骤进入配对复扫。

@@ -65,7 +65,7 @@ flowchart LR
 R91 的验证范围
 --------------
 
-当前源代码对应 R91 r23，规则版本为 0.5.0-detection-r80。构建标识与二进制摘要记录在 [VERSION.json](VERSION.json)。登记对照在 CLI 与 Web 都得到同样的规则结果，registry-open 有一条 CM-G06，registry-guarded 为零条发现。
+随包审计程序沿用 R91 r23 构建，规则版本为 0.5.0-detection-r80。构建标识与二进制摘要记录在 [VERSION.json](VERSION.json)。登记对照在 CLI 与 Web 都得到同样的规则结果，registry-open 有一条 CM-G06，registry-guarded 为零条发现。
 四份合成案例的历史本地模型验收保留 2 份 COMPLETE 和 6 份 PARTIAL，随包预载于 `reports/` 与初始 `demo-project/outputs/runs/`（索引见 [reports/index.json](reports/index.json)，基线记录见 [evidence/acceptance.json](evidence/acceptance.json)）。需要注意：这 8 份预载历史报告生成于早期规则版本 `0.5.0-detection-r79`（引擎摘要 `53a29128...`），该版本下 `notification-before` 规则发现数为 0；当前 r23 二进制使用 `0.5.0-detection-r80`（引擎摘要 `7d397c36...`），对 `notification-before` 在 CLI 与 Web 规则扫描均检出 1 条条件性 `CM-G07`（详见下方 r08 复验），对预载历史报告勾选「核对当前程序的规则与引擎」时按预期返回不匹配。真实 VM 行为以对应链路的部署及执行证据为准。
 
 准备环境
@@ -156,11 +156,11 @@ r23 交付包的 `evidence/workbench-r23.json` 记录了三个身份的本地披
 静态风险样例
 ------------
 
-「项目本地目录」可选择 37 个案例，其中有 28 份合成合约、8 份静态规则回归样例和 1 份配对的修复回归样例。
+「项目本地目录」可选择 37 份独立的长安链 Go 合约工程，包括 28 份业务样例、8 份静态规则回归合约和 1 份配对修复合约。每个目录都有 `main.go`、`go.mod`、`go.sum` 和 `audit-policy.json`。
 
 在「项目本地目录」选择名称以 risk- 开头的目录，分析方式选「仅静态规则」。risk-single-clock 对应单条告警，risk-repeat-number 对应两条同类告警，risk-mixed-overview 对应六条告警和四类规则编号。其余样例与逐份实测结果见 [样例目录](examples/FIXTURES.md)。
 
-新增目录中的 sample.go 是静态检查输入。文件以构建约束排除在 Go 默认构建之外，采用测试包名及独立片段。具体报告来自规则扫描，适合练习区分案例数、告警数和告警类别数。
+9 份回归合约于 R91 r24-fixtures 中改为独立工程。它们共享采集登记业务，提供 `Record` 和 `Read` 两个入口。管理员可用 `id`、`observed_at`（Unix 秒）和 `quantity` 写入记录。静态候选来自 `main.go` 末尾的检查片段，合约业务入口不会调用这些片段。这批合约均使用长安链 Go SDK v2.3.6 离线编译，静态扫描回执见 [回归样例清单](examples/risk-fixture-manifest.json)。使用新版样例演示自动复扫时，请先扫描新版 `risk-mixed-clock-number` 并做本地登记，演示入口按源码快照匹配。
 
 使用自己的 DeepSeek API Key
 ---------------------------
@@ -230,7 +230,7 @@ R91 r08 复验
 
 - `source/delivery/` 为 CLI 与 Web 入口。
 - `source/engine/` 包含审计规则、证据校验和 Eino 运行时分支。
-- `examples/` 放置 37 份 `SYNTHETIC_ENGINEERING_FIXTURE` 目录（28 份合成合约、8 份静态规则回归样例和 1 份配对修复回归样例 `repair-mixed-clock-number`）。
+- `examples/` 放置 37 份 `SYNTHETIC_ENGINEERING_FIXTURE` 目录（28 份业务合约、8 份静态规则回归合约和 1 份配对修复合约 `repair-mixed-clock-number`）。
 - `demo-project/` 提供命令行默认示例，运行记录位于 `demo-project/outputs/`。
 
 工程内保留 Eino 分支、Go x/mod 和长安链 SDK 源码参考的原有许可与归属说明。

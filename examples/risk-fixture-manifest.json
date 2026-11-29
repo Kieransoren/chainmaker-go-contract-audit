@@ -1,16 +1,33 @@
 {
+  "status": "PASS",
   "fixture_kind": "SYNTHETIC_ENGINEERING_FIXTURE",
+  "audit_binary_sha256": "eff2fe72df0cb380b4f1343cfb8e0a3f1fd4008022d364e8e683fa5e0a009dd6",
+  "toolchain": "Go 1.18.10",
+  "sdk_version": "2.3.6",
+  "offline_compiled": 9,
+  "real_chain_executed": false,
+  "analysis_scope": "STATIC_RULE_REGRESSION",
+  "findings_total": 17,
+  "paired_rescan": {
+    "before": "risk-mixed-clock-number",
+    "after": "repair-mixed-clock-number",
+    "matched_after_maintainer_confirmation": true,
+    "rescan_parent_bound": true,
+    "after_finding_count": 0
+  },
+  "package_revision": "r24-fixtures",
   "purpose": "STATIC_RULE_REGRESSION",
-  "execution_scope": "SOURCE_ONLY",
-  "original_contract_examples": 28,
   "fixture_count": 8,
-  "observed_findings": 17,
+  "project_files": 4,
+  "original_business_contract_examples": 28,
   "observed_categories": [
     "CM-G01",
     "CM-G02",
     "CM-G03",
     "CM-G05"
   ],
+  "execution_scope": "OFFLINE_BUILD_AND_STATIC_SCAN",
+  "static_fixture_entry_reachable": false,
   "fixtures": [
     {
       "id": "risk-single-clock",
@@ -19,15 +36,29 @@
       "expected_categories": [
         "CM-G01"
       ],
+      "compiled_sha256": "f88b454fd156b784fa415ff8e31124387040b994368ccf77291b1e252cf40813",
+      "file_sha256": {
+        "audit-policy.json": "3a643b4459c9808b1f848a711754efde9c3e223058db4e70abe57f0823fc831e",
+        "go.mod": "a6684b08a63ab93b8042fcce6c34f01103621f11bf8dbe128917037d83a11d5b",
+        "go.sum": "93a7df847b877d0a831e5a595cd7b33accbc6cc6b886df5e745183d5d5a60f79",
+        "main.go": "508cdb0fc74b48026f94e43c887d955f5eee9ec15aaab3c8dcbcc5dae441a42a"
+      },
+      "static_fixture_symbols_in_binary": 0,
+      "source_digest": "326479dbb82766a4a3cd18f7235e7e2c50a2969ea6e1f41f95cbcc87baec1093",
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
       "observed_categories": [
         "CM-G01"
       ],
-      "analysis_status": "PATTERN_SCAN_COMPLETE",
-      "source_digest": "23a9c585c0462c5f3035e3d1991718ebc3dfe9b64373466118e93a2932959953",
-      "finding_count": 1,
-      "go_build_constraint_verified": true,
-      "sample_file": "sample.go",
-      "source_sha256": "26fd8d9f16d419563255fc65e78fbfa7d43a473bb389518695faedb150e37325"
+      "findings": [
+        {
+          "file": "main.go",
+          "start_line": 118,
+          "end_line": 118,
+          "finding_id": "8b6203abb5fd5ad03e24dec3",
+          "category": "CM-G01"
+        }
+      ],
+      "cli_web_match": true
     },
     {
       "id": "risk-single-memory",
@@ -36,15 +67,29 @@
       "expected_categories": [
         "CM-G03"
       ],
+      "compiled_sha256": "c01f6f24c5531b0ccae5e0832eadbcf27061fca8fb0d1f3e95bac3cf2ede1796",
+      "file_sha256": {
+        "audit-policy.json": "3a643b4459c9808b1f848a711754efde9c3e223058db4e70abe57f0823fc831e",
+        "go.mod": "e4a2c4030474053cc4997ea27ab05d3e5cfa77708dd8b2585651818e91d72ed1",
+        "go.sum": "93a7df847b877d0a831e5a595cd7b33accbc6cc6b886df5e745183d5d5a60f79",
+        "main.go": "b8be3a810454bd823ccd58a18df1a6a191fe4af2c1458d29d95c93e3037dfea2"
+      },
+      "static_fixture_symbols_in_binary": 0,
+      "source_digest": "d8f004db10f6dbb6d9e5ad205e368fa420f9a2d4791bb02ae4df6a2f22d493f5",
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
       "observed_categories": [
         "CM-G03"
       ],
-      "analysis_status": "PATTERN_SCAN_COMPLETE",
-      "source_digest": "3d1c78ce32b9da445fd1cbd473602a8f585105c9c662a15a5794d5162d176003",
-      "finding_count": 1,
-      "go_build_constraint_verified": true,
-      "sample_file": "sample.go",
-      "source_sha256": "5c1f72923f8e282dd5acc2daf26554ff20f58b996d4394f83e49d15441fbfe65"
+      "findings": [
+        {
+          "file": "main.go",
+          "start_line": 119,
+          "end_line": 119,
+          "finding_id": "9a0b5826aae521282f3e2342",
+          "category": "CM-G03"
+        }
+      ],
+      "cli_web_match": true
     },
     {
       "id": "risk-single-number",
@@ -53,15 +98,29 @@
       "expected_categories": [
         "CM-G05"
       ],
+      "compiled_sha256": "a0a9d1ff7d854e5633d712e2824891e42411a32f8f9ada35e87c0b2f876cfc03",
+      "file_sha256": {
+        "audit-policy.json": "3a643b4459c9808b1f848a711754efde9c3e223058db4e70abe57f0823fc831e",
+        "go.mod": "ff31ad7ed74cb582d69c9e2efa5fcd93f2f8ab14b77f1442aec2c9e4bc736660",
+        "go.sum": "93a7df847b877d0a831e5a595cd7b33accbc6cc6b886df5e745183d5d5a60f79",
+        "main.go": "7433bead04d38fd75fe940fcf06449a92ca1fcd428070a809ecbb695630129b6"
+      },
+      "static_fixture_symbols_in_binary": 0,
+      "source_digest": "15e7a932cb3db4132fd803aa54a8a3221ef29fbe469e0e99fbc7105d18fecba4",
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
       "observed_categories": [
         "CM-G05"
       ],
-      "analysis_status": "PATTERN_SCAN_COMPLETE",
-      "source_digest": "c04e68728694e0c3362598e145766d8ef5097a49ea78d5dc635ffcb3437d4595",
-      "finding_count": 1,
-      "go_build_constraint_verified": true,
-      "sample_file": "sample.go",
-      "source_sha256": "490b75383240c3ac9d8ee80f55517b1cafed11084f5037419291db960c579f4f"
+      "findings": [
+        {
+          "file": "main.go",
+          "start_line": 117,
+          "end_line": 117,
+          "finding_id": "3afa822bd32a4f11642dbfdd",
+          "category": "CM-G05"
+        }
+      ],
+      "cli_web_match": true
     },
     {
       "id": "risk-repeat-clock",
@@ -71,16 +130,37 @@
         "CM-G01",
         "CM-G01"
       ],
+      "compiled_sha256": "fcd0e5cc746ff6d1aa175809f3ec695033a5ce78b3b1c19d166bbff962e87aa7",
+      "file_sha256": {
+        "audit-policy.json": "3a643b4459c9808b1f848a711754efde9c3e223058db4e70abe57f0823fc831e",
+        "go.mod": "c3439d825a8b3cccc24b81ae0f29f85840575d41e6abf12a101be04c6bf77701",
+        "go.sum": "93a7df847b877d0a831e5a595cd7b33accbc6cc6b886df5e745183d5d5a60f79",
+        "main.go": "e4a7994e6f57dc3c09da7896ef099cc22c3983c54ebf6660c608beb6c5e44200"
+      },
+      "static_fixture_symbols_in_binary": 0,
+      "source_digest": "655d66e3f7055268094f449579f680f2ead3ee99a3b2fa6e75cfe872b7c698a1",
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
       "observed_categories": [
         "CM-G01",
         "CM-G01"
       ],
-      "analysis_status": "PATTERN_SCAN_COMPLETE",
-      "source_digest": "4321776b887f7b81c4c2ccc1b465d1e31be19af2c698c3ec60d90a2beacd1f07",
-      "finding_count": 2,
-      "go_build_constraint_verified": true,
-      "sample_file": "sample.go",
-      "source_sha256": "b1bb90eecc3f2703309cb40b72f7259fc74863446fa385e6764e9d8a8092d73d"
+      "findings": [
+        {
+          "file": "main.go",
+          "start_line": 118,
+          "end_line": 118,
+          "finding_id": "2a109a3a9209b7ef14039137",
+          "category": "CM-G01"
+        },
+        {
+          "file": "main.go",
+          "start_line": 122,
+          "end_line": 122,
+          "finding_id": "26b9b687d52c56d859e5bce1",
+          "category": "CM-G01"
+        }
+      ],
+      "cli_web_match": true
     },
     {
       "id": "risk-repeat-number",
@@ -90,16 +170,37 @@
         "CM-G05",
         "CM-G05"
       ],
+      "compiled_sha256": "75af4e3abd10881c9ad6276e5ac784c0f545b3f5a14f609c8a29a22e0b4ef36f",
+      "file_sha256": {
+        "audit-policy.json": "3a643b4459c9808b1f848a711754efde9c3e223058db4e70abe57f0823fc831e",
+        "go.mod": "2774446a65418a57ce34d501a80ed06c6b481a3354ea0fb4e8c093e54bfb4b8c",
+        "go.sum": "93a7df847b877d0a831e5a595cd7b33accbc6cc6b886df5e745183d5d5a60f79",
+        "main.go": "fb1a3146926e1114f114b79ee284789682be727666cc6b4a23af086f62567ad1"
+      },
+      "static_fixture_symbols_in_binary": 0,
+      "source_digest": "dba2d0c39d9ebbd9c9ecaed7189c95451985759d3ee2f2d8b19151f869f85dd9",
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
       "observed_categories": [
         "CM-G05",
         "CM-G05"
       ],
-      "analysis_status": "PATTERN_SCAN_COMPLETE",
-      "source_digest": "5ee0a902b12b69597a2969f8699b9d44cae70a245d900993bdfa9e3007d6d0d4",
-      "finding_count": 2,
-      "go_build_constraint_verified": true,
-      "sample_file": "sample.go",
-      "source_sha256": "4a71c6f139996db716dfa3c1b2c48f093da5e13c08462b437d86c5be5397c5e4"
+      "findings": [
+        {
+          "file": "main.go",
+          "start_line": 117,
+          "end_line": 117,
+          "finding_id": "8e1520bc08afbbdc8400dde1",
+          "category": "CM-G05"
+        },
+        {
+          "file": "main.go",
+          "start_line": 122,
+          "end_line": 122,
+          "finding_id": "fba5a2aa260e082d3a00a7b0",
+          "category": "CM-G05"
+        }
+      ],
+      "cli_web_match": true
     },
     {
       "id": "risk-mixed-clock-number",
@@ -109,16 +210,37 @@
         "CM-G01",
         "CM-G05"
       ],
+      "compiled_sha256": "92a84a8c9484630e6f177cb33460dd551de4aa8bd06b37991ac138d9bec28cf9",
+      "file_sha256": {
+        "audit-policy.json": "3a643b4459c9808b1f848a711754efde9c3e223058db4e70abe57f0823fc831e",
+        "go.mod": "794beb7b70ca84382e3d62874ffc53c1960fbac028a539c504a9a125e609837b",
+        "go.sum": "93a7df847b877d0a831e5a595cd7b33accbc6cc6b886df5e745183d5d5a60f79",
+        "main.go": "24779067d6a1a7a04947a23160ef504b09dc495a5599c961264876088aeb9b12"
+      },
+      "static_fixture_symbols_in_binary": 0,
+      "source_digest": "43a7e20c50e9b54ca0dc64cd0319dd38139d0c8725fd873523ab0fd720d3d2fa",
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
       "observed_categories": [
         "CM-G01",
         "CM-G05"
       ],
-      "analysis_status": "PATTERN_SCAN_COMPLETE",
-      "source_digest": "43d47a0f69c2f8b7bbda7260a79b3c4427343752998ce6c7599ceb8276dffef4",
-      "finding_count": 2,
-      "go_build_constraint_verified": true,
-      "sample_file": "sample.go",
-      "source_sha256": "855cedfd952e9be1078ead3ac34e83f82b1ecbc8226c31907b9d1d608f4d12a0"
+      "findings": [
+        {
+          "file": "main.go",
+          "start_line": 118,
+          "end_line": 118,
+          "finding_id": "c447110991d8fff2e1708af3",
+          "category": "CM-G01"
+        },
+        {
+          "file": "main.go",
+          "start_line": 122,
+          "end_line": 122,
+          "finding_id": "94f067d945877f958b5db1d0",
+          "category": "CM-G05"
+        }
+      ],
+      "cli_web_match": true
     },
     {
       "id": "risk-mixed-env-memory",
@@ -128,16 +250,37 @@
         "CM-G02",
         "CM-G03"
       ],
+      "compiled_sha256": "aae76b55abb86e953f93cd96e4b2d9d0fcbcc7ce6f7ebbb82fb473afcd4a5b17",
+      "file_sha256": {
+        "audit-policy.json": "3a643b4459c9808b1f848a711754efde9c3e223058db4e70abe57f0823fc831e",
+        "go.mod": "e48ebe7a1a5b09aa1a6b93dc4989be758803b5eb3b78bd61d880fc88745fa2e4",
+        "go.sum": "93a7df847b877d0a831e5a595cd7b33accbc6cc6b886df5e745183d5d5a60f79",
+        "main.go": "05bd17de284d8506990277387d0dbe9dedfc51a7a1b7abdbef7382b4a576690a"
+      },
+      "static_fixture_symbols_in_binary": 0,
+      "source_digest": "578ff0624d6d259b0bbaacc6f8a2b9743394a246922ac0f96e7615c51fd984e6",
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
       "observed_categories": [
         "CM-G02",
         "CM-G03"
       ],
-      "analysis_status": "PATTERN_SCAN_COMPLETE",
-      "source_digest": "d341c9acb899aff8f07492c187cc43b8e91ec1e003e9afb3a441ced97fbc00d8",
-      "finding_count": 2,
-      "go_build_constraint_verified": true,
-      "sample_file": "sample.go",
-      "source_sha256": "49e620442b791fa9d11a048008cb33225cea457e526a3bf06f9d826cf7e81b7f"
+      "findings": [
+        {
+          "file": "main.go",
+          "start_line": 118,
+          "end_line": 118,
+          "finding_id": "92c8cb2694eeef326a645f52",
+          "category": "CM-G02"
+        },
+        {
+          "file": "main.go",
+          "start_line": 125,
+          "end_line": 125,
+          "finding_id": "664ea0c3a9a519ebb3926324",
+          "category": "CM-G03"
+        }
+      ],
+      "cli_web_match": true
     },
     {
       "id": "risk-mixed-overview",
@@ -151,6 +294,16 @@
         "CM-G05",
         "CM-G05"
       ],
+      "compiled_sha256": "f8b130b35e88ae20ae2cd9e98d2551e42896664895cfa4ab8e42f5249d1702b3",
+      "file_sha256": {
+        "audit-policy.json": "3a643b4459c9808b1f848a711754efde9c3e223058db4e70abe57f0823fc831e",
+        "go.mod": "29742ba5d8d9b92714cd341c925bf7b5f04f1ddd3bde51d9424a83acf4e1f39a",
+        "go.sum": "93a7df847b877d0a831e5a595cd7b33accbc6cc6b886df5e745183d5d5a60f79",
+        "main.go": "574e2eaa6906c4efa22fcc7bcf9d4287b15d0639055b6b98f37e1f6a37d2eb1e"
+      },
+      "static_fixture_symbols_in_binary": 0,
+      "source_digest": "cc3ea7461ef259e6c232f02dc6a3080a1f4c1712f01f9d4479bc42568fc3d55d",
+      "analysis_status": "PATTERN_SCAN_COMPLETE",
       "observed_categories": [
         "CM-G01",
         "CM-G01",
@@ -159,12 +312,70 @@
         "CM-G05",
         "CM-G05"
       ],
-      "analysis_status": "PATTERN_SCAN_COMPLETE",
-      "source_digest": "82a6160262e5d1d0abe323d37f6eb71c3d408ec18442c178bee672cbe0c5e413",
-      "finding_count": 6,
-      "go_build_constraint_verified": true,
-      "sample_file": "sample.go",
-      "source_sha256": "a3d0f8bed8fd5c305d0797828c64218cd42d83f37cece501b2d52c301990611c"
+      "findings": [
+        {
+          "file": "main.go",
+          "start_line": 119,
+          "end_line": 119,
+          "finding_id": "a59e016ebfa00b4cfebf8a0c",
+          "category": "CM-G01"
+        },
+        {
+          "file": "main.go",
+          "start_line": 123,
+          "end_line": 123,
+          "finding_id": "345d64afeef5854e23d528ac",
+          "category": "CM-G01"
+        },
+        {
+          "file": "main.go",
+          "start_line": 127,
+          "end_line": 127,
+          "finding_id": "db46ee42f6605b61ec27b834",
+          "category": "CM-G02"
+        },
+        {
+          "file": "main.go",
+          "start_line": 134,
+          "end_line": 134,
+          "finding_id": "9e84af101afda6c1551a639c",
+          "category": "CM-G03"
+        },
+        {
+          "file": "main.go",
+          "start_line": 138,
+          "end_line": 138,
+          "finding_id": "15e5bbb0305d708004e16bb3",
+          "category": "CM-G05"
+        },
+        {
+          "file": "main.go",
+          "start_line": 143,
+          "end_line": 143,
+          "finding_id": "3522948d419f615d1e123f50",
+          "category": "CM-G05"
+        }
+      ],
+      "cli_web_match": true
     }
-  ]
+  ],
+  "repair_fixture": {
+    "id": "repair-mixed-clock-number",
+    "group": "配对修复",
+    "title": "业务时间与数值解析修复",
+    "expected_categories": [],
+    "compiled_sha256": "cf95956a06b08b5c7260b1d24907ffb6b90b1d1a7263e1ca613f5d80b28fa947",
+    "file_sha256": {
+      "audit-policy.json": "3a643b4459c9808b1f848a711754efde9c3e223058db4e70abe57f0823fc831e",
+      "go.mod": "44f25ad697689bb6b6a68aef3132124d9e6921e628680dc5f363cdcfc5d027e9",
+      "go.sum": "93a7df847b877d0a831e5a595cd7b33accbc6cc6b886df5e745183d5d5a60f79",
+      "main.go": "b7b0bd4b2dd93aeae7db236b662b705b594a8be3840165d58c220c48d5462143"
+    },
+    "static_fixture_symbols_in_binary": 0,
+    "source_digest": "4381a67f3494155f10ae3445b1c6fc16fed7c30b4fd35d9188cb1199302cc50d",
+    "analysis_status": "PATTERN_SCAN_COMPLETE",
+    "observed_categories": [],
+    "findings": [],
+    "cli_web_match": true
+  }
 }
