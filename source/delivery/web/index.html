@@ -213,14 +213,14 @@ function ledgerScoped(element,mode){
  element.dataset.ledgerMode=mode;
  element.hidden=mode!==ledgerMode;
 }
-function renderRecoveryNotice(box,report){
+function recoveryNotice(report){
  let recovery=report.quality?.recovery;
  let mismatch=(report.diagnostics||[]).some(d=>d.stage==='workflow'&&d.code==='WORKFLOW_INTERRUPTED'&&String(d.message||'').includes('RECOVERY_BINDING_MISMATCH'));
  let message='';
  if(mismatch)message='恢复已停止：源码、策略或分析配置与原记录不一致。请使用原输入继续，或用新编号重新审计。当前报告为未完成结果。';
  else if(recovery?.unresolved_effects>0)message='恢复已停止：有历史请求的结果或用量尚未确认。请先核对原请求，不要直接重复发送；本次新增请求为零也不代表历史费用已确定。';
  else if(recovery?.blocked)message='恢复已停止：记录暂时无法安全复用。请查看诊断并核对原记录；当前结果仍需复核。';
- if(message){let notice=add(box,'div',message,'ribbon');notice.setAttribute('role','alert')}
+ return message;
 }
 function displayTime(value){let d=new Date(value);return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d).replaceAll('/','-')+' 北京时间'}
 {{if .LocalEnabled}}const localOption=document.createElement('option');localOption.value='local';localOption.textContent='已配置的本地模型服务 · {{.LocalModel}}';$('ai').prepend(localOption);$('ai').value='off';{{end}}
@@ -829,7 +829,8 @@ const r=reading.report, box=$('report');
 let savedBasisToFocus;
 box.replaceChildren();
 renderReportOverview(box,r,directReview||reference?.link);
-renderRecoveryNotice(box,loaded);
+const recoveryWarning=recoveryNotice(loaded);
+if(recoveryWarning) add(box,'div',recoveryWarning,'ribbon').setAttribute('role','alert');
 renderReportTools(box,id,reading.content_review.record?.review_id,announcement);
 const risks=add(box,'section',undefined,'risk-results');
 const heading=add(risks,'div',undefined,'row risk-heading');
@@ -1430,8 +1431,14 @@ $('scanform').onsubmit=async e=>{
    if(job.state==='READY'){
     await refreshHistory();await show(job.report_id);
     const report=historyByID.get(job.report_id);
-    const partial=current?.report_id===job.report_id&&(current.ai_status==='FAILED'||current.analysis_status==='PARTIAL');
-    $('status').textContent=job.warning?'原始报告已保存；阅读版暂不可用，请重试导出。':partial?'报告已生成；存在未完成分析或证据被拒绝，请查看诊断。':'报告已生成；请复核候选与覆盖边界。';
+    const selected=current?.report_id===job.report_id?current:null;
+    const partial=selected&&(selected.ai_status==='FAILED'||selected.analysis_status==='PARTIAL');
+    const recoveryWarning=selected&&recoveryNotice(selected);
+    if(recoveryWarning){
+     $('status').textContent=recoveryWarning+(checkpointID?' 恢复编号 '+checkpointID+'。':'');
+    }else{
+     $('status').textContent=job.warning?'原始报告已保存；阅读版暂不可用，请重试导出。':partial?'报告已生成；存在未完成分析或证据被拒绝，请查看诊断。':'报告已生成；请复核候选与覆盖边界。';
+    }
     if(repair) finishRepairScan(repair,report);
     return;
    }
