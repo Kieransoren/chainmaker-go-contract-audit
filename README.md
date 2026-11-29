@@ -65,7 +65,7 @@ flowchart LR
 R91 的验证范围
 --------------
 
-当前源代码对应 R91 r22，规则版本为 0.5.0-detection-r80。构建标识与二进制摘要记录在 [VERSION.json](VERSION.json)。登记对照在 CLI 与 Web 都得到同样的规则结果，registry-open 有一条 CM-G06，registry-guarded 为零条发现。
+当前源代码对应 R91 r23，规则版本为 0.5.0-detection-r80。构建标识与二进制摘要记录在 [VERSION.json](VERSION.json)。登记对照在 CLI 与 Web 都得到同样的规则结果，registry-open 有一条 CM-G06，registry-guarded 为零条发现。
 四份合成案例的历史本地模型验收保留 2 份 COMPLETE 和 6 份 PARTIAL，随包预载于 `reports/` 与初始 `demo-project/outputs/runs/`（索引见 [reports/index.json](reports/index.json)，基线记录见 [evidence/acceptance.json](evidence/acceptance.json)）。需要注意：这 8 份预载历史报告生成于早期规则版本 `0.5.0-detection-r79`（引擎摘要 `53a29128...`），该版本下 `notification-before` 规则发现数为 0；当前 r22 二进制使用 `0.5.0-detection-r80`（引擎摘要 `7d397c36...`），对 `notification-before` 在 CLI 与 Web 规则扫描均检出 1 条条件性 `CM-G07`（详见下方 r08 复验），对预载历史报告勾选「核对当前程序的规则与引擎」时按预期返回不匹配。真实 VM 行为以对应链路的部署及执行证据为准。
 
 准备环境
@@ -137,7 +137,7 @@ bash ./run-web.sh
 
 「查看离线演示」可直接查看一条已完成的四阶段记录。上面的交互流程使用本地账本，静态规则和 DeepSeek 生成的报告均可作为登记来源。真实链操作依据部署时配置的账户权限。
 
-r22 交付包已完成三个身份的本地披露与修复复扫流程验收（验收记录见 工程包的 `evidence/workbench-r22.json`），覆盖修订链复用披露编号、同源码扫描不可作为修复复扫的拦截、修复示例自动生成并选中复扫报告、修复确认前预览、保存后回查及重启后重新打开，报告 ID 与文件 SHA-256 均与时间线记录一致。
+r23 交付包的 `evidence/workbench-r23.json` 记录了三个身份的本地披露流程验收，涵盖修订链复用披露编号、修复报告生成和预览、关联存证及重启后回查。时间线中的报告 ID 和 SHA-256 已与保存的报告核对。
 
 人工复核、项目文件和披露编号
 ----------------------------
@@ -222,6 +222,7 @@ R91 r08 复验
 - `go: command not found`。先在 Linux 或 WSL 中安装 Go 1.18.10；若已解压至 `/usr/local/go`，可先执行 `export PATH="/usr/local/go/bin:$PATH"`（或写入 `~/.profile` / `~/.bashrc`），再确认 `go version` 可运行。
 - `build/audit-linux` 找不到。从源码下载的用户需要完成构建及复制命令，工程包用户需要完整解压。
 - 8787 端口在使用中。停掉之前启动的工作台，或运行 `bash ./run-web.sh --listen 127.0.0.1:8788`（Windows PowerShell 可运行 `.\start-web.ps1 --listen 127.0.0.1:8788`），然后打开对应地址；脚本不会自动结束占用端口的进程。DeepSeek 模式同样可在 Bash 启动命令末尾添加 `--listen` 参数。
+- 工作台重启后，旧页面会提示会话失效。点击「刷新工作台」后，可以重新查询当前已输入的披露编号并继续操作。
 - 审计报告显示 `PARTIAL`。打开报告里的诊断，查看未通过的源码引用、类别证据或模型阶段。
 
 目录

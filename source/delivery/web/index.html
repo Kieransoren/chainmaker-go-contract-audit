@@ -209,8 +209,11 @@ async function api(path,method='GET',data,signal){let r=await fetch(path,{method
 $('reload-session').onclick=()=>{
  const url=new URL(location.href);
  if(current?.report_id) url.searchParams.set('report',current.report_id);
- const event=$('disclosure-timeline')?.querySelector('[data-disclosure-review]')?.dataset.disclosureReview;
- if(event){url.searchParams.set('disclosure',event);url.hash='disclosure-panel'}
+ const event=$('disclosure-id')?.value.trim();
+ if(/^[a-f0-9]{64}$/.test(event||'')&&(event!==$('disclosure-demo')?.value||url.searchParams.has('disclosure'))){
+  url.searchParams.set('disclosure',event);
+  url.hash='disclosure-panel';
+ }
  window.history.replaceState(null,'',url);
  location.reload();
 };
@@ -231,7 +234,7 @@ function historyLabel(r,shortId){
  const revision=Number.isSafeInteger(r.report_revision)&&r.report_revision>0?'修订 '+r.report_revision:'修订号未记录';
  return r.project_name+' / '+r.business_version+' · '+revision+' · ID '+shortId+' · '+r.finding_count+' 项候选 · '+displayTime(r.generated_at);
 }
-async function history(){
+async function refreshHistory(){
  const request=api('/api/report-history');
  historyRequest=request;
  const reports=await request;
@@ -474,7 +477,7 @@ function renderContentReview(box,id,state,raw,reference){
   try {
    const q = {version:'report-content-review/1.0',catalog_version:'current-report-text/1.0',report_id:id,report_sha256:state.report_sha256,source_digest:state.source_digest,base_review_id:state.record?.review_id||'',actor:'LOCAL_OPERATOR',notes:scope.value.trim(),fields};
    await api('/api/reports/'+id+'/content-review','POST',q);
-   await history();
+   await refreshHistory();
    if (details.isConnected) await show(id,'内容复核已保存。');
   } catch (error) {
    output.textContent = '保存复核失败 · '+error.message;
@@ -679,7 +682,7 @@ function addCorrectionEditor(item,actions,title,reportId,digest,target,fields) {
     try {
      const next = await api('/api/reports/'+reportId+'/content-corrections','POST',{...target,field:field.value,text,basis:evidence,actor:'LOCAL_OPERATOR',source_digest:digest});
      if (form.isConnected) await show(next.report_id,'修订已保存，当前显示新版报告。',target.candidate_id);
-     await history();
+     await refreshHistory();
     } catch (error) {
      status.className = 'danger';
      status.textContent = '保存失败，填写的文字已保留。'+(error.message==='CONTENT_CORRECTION_REJECTED'?'请核对当前报告及其源码快照。':' '+error.message);
@@ -1040,7 +1043,7 @@ for(const f of ordered){
     const next=await api('/api/reports/'+id+'/reviews','POST',{finding_id:f.finding_id,decision,reason});
     response.textContent='已保存人工复核，可在审计历史中查看。';
     refreshLocalDisclosureReview();
-    await history();
+    await refreshHistory();
     await show(next.report_id);
    }catch{response.textContent='暂时无法打开复核结果。请先刷新审计历史，再重试。'}
    finally{action.disabled=false}
@@ -1394,7 +1397,7 @@ $('scanform').onsubmit=async e=>{
    $('status').textContent='任务状态：'+job.state;
    if(job.state==='FAILED')throw new Error(job.error);
    if(job.state==='READY'){
-    await history();await show(job.report_id);
+    await refreshHistory();await show(job.report_id);
     const report=historyByID.get(job.report_id);
     const partial=current?.report_id===job.report_id&&(current.ai_status==='FAILED'||current.analysis_status==='PARTIAL');
     $('status').textContent=job.warning?'原始报告已保存；阅读版暂不可用，请重试导出。':partial?'报告已生成；存在未完成分析或证据被拒绝，请查看诊断。':'报告已生成；请复核候选与覆盖边界。';
@@ -1406,7 +1409,7 @@ $('scanform').onsubmit=async e=>{
  }catch(e){$('status').textContent='未完成：'+(scanErrorText[e.message]||ggufErrors[e.message]||e.message)}
  finally{$('scanbtn').disabled=false;$('cancel-repair-scan').disabled=false}
 };
-$('refresh').onclick=()=>history().catch(e=>$('status').textContent=e.message);
+$('refresh').onclick=()=>refreshHistory().catch(e=>$('status').textContent=e.message);
 const snapshotIgnoredDirs = new Set(['vendor','work','outputs','private','node_modules']);
 function snapshotUploadPath(f) {
  const path = f.webkitRelativePath ? f.webkitRelativePath.split('/').slice(1).join('/') : f.name;
@@ -1571,7 +1574,7 @@ async function verifySelectedReport(){
  }
 }
 $('verifybtn').onclick=verifySelectedReport;
-history().catch(e=>$('status').textContent=e.message);
+refreshHistory().catch(e=>$('status').textContent=e.message);
 const localDisclosureErrors={
  LOCAL_DISCLOSURE_INVALID:'请填写有效的本地记录说明（最多 2000 字节）。',
  LOCAL_DISCLOSURE_BUSY:'此编号正在写入，请稍后重试。',
