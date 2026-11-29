@@ -10,7 +10,7 @@ R91 是一个面向长安链 Docker-Go 合约的源码审计原型。它面向�
 
 页面顶部的「存证与披露」可切换「离线演练」和「在线链上」。离线使用本地账本，在线通过长安链 SDK 查询链上时间线和核验报告摘要。「分析方式」仍可独立选择静态规则、本地模型或已配置的 DeepSeek。
 
-要在自己的电脑上演示链上时间线，从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/tag/r91-r29-online-disclosure-guide) 下载工程包 ZIP，解压后按下文启动四节点测试链。工程包已包含编译产物，无需安装 Go。详见 [本地部署步骤](#在自己电脑上部署四节点测试链)。
+要在自己的电脑上演示链上时间线，从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/tag/r91-r29-online-disclosure-repair) 下载工程包 ZIP，解压后按下文启动四节点测试链。工程包已包含编译产物，无需安装 Go。详见 [本地部署步骤](#在自己电脑上部署四节点测试链)。
 
 以登记合约为例，开发者可用 `audit-policy.json` 声明写入前需要管理员检查。规则扫描会把可能缺少鉴权的写入定位到源码行，并将结果保留为待复核候选。这样审阅者能同时看到业务规则、命中的语句和当前复核状态。
 
@@ -121,7 +121,7 @@ bash ./start-local-chain.sh
 
 ### 启动工作台与检查时间线
 
-1. 从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/tag/r91-r29-online-disclosure-guide) 下载工程包并完整解压。在有 `start-local-chain.sh` 的目录打开终端。Windows 先启动 Docker Desktop 和 Ubuntu-22.04 的 WSL 集成，再在 PowerShell 执行 `.\start-local-chain.ps1`。Linux 或 WSL 执行 `bash ./start-local-chain.sh`。
+1. 从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/tag/r91-r29-online-disclosure-repair) 下载工程包并完整解压。在有 `start-local-chain.sh` 的目录打开终端。Windows 先启动 Docker Desktop 和 Ubuntu-22.04 的 WSL 集成，再在 PowerShell 执行 `.\start-local-chain.ps1`。Linux 或 WSL 执行 `bash ./start-local-chain.sh`。
 2. 打开终端打印的地址，默认端口为 `8793`，并确认页面顶部是「在线链上」。首次部署会预置一条四阶段演示记录。打开启动链接即可先看到这条记录，也可在「披露时间线」中查询 `1930918b0b0c45663e45656f7411193651a6c5c3af205bdba1df6b68191750f1`。
 
 ### 1 报告提交者签名登记
@@ -136,8 +136,8 @@ bash ./start-local-chain.sh
 
 ### 3 维护方签名确认修复
 
-1. 维护方点击「扫描修复后源码」，保留自动填入的修复前报告 ID。选择 `registry-guarded`、业务版本 `v2` 和「仅静态规则」，点击「开始扫描」。新报告应关联同一项目的原报告，展示修复后源码的复扫结果。
-2. 打开这份复扫报告，选择报告提交者并确认账户，在报告顶部点击「真实链存证」。等摘要存证确认后，点击「返回链上修复确认」，或将第 1 步保存的披露编号填回「披露时间线」，点击「查询时间线」。
+1. 维护方点击「用合成修复示例生成报告」。工作台会用 `registry-guarded` 执行静态复扫，并保留与原报告的关联。`risk-mixed-env-memory` 和 `risk-mixed-clock-number` 也有配对示例。用自己的合约时，点击「扫描修复后源码」，保留自动填写的修复前报告 ID，选择实际修改后的源码再开始扫描。
+2. 打开这份复扫报告，选择报告提交者并确认账户，在报告顶部点击「真实链存证」。等摘要存证确认后，点击「返回链上修复确认」。刚生成的复扫报告会自动选中。也可用第 1 步保存的披露编号重新查询时间线。
 3. 切回维护方并确认账户，在「复扫报告」选择这份已存证的报告。可先点「打开复扫报告」核对，然后点击「签名并修复确认」。第三条回执中可以打开这份修复报告。
 
 ### 4 披露管理员签名公开
@@ -150,7 +150,7 @@ bash ./start-local-chain.sh
 
 - 风险卡片的「披露编号」可提前取得查询编号。若显示「链上尚无此编号的登记记录」，请核对是否完成登记并取得回执、当前链以及使用的是披露编号。报告 ID 用于打开审计报告，披露编号用于查询事件。
 - 报告顶部的「真实链核验」用于核对已存证的报告摘要。表单底部的「保存本次复核」保存内容复核，登记落块后才会产生时间线。
-- 本机四节点启动脚本会启用这三个预置签名账户。用普通 SDK 配置连接已有链时，可查询时间线并生成待签名载荷。独立演示链上的四阶段实测证据见 [链上签名验收记录](evidence/workbench-r29-online-signing.json)。
+- 本机四节点启动脚本会启用这三个预置签名账户。用普通 SDK 配置连接已有链时，可查询时间线并生成待签名载荷。独立演示链上的四阶段实测证据见 [链上签名验收记录](evidence/workbench-r29-online-signing.json)。在线一键复扫及四阶段复验见 [配对复扫验收记录](evidence/workbench-r29-online-repair.json)。
 
 
 本地链同时登记当前工作台规则和历史规则 `0.4.2`。新扫描报告可选「真实链存证」写入当前链，再用「真实链核验」回查。预载时间线关联的两份历史报告仍使用 `0.4.2`，核验当前程序的规则时会提示规则版本不匹配。
@@ -276,7 +276,7 @@ r23 交付包的 `evidence/workbench-r23.json` 记录了三个身份的本地披
 静态风险样例
 ------------
 
-「项目本地目录」可选择 37 份独立的长安链 Go 合约工程，包括 28 份业务样例、8 份静态规则回归合约和 1 份配对修复合约。每个目录都有 `main.go`、`go.mod`、`go.sum` 和 `audit-policy.json`。
+「项目本地目录」可选择 38 份独立的长安链 Go 合约工程，包括 28 份业务样例、8 份静态规则回归合约和 2 份配对修复合约。每个目录都有 `main.go`、`go.mod`、`go.sum` 和 `audit-policy.json`。
 
 在「项目本地目录」选择名称以 risk- 开头的目录，分析方式选「仅静态规则」。risk-single-clock 对应单条告警，risk-repeat-number 对应两条同类告警，risk-mixed-overview 对应六条告警和四类规则编号。其余样例与逐份实测结果见 [样例目录](examples/FIXTURES.md)。
 
@@ -354,7 +354,7 @@ python3 -B -m unittest discover -s chain/local -p 'test_*.py'
 
 - `source/delivery/` 为 CLI 与 Web 入口。
 - `source/engine/` 包含审计规则、证据校验和 Eino 运行时分支。
-- `examples/` 放置 37 份 `SYNTHETIC_ENGINEERING_FIXTURE` 目录（28 份业务合约、8 份静态规则回归合约和 1 份配对修复合约 `repair-mixed-clock-number`）。
+- `examples/` 放置 38 份 `SYNTHETIC_ENGINEERING_FIXTURE` 目录（28 份业务合约、8 份静态规则回归合约和 2 份配对修复合约 `repair-mixed-clock-number` 和 `repair-mixed-env-memory`）。
 - `demo-project/` 提供命令行默认示例，运行记录位于 `demo-project/outputs/`。
 
 工程内保留 Eino 分支、Go x/mod 和长安链 SDK 源码参考的原有许可与归属说明。

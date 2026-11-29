@@ -351,29 +351,48 @@ func (s *Server) localDisclosureRepairExample(w http.ResponseWriter, id string) 
 		disclosureError(w, err)
 		return
 	}
-	reply := map[string]string{"folder": ""}
-	if timeline.State == registry.Acknowledged && s.ExamplesDir != "" {
+	folder := ""
+	if timeline.State == registry.Acknowledged {
+		folder = s.disclosureRepairExample(timeline.Report, timeline.FindingID, timeline.FindingDigest)
+	}
+	send(w, http.StatusOK, map[string]string{"folder": folder})
+}
+
+func (s *Server) disclosureRepairExample(anchor registry.Anchor, findingID, findingDigest string) string {
+	if s.ExamplesDir == "" {
+		return ""
+	}
+	report, raw, err := s.Store.Load(anchor.ReportID)
+	if err != nil || audit.Hash(raw) != anchor.ReportHash || report.SourceDigest != anchor.SourceDigest {
+		return ""
+	}
+	for _, finding := range report.Findings {
+		if findingID != "" && finding.ID != findingID {
+			continue
+		}
 		var before, after string
-		switch timeline.Category {
+		switch finding.Category {
 		case "CM-G06":
 			before, after = "registry-open", "registry-guarded"
 		case "CM-G01", "CM-G05":
 			before, after = "risk-mixed-clock-number", "repair-mixed-clock-number"
+		case "CM-G02", "CM-G03":
+			before, after = "risk-mixed-env-memory", "repair-mixed-env-memory"
+		default:
+			continue
 		}
-		if before != "" {
-			source, sourceErr := audit.SnapshotDir(filepath.Join(s.ExamplesDir, before))
-			target, targetErr := os.Lstat(filepath.Join(s.ExamplesDir, after))
-			if sourceErr == nil && source.Digest == timeline.Report.SourceDigest && targetErr == nil && target.IsDir() {
-				report, raw, reportErr := s.Store.Load(timeline.Report.ReportID)
-				if reportErr == nil && report.SourceDigest == source.Digest && audit.Hash(raw) == timeline.Report.ReportHash {
-					if _, digest, err := s.disclosureFinding(report, timeline.FindingID); err == nil && digest == timeline.FindingDigest {
-						reply["folder"] = after
-					}
-				}
+		source, err := audit.SnapshotDir(filepath.Join(s.ExamplesDir, before))
+		if err != nil || source.Digest != report.SourceDigest {
+			continue
+		}
+		if _, digest, err := s.disclosureFinding(report, finding.ID); err == nil && digest == findingDigest {
+			target, err := audit.SnapshotDir(filepath.Join(s.ExamplesDir, after))
+			if err == nil && target.Digest != source.Digest {
+				return after
 			}
 		}
 	}
-	send(w, http.StatusOK, reply)
+	return ""
 }
 
 func (s *Server) repairParentMatches(timeline disclosure.LocalTimeline, origin disclosureKey, parent audit.Report) bool {
@@ -592,5 +611,12 @@ func (s *Server) disclosureTimeline(w http.ResponseWriter, r *http.Request, id s
 		}
 		return
 	}
-	send(w, http.StatusOK, timeline)
+	response := struct {
+		disclosure.Timeline
+		RepairExample string `json:"repair_example,omitempty"`
+	}{Timeline: timeline}
+	if chainID != "" && s.OnlineSigners[disclosure.LocalMaintainer] != nil && timeline.State == registry.Acknowledged {
+		response.RepairExample = s.disclosureRepairExample(timeline.Report, "", timeline.FindingDigest)
+	}
+	send(w, http.StatusOK, response)
 }

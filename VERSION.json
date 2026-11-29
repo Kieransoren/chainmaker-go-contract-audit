@@ -2,28 +2,28 @@
   "build": "R91",
   "scope": "ENGINEERING_PROTOTYPE",
   "platform": "linux-amd64",
-  "binary_sha256": "9ad100fa4eabaed55112c69a51e2ec624c2edb52526ba43c8c968802dbff091a",
+  "binary_sha256": "7c10acb329546dffed34e65499d77a3cf306be3a0deb85bf8cf8a8714a34c183",
   "synthetic_case_count": 4,
   "real_case_required": false,
   "ruleset_version": "0.5.0-detection-r80",
   "rule_digest": "f345d8ce2e6b20cc7fb077e8544b4413abc2c5f0e8c190c75d5920cab40a66b9",
   "engine_source_digest": "7d397c3640417147c13158c65cfce5264475cae169f81c0595cf4c03570a6524",
-  "package_revision": "r29-online-disclosure",
+  "package_revision": "r29-online-disclosure-repair",
   "baseline_acceptance_binary_sha256": "80ca7528bacfdfb61323a59bf82cd3e8a1b70abced077b14dbb081c6596b1956",
   "workbench_acceptance": "evidence/workbench-r28-recovery.json",
-  "previous_package_binary_sha256": "8082ffc58a2ef358487f234e754a0fc31804eafdb3e76ce1888544032c251875",
+  "previous_package_binary_sha256": "9ad100fa4eabaed55112c69a51e2ec624c2edb52526ba43c8c968802dbff091a",
   "local_model_runtime": "llama.cpp b12719",
   "local_model_acceptance": "evidence/workbench-r08.json",
   "previous_workbench_acceptance": "evidence/workbench-r27-local-chain.json",
   "toolchain": "Go 1.18.10",
   "source_url": "https://github.com/Kieransoren/chainmaker-go-contract-audit",
   "example_counts": {
-    "contract_samples": 37,
+    "contract_samples": 38,
     "business_contract_examples": 28,
     "risk_regression_contracts": 8,
-    "repair_regression_contracts": 1
+    "repair_regression_contracts": 2
   },
-  "base_package_revision": "r28-local-chain",
+  "base_package_revision": "r29-online-disclosure",
   "fixture_acceptance": "examples/risk-fixture-manifest.json",
   "online_disclosure": {
     "backend": "chainmaker-sdk",
@@ -51,7 +51,8 @@
     },
     "recovery_verification": "evidence/workbench-r28-recovery.json",
     "web_local_role_signing": true,
-    "signing_acceptance": "evidence/workbench-r29-online-signing.json"
+    "signing_acceptance": "evidence/workbench-r29-online-signing.json",
+    "repair_example_acceptance": "evidence/workbench-r29-online-repair.json"
   },
   "source_base_commit": "d18bf9b8b9012fe57bfd90789e8880a3f02ef324",
   "audit_engine_base_tag": "r91-r23"

@@ -1,0 +1,68 @@
+{
+  "scope": "synthetic rule-scan fixture with separately deployed four-node disclosure test chain",
+  "result": "PASS",
+  "original_fixture": "risk-mixed-env-memory",
+  "repair_fixture": "repair-mixed-env-memory",
+  "repair_sdk": "2.3.6",
+  "repair_compiled_offline": true,
+  "repair_binary_sha256": "3e4897cd220625c8bec6977f966189a79a46fb7224ce39c7da30af83354a3f7a",
+  "repair_file_sha256": {
+    "audit-policy.json": "3a643b4459c9808b1f848a711754efde9c3e223058db4e70abe57f0823fc831e",
+    "go.mod": "90d7f6b6f5b659293bcab1502d576797b054777058182920190b166158eae8b1",
+    "go.sum": "93a7df847b877d0a831e5a595cd7b33accbc6cc6b886df5e745183d5d5a60f79",
+    "main.go": "d6f9deb548e6350ec4aed3bd4599f310309b7c73eabbc04ed4020f8f7e7d902b"
+  },
+  "cli_web_source_digest_match": true,
+  "compiled_fixture_deployed": false,
+  "offline_repair_example_lookup": {
+    "registry-open": "registry-guarded",
+    "risk-mixed-clock-number": "repair-mixed-clock-number",
+    "risk-mixed-env-memory": "repair-mixed-env-memory",
+    "registry-open/modified": ""
+  },
+  "scan": {
+    "original": "b791344e708e70b83148e4a84489484e",
+    "repair": "8f3aee35ae456b75b82df99f872396a6",
+    "source_digest": "0f809d7c3b0436ee56e6f4000c1f921098c504c35c4ef21e77cb10f242114ee7",
+    "parent_bound": true,
+    "report_status": "PATTERN_SCAN_COMPLETE",
+    "rule_findings": 0
+  },
+  "browser": {
+    "id": "ebce376881ca7f8e9743ed201e07b68ba11571f9ccc78941817c448e7c1e03aa",
+    "original": "b791344e708e70b83148e4a84489484e",
+    "repair": "8f3aee35ae456b75b82df99f872396a6",
+    "roles": {
+      "reporter": "90e3363ea1fe4af85263e1b4a2fa3339dc8dabe620943f63e23cdea4a972f820",
+      "maintainer": "416b5e3178784ca106409cd03294f834c519401b93017bd062680a7d3379b782",
+      "disclosure_admin": "b63f65378eb66b8955d7675257ba502d1c72e7a67f955c6d369384fa24be2784"
+    },
+    "stages": [
+      {
+        "state": "REGISTERED",
+        "tx_id": "18ec89fb54c39d7bca549dbcdcd4e052c365e721fb9642d8a938367812c6c925",
+        "block_height": 13
+      },
+      {
+        "state": "ACKNOWLEDGED",
+        "tx_id": "18ec89fcf7682742ca0a0372359cddddc3c904ed607a468d81e80d4a99c967b2",
+        "block_height": 14
+      },
+      {
+        "state": "FIXED",
+        "tx_id": "18ec8a0331ea9a91ca4b9eb4b81ea5373193a38cc61741ed8b1b23f1ed6a7ca7",
+        "block_height": 16
+      },
+      {
+        "state": "DISCLOSED",
+        "tx_id": "18ec8a0502e658d3ca55fd5559aaaf3931976625f89a42238620f07cdf88240e",
+        "block_height": 17
+      }
+    ],
+    "blocked_without_review": true,
+    "blocked_wrong_role": true,
+    "blocked_unanchored_fix": true,
+    "repair_example_button": true,
+    "returned_with_repair_selected": true
+  }
+}

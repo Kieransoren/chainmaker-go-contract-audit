@@ -53,3 +53,5 @@ r13 的 8 份静态规则样例在 r24-fixtures 中补为独立的合成合约�
 8 份回归合约和 1 份配对修复合约均已离线编译。逐案文件摘要、编译结果和扫描证据见 [回归合约清单](risk-fixture-manifest.json)。
 
 [repair-mixed-clock-number](repair-mixed-clock-number/) 与 `risk-mixed-clock-number` 配对。修订了末尾的检查片段，改为显式接收业务时间并返回数值解析错误，静态复扫为 0 项候选。在工作台扫描新版原样例后，从其本地披露的维护方确认步骤进入配对复扫。
+
+[repair-mixed-env-memory](repair-mixed-env-memory/) 与 `risk-mixed-env-memory` 配对，移除了环境读取与包级计数的静态检查片段。保留原有采集登记、读取和管理员校验。两种账本模式均按原报告源码摘要匹配配对样例，生成后可打开关联复扫报告。在线修复确认要求复扫报告先完成真实链存证。

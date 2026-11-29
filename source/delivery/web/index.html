@@ -1145,6 +1145,7 @@ function addHistoryVersions(reports) {
 
 let localSourceFiles = [], pickedScanFiles=[];
 let repairScan=null;
+const onlineRepairReports=new Map();
 const scanErrorText={
  SCAN_PARENT_ID_INVALID:'修复前报告 ID 应为 32 位小写十六进制字符。请从时间线发起复扫，或清空该字段后发起独立扫描。',
  SCAN_PARENT_UNAVAILABLE:'找不到或无法读取修复前报告。请从披露时间线重新发起复扫，或清空该字段后发起独立扫描。',
@@ -1809,10 +1810,11 @@ async function updateFixReportChoices(){
  }
  select.dispatchEvent(new Event('change'));
 }
-function prepareRepairScan(timeline){
+function prepareRepairScan(timeline,status){
  const online=timeline.backend==='chainmaker-sdk';
  const identity=online?onlineIdentity:disclosureIdentity;
- if($('scanbtn').disabled||identity?.role!=='maintainer') return false;
+ if($('scanbtn').disabled){status.textContent='扫描正在进行，请等报告生成后再复扫。';return false}
+ if(identity?.role!=='maintainer'){status.textContent='请先选择并确认维护方账户。';return false}
  repairScan={id:timeline.id,parent:timeline.report.report_id,source:timeline.report.source_digest,online};
  $('parent').value=repairScan.parent;
  $('repair-scan-notice').hidden=false;
@@ -1848,6 +1850,7 @@ function finishRepairScan(repair,report){
  const status=$('status');
  status.textContent='已生成关联复扫报告。请核对结果，再由维护方确认。';
  if(repair.online){
+  onlineRepairReports.set(repair.id,report.report_id);
   status.textContent='已生成关联复扫报告。请让报告提交者先执行「真实链存证」，再由维护方确认修复。';
   button(status,'返回链上修复确认',async()=>{
    if(ledgerMode!=='online') return;
@@ -1872,11 +1875,12 @@ function finishRepairScan(repair,report){
 }
 async function loadRepairExample(button,timeline,status){
  try{
-  const {folder}=await api('/api/disclosures/'+timeline.id+'/repair-example');
+  const folder=timeline.backend==='chainmaker-sdk'?timeline.repair_example:
+   (await api('/api/disclosures/'+timeline.id+'/repair-example')).folder;
   if(!folder||!button.isConnected) return;
   button.hidden=false;
   button.onclick=async()=>{
-   if(!prepareRepairScan(timeline)) return;
+   if(!prepareRepairScan(timeline,status)) return;
    button.disabled=true;
    try{
     if(!Array.from($('localfolder').options).some(option=>option.value===folder)) await listProjectFolders();
@@ -1898,6 +1902,12 @@ async function loadRepairExample(button,timeline,status){
  }catch{
   // The manual scan stays available if the optional example lookup fails.
  }
+}
+function addRepairScanActions(actions,timeline,status){
+ button(actions,'扫描修复后源码',()=>prepareRepairScan(timeline,status));
+ const example=button(actions,'用合成修复示例生成报告',()=>{});
+ example.hidden=true;
+ loadRepairExample(example,timeline,status);
 }
 function linkedReportButton(parent,label,selection,status,reportName="复扫报告"){
  return button(parent,label,async()=>{
@@ -2024,10 +2034,7 @@ function renderLocalTimeline(timeline,result,refresh){
     comparison.textContent=count?'复扫仍有 '+count+' 项 '+result.category+' 候选。请核对它们是否包含原风险。':'';
    };
    preview.disabled=true;
-   button(actions,'扫描修复后源码',async()=>prepareRepairScan(result));
-   const example=button(actions,'用合成修复示例生成报告',async()=>{});
-   example.hidden=true;
-   loadRepairExample(example,result,status);
+   addRepairScanActions(actions,result,status);
   }
   const label=add(editor,'label','本次说明');
   const note=add(label,'textarea');note.rows=2;note.maxLength=500;
@@ -2168,20 +2175,31 @@ function renderOnlineStage(timeline,result){
  add(stage,'h3','下一步 · '+label);
  add(stage,'p','签名身份 · '+onlineRoles[role],'muted');
  button(stage,'选择'+onlineRoles[role]+'账户',async()=>selectOnlineSigner(role));
+ const status=node('p');
+ status.className='muted';
+ status.textContent='等待签名。';
+ status.setAttribute('role','status');
  let fix,note;
  if(result.state==='ACKNOWLEDGED'){
-  add(stage,'p','请选择关联原报告的复扫报告。修复报告须先由报告提交者通过报告顶部的「真实链存证」写入摘要。','muted');
+  add(stage,'p','可以打开已有复扫报告，也可以扫描修复后的源码生成报告。签名前请由报告提交者在复扫报告顶部执行「真实链存证」。','muted');
+  if(!result.repair_example) add(stage,'p','当前报告没有匹配的合成修复示例。请用「扫描修复后源码」选择实际修改后的合约。','muted');
   const fixLabel=add(stage,'label','复扫报告');
   fix=add(fixLabel,'select');
+  fix.dataset.fixReport='';
+  fix.dataset.disclosure=result.id;
+  status.dataset.repairStatus='';
   fix.add(new Option('选择一份修复后的复扫报告',''));
   for(const row of historyByID.values()){
    if(row.parent_report_id===result.report.report_id&&row.source_digest!==result.report.source_digest)
     fix.add(new Option(historyLabel(row,row.report_id.slice(0,8)),row.report_id));
   }
-  const preview=button(stage,'打开复扫报告',async()=>{if(fix.value) await show(fix.value)});
-  preview.disabled=true;
+  const actions=add(stage,'div',undefined,'actions');
+  const preview=linkedReportButton(actions,'打开复扫报告',()=>({report_id:fix.value}),status);
   fix.onchange=()=>preview.disabled=!fix.value;
-  button(stage,'扫描修复后源码',async()=>prepareRepairScan(result));
+  const recent=onlineRepairReports.get(result.id);
+  if(recent&&Array.from(fix.options).some(option=>option.value===recent)) fix.value=recent;
+  fix.onchange();
+  addRepairScanActions(actions,result,status);
  }else{
   const labelEl=add(stage,'label',noteLabel);
   note=add(labelEl,'textarea');
@@ -2189,8 +2207,7 @@ function renderOnlineStage(timeline,result){
   note.maxLength=500;
   if(result.state==='FIXED') add(stage,'p','此说明会随真实交易公开。请仅填写允许公开的内容。','muted');
  }
- const status=add(stage,'p','等待签名。','muted');
- status.setAttribute('role','status');
+ stage.append(status);
  onlineSignButton(stage,'签名并'+label,role,status,signer=>{
   if((fix&&!fix.value)||(note&&!note.value.trim())) return null;
   if(note&&new TextEncoder().encode(note.value.trim()).length>1024){
