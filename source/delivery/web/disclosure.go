@@ -38,7 +38,8 @@ func (s *Server) requireLocalRole(w http.ResponseWriter, role, token string) boo
 
 func (s *Server) localDisclosureWorklist(w http.ResponseWriter, r *http.Request) {
 	var input struct {
-		Token string `json:"role_token"`
+		Token    string `json:"role_token"`
+		ReportID string `json:"report_id"`
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 256)
 	if decode(r, &input) != nil {
@@ -56,28 +57,66 @@ func (s *Server) localDisclosureWorklist(w http.ResponseWriter, r *http.Request)
 		failure(w, http.StatusForbidden, "LOCAL_DISCLOSURE_ROLE_REQUIRED")
 		return
 	}
+	var report *audit.Report
+	if input.ReportID != "" {
+		selected, _, err := s.Store.Load(input.ReportID)
+		if err != nil {
+			disclosureError(w, errFindingBinding)
+			return
+		}
+		report = &selected
+	}
 	timelines, err := s.LocalDisclosures.List()
 	if err != nil {
 		disclosureError(w, err)
 		return
 	}
 	type item struct {
-		ID       string `json:"id"`
-		State    string `json:"state"`
-		Category string `json:"category"`
-		Title    string `json:"title"`
-		At       string `json:"updated_at"`
+		ID       string   `json:"id"`
+		State    string   `json:"state"`
+		Category string   `json:"category"`
+		Title    string   `json:"title"`
+		ReportID string   `json:"report_id"`
+		At       string   `json:"updated_at"`
+		Previous []string `json:"previous_ids,omitempty"`
 	}
-	items := make([]item, 0)
+	sort.Slice(timelines, func(i, j int) bool { return preferDisclosure(timelines[i], timelines[j]) })
+	groups := make(map[disclosureKey][]disclosure.LocalTimeline)
 	for _, timeline := range timelines {
+		if report != nil && report.SourceDigest != timeline.Report.SourceDigest {
+			continue
+		}
+		key := s.timelineDisclosureKey(timeline)
+		if report != nil {
+			_, digest, err := s.disclosureFinding(*report, timeline.FindingID)
+			if err != nil || key != s.reportDisclosureKey(*report, timeline.FindingID, digest) {
+				continue
+			}
+		}
+		groups[key] = append(groups[key], timeline)
+	}
+	items := make([]item, 0, len(groups))
+	for key, group := range groups {
+		timeline := group[0]
 		if role != disclosure.LocalReporter && role != disclosure.LocalNextRole(timeline.State) &&
 			!(role == disclosure.LocalAdmin && timeline.State == registry.Disclosed) {
 			continue
 		}
-		items = append(items, item{timeline.ID, timeline.State, timeline.Category, timeline.Title,
-			timeline.Events[len(timeline.Events)-1].At})
+		reportID := key.ReportID
+		if key.FindingDigest == "" {
+			reportID = timeline.Report.ReportID
+		}
+		row := item{ID: timeline.ID, State: timeline.State, Category: timeline.Category, Title: timeline.Title,
+			ReportID: reportID, At: timeline.Events[len(timeline.Events)-1].At}
+		for _, old := range group[1:] {
+			row.Previous = append(row.Previous, old.ID)
+		}
+		items = append(items, row)
 	}
-	sort.SliceStable(items, func(i, j int) bool {
+	sort.Slice(items, func(i, j int) bool {
+		if items[i].At == items[j].At {
+			return items[i].ID < items[j].ID
+		}
 		return historyReviewTime(items[i].At).After(historyReviewTime(items[j].At))
 	})
 	send(w, http.StatusOK, items)
@@ -108,6 +147,64 @@ func (s *Server) disclosureFinding(report audit.Report, id string) (*audit.Findi
 	return selected, digest, nil
 }
 
+type disclosureKey struct{ ReportID, FindingDigest string }
+
+// Walk only revisions where the source and the exact finding evidence still match.
+func (s *Server) reportDisclosureKey(report audit.Report, findingID, digest string) disclosureKey {
+	seen := map[string]bool{report.ID: true}
+	for report.Supersedes != "" && !seen[report.Supersedes] {
+		parent, _, err := s.Store.Load(report.Supersedes)
+		if err != nil || parent.SourceDigest != report.SourceDigest || parent.Revision >= report.Revision {
+			break
+		}
+		if _, parentDigest, err := s.disclosureFinding(parent, findingID); err != nil || parentDigest != digest {
+			break
+		}
+		seen[parent.ID] = true
+		report = parent
+	}
+	return disclosureKey{report.ID, digest}
+}
+
+func (s *Server) timelineDisclosureKey(timeline disclosure.LocalTimeline) disclosureKey {
+	report, raw, err := s.Store.Load(timeline.Report.ReportID)
+	if err == nil && report.SourceDigest == timeline.Report.SourceDigest && audit.Hash(raw) == timeline.Report.ReportHash {
+		if _, digest, err := s.disclosureFinding(report, timeline.FindingID); err == nil && digest == timeline.FindingDigest {
+			return s.reportDisclosureKey(report, timeline.FindingID, digest)
+		}
+	}
+	return disclosureKey{ReportID: timeline.ID}
+}
+
+func preferDisclosure(a, b disclosure.LocalTimeline) bool {
+	if len(a.Events) != len(b.Events) {
+		return len(a.Events) > len(b.Events)
+	}
+	aTime, bTime := historyReviewTime(a.Events[0].At), historyReviewTime(b.Events[0].At)
+	if !aTime.Equal(bTime) {
+		return aTime.Before(bTime)
+	}
+	return a.ID < b.ID
+}
+
+func (s *Server) findLocalDisclosure(report audit.Report, findingID, digest string) (disclosureKey, *disclosure.LocalTimeline, error) {
+	key := s.reportDisclosureKey(report, findingID, digest)
+	timelines, err := s.LocalDisclosures.List()
+	if err != nil {
+		return key, nil, err
+	}
+	var existing *disclosure.LocalTimeline
+	for _, timeline := range timelines {
+		if timeline.FindingID == findingID && timeline.FindingDigest == digest &&
+			timeline.Report.SourceDigest == report.SourceDigest && s.timelineDisclosureKey(timeline) == key &&
+			(existing == nil || preferDisclosure(timeline, *existing)) {
+			match := timeline
+			existing = &match
+		}
+	}
+	return key, existing, nil
+}
+
 type localRiskReview struct {
 	ReportID string `json:"report_id"`
 	audit.Review
@@ -124,6 +221,19 @@ func (s *Server) localDisclosureReview(w http.ResponseWriter, id string) {
 		disclosureError(w, errFindingBinding)
 		return
 	}
+	if _, digest, err := s.disclosureFinding(original, timeline.FindingID); err != nil || digest != timeline.FindingDigest {
+		disclosureError(w, errFindingBinding)
+		return
+	}
+	key := s.reportDisclosureKey(original, timeline.FindingID, timeline.FindingDigest)
+	root := original
+	if key.ReportID != original.ID {
+		root, _, err = s.Store.Load(key.ReportID)
+		if err != nil {
+			disclosureError(w, errFindingBinding)
+			return
+		}
+	}
 	reports, err := s.Store.List()
 	if err != nil {
 		failure(w, http.StatusInternalServerError, "STORE_UNAVAILABLE")
@@ -136,20 +246,11 @@ func (s *Server) localDisclosureReview(w http.ResponseWriter, id string) {
 		}
 	}
 	var latest *localRiskReview
-	queue := []audit.Report{original}
-	seen := make(map[string]bool)
+	queue := []audit.Report{root}
 	for i := 0; i < len(queue); i++ {
 		report := queue[i]
-		if seen[report.ID] {
-			continue
-		}
-		seen[report.ID] = true
 		_, digest, err := s.disclosureFinding(report, timeline.FindingID)
 		if err != nil || digest != timeline.FindingDigest {
-			if report.ID == original.ID {
-				disclosureError(w, errFindingBinding)
-				return
-			}
 			continue
 		}
 		for _, review := range report.Reviews {
@@ -158,7 +259,11 @@ func (s *Server) localDisclosureReview(w http.ResponseWriter, id string) {
 				latest = &localRiskReview{ReportID: report.ID, Review: review}
 			}
 		}
-		queue = append(queue, children[report.ID]...)
+		for _, child := range children[report.ID] {
+			if child.Revision > report.Revision {
+				queue = append(queue, child)
+			}
+		}
 	}
 	send(w, http.StatusOK, struct {
 		Review *localRiskReview `json:"review"`
@@ -171,9 +276,21 @@ func (s *Server) disclosureCandidate(w http.ResponseWriter, r *http.Request, rep
 		disclosureError(w, err)
 		return
 	}
+	disclosureID := registry.DisclosureID(report.ID, digest)
+	if s.LocalDisclosures != nil {
+		key, existing, err := s.findLocalDisclosure(report, selected.ID, digest)
+		if err != nil {
+			disclosureError(w, err)
+			return
+		}
+		disclosureID = registry.DisclosureID(key.ReportID, digest)
+		if existing != nil {
+			disclosureID = existing.ID
+		}
+	}
 	send(w, http.StatusOK, map[string]string{
 		"finding_id": selected.ID, "finding_digest": digest,
-		"disclosure_id": registry.DisclosureID(report.ID, digest),
+		"disclosure_id": disclosureID,
 	})
 }
 
@@ -198,6 +315,25 @@ func (s *Server) registerLocalDisclosure(w http.ResponseWriter, r *http.Request,
 	}
 	if strings.TrimSpace(input.Note) == "" {
 		input.Note = "已在本机登记此风险候选，待核对。"
+	} else if len(input.Note) > 2000 {
+		disclosureError(w, disclosure.ErrLocalInvalid)
+		return
+	}
+	key, existing, err := s.findLocalDisclosure(report, selected.ID, digest)
+	if err != nil {
+		disclosureError(w, err)
+		return
+	}
+	if existing != nil {
+		send(w, http.StatusOK, existing)
+		return
+	}
+	if key.ReportID != report.ID {
+		report, raw, err = s.Store.Load(key.ReportID)
+		if err != nil {
+			disclosureError(w, errFindingBinding)
+			return
+		}
 	}
 	timeline, err := s.LocalDisclosures.Register(audit.AnchorFrom(report, raw), *selected, digest, input.Note)
 	if err != nil {

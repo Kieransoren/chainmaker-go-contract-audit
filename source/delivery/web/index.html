@@ -78,6 +78,8 @@
 .disclosure-worklist ul{list-style:none;margin:8px 0 0;padding:0}
 .disclosure-worklist li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 0;border-top:1px solid #dbe5df}
 .disclosure-worklist h4{margin:12px 0 4px}
+.disclosure-worklist details{flex-basis:100%}
+#disclosure-worklist-scope{max-width:22rem}
 .report-section{border:1px solid #dbe5df;border-radius:8px;padding:11px 14px;margin:10px 0}
 .report-section>summary{font-weight:650}
 .report-empty{border:1px solid #dbe5df;border-radius:8px;padding:12px 14px;margin:0;color:#466054}
@@ -166,6 +168,10 @@ func example() int64 {
  </form>
  <div id="disclosure-worklist" class="disclosure-worklist" hidden>
   <div class="row"><h3 id="disclosure-worklist-title"></h3><button id="disclosure-worklist-refresh" class="secondary" type="button">刷新工作列表</button></div>
+  <div id="disclosure-worklist-filter" hidden>
+   <label for="disclosure-worklist-scope">登记范围</label>
+   <select id="disclosure-worklist-scope"><option value="report">当前报告及其修订版</option><option value="all">全部本地登记</option></select>
+  </div>
   <p id="disclosure-worklist-status" class="muted" role="status"></p>
   <div id="disclosure-worklist-items"></div>
  </div>
@@ -759,7 +765,7 @@ function renderReportOverview(box,r,link) {
 async function show(id,announcement='',focusCandidate=''){
  resetVerificationSelection();
  let generation=++showGeneration238;let reading;
-try{reading=await api('/api/reports/'+id+'/reading-data')}catch(e){if(generation!==showGeneration238)return;current=null;$('report').replaceChildren();add($('report'),'p','报告阅读版无法通过绑定检查，当前文字不予展示。','danger');add($('report'),'p',e.message,'muted');return}
+try{reading=await api('/api/reports/'+id+'/reading-data')}catch(e){if(generation!==showGeneration238)return;current=null;refreshReporterWorklist();$('report').replaceChildren();add($('report'),'p','报告阅读版无法通过绑定检查，当前文字不予展示。','danger');add($('report'),'p',e.message,'muted');return}
 if(generation!==showGeneration238)return;let loaded=reading.original_report;
 let originViews={report_id:loaded.report_id,source_digest:loaded.source_digest,origins:[]};if((loaded.quality?.business_checks||[]).some(c=>c.requirement_origin237)){try{originViews=await api('/api/reports/'+id+'/origins')}catch(e){originViews={error:'来源展示暂不可用；原报告仍需复核',origins:[]}}}let sdkViews={report_id:loaded.report_id,source_digest:loaded.source_digest,bindings:[]};if((loaded.quality?.business_checks||[]).some(c=>c.source_delegation_binding)){try{sdkViews=await api('/api/reports/'+id+'/sdk-bindings')}catch(e){sdkViews={bindings:[]}}}if(generation!==showGeneration238)return;
 const ownReview=reading.content_review.record;
@@ -768,6 +774,7 @@ const directReview=(localStatus||loaded.review_snapshot?.length)?{match:'DIRECT'
 const reference=directReview?null:await referenceReview(id);
 if(generation!==showGeneration238)return;
 current=loaded;
+refreshReporterWorklist();
 $('verify-current-file').disabled=false;
 const r=reading.report, box=$('report');
 let savedBasisToFocus;
@@ -1539,6 +1546,15 @@ const disclosureWorklists={
 };
 let disclosureIdentity=null;
 let disclosureWorklistEpoch=0;
+function refreshReporterWorklist(){
+ if(disclosureIdentity?.role==='reporter'&&$('disclosure-worklist-scope')?.value==='report') refreshDisclosureWorklist();
+}
+function openWorklistTimeline(id){
+ $('disclosure-id').value=id;
+ $('disclosure-context').textContent='';
+ $('disclosure-form').requestSubmit();
+ $('disclosure-timeline').scrollIntoView({block:'start'});
+}
 async function refreshDisclosureWorklist(){
  const panel=$('disclosure-worklist');
  if(!panel) return;
@@ -1550,27 +1566,39 @@ async function refreshDisclosureWorklist(){
  panel.hidden=!identity;
  if(!identity) return;
  const view=disclosureWorklists[identity.role];
+ const reporter=identity.role==='reporter';
+ const currentOnly=reporter&&$('disclosure-worklist-scope').value==='report';
+ const reportID=currentOnly?current?.report_id:null;
+ $('disclosure-worklist-filter').hidden=!reporter;
  $('disclosure-worklist-title').textContent=view.title;
+ if(currentOnly&&!reportID){
+  status.textContent='打开或扫描一份报告后即可查看它的登记，也可切换到「全部本地登记」。';
+  return;
+ }
  status.textContent='正在读取本地记录…';
  try{
-  const rows=await api('/api/disclosures/local-worklist','POST',{role_token:identity.role_token});
+  const rows=await api('/api/disclosures/local-worklist','POST',{role_token:identity.role_token,...(reportID?{report_id:reportID}:{})});
   if(epoch!==disclosureWorklistEpoch) return;
   status.textContent='';
   for(const [title,state] of view.sections){
    const matching=state?rows.filter(row=>row.state===state):rows;
-   add(contents,'h4',title+'（'+matching.length+'）');
+   const heading=reporter?(reportID?'当前报告登记':'全部本地登记'):title;
+   add(contents,'h4',heading+'（'+matching.length+'）');
    if(!matching.length){add(contents,'p','暂无记录。','muted');continue}
    const list=add(contents,'ul');
    for(const row of matching){
     const item=add(list,'li');
-    add(item,'span',row.category+' · '+row.title+' · '+disclosureStages[row.state]);
-    const open=button(item,'打开时间线',async()=>{
-     $('disclosure-id').value=row.id;
-     $('disclosure-context').textContent='';
-     $('disclosure-form').requestSubmit();
-     $('disclosure-timeline').scrollIntoView({block:'start'});
-    });
+    const description=add(item,'div');
+    add(description,'div',row.category+' · '+row.title+' · '+disclosureStages[row.state]);
+    if(!reportID) add(description,'small','扫描报告 '+row.report_id.slice(0,8),'muted');
+    const open=button(item,'打开时间线',()=>openWorklistTimeline(row.id));
     open.dataset.disclosureId=row.id;
+    if(row.previous_ids?.length){
+     const archive=add(item,'details');
+     add(archive,'summary','查看旧登记编号（'+row.previous_ids.length+'）');
+     const old=add(archive,'div',undefined,'actions');
+     for(const id of row.previous_ids) button(old,'打开旧时间线 '+id.slice(0,8),()=>openWorklistTimeline(id));
+    }
    }
   }
  }catch(error){
@@ -1616,6 +1644,7 @@ async function selectDisclosureIdentity(role){
 }
 if($('disclosure-identity-form')){
  $('disclosure-worklist-refresh').onclick=refreshDisclosureWorklist;
+ $('disclosure-worklist-scope').onchange=refreshDisclosureWorklist;
  $('disclosure-identity-form').onsubmit=event=>{
   event.preventDefault();
   selectDisclosureIdentity($('disclosure-role').value);

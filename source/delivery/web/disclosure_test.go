@@ -160,6 +160,18 @@ func TestLocalDisclosureBindsFindingAndSurvivesReopen(t *testing.T) {
 	if review := readLinkedReview(); review == nil || review.ReportID != superseding.ID || review.Decision != "DISMISSED" {
 		t.Fatalf("latest linked review was not returned: %+v", review)
 	}
+	revisedBase := "/api/reports/" + superseding.ID
+	preview = call(http.MethodGet, revisedBase+"/disclosure-candidate?finding_id="+finding, nil)
+	if preview.Code != http.StatusOK || json.Unmarshal(preview.Body.Bytes(), &ids) != nil || ids["disclosure_id"] != saved.ID {
+		t.Fatal("revision preview changed the disclosure number", preview.Code, preview.Body)
+	}
+	if repeated := call(http.MethodPost, revisedBase+"/local-disclosure", payload); repeated.Code != http.StatusOK ||
+		!bytes.Equal(repeated.Body.Bytes(), register.Body.Bytes()) {
+		t.Fatal("registering from a revision changed the disclosure", repeated.Code, repeated.Body)
+	}
+	if timelines, err := server.LocalDisclosures.List(); err != nil || len(timelines) != 1 {
+		t.Fatalf("expected one saved disclosure: %d, %v", len(timelines), err)
+	}
 	if queried := call(http.MethodGet, path, nil); queried.Code != http.StatusOK || !bytes.Equal(queried.Body.Bytes(), register.Body.Bytes()) {
 		t.Fatal("reading a review changed the disclosure timeline")
 	}
@@ -224,9 +236,62 @@ func TestLocalDisclosureBindsFindingAndSurvivesReopen(t *testing.T) {
 	}
 	worklist(disclosure.LocalAdmin, registry.Disclosed)
 	worklist(disclosure.LocalReporter, registry.Disclosed)
+
+	// Older workbenches registered each revision independently.
+	_, revisedRaw, err := store.Load(reviewed.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy, err := server.LocalDisclosures.Register(audit.AnchorFrom(reviewed, revisedRaw),
+		reviewed.Findings[0], saved.FindingDigest, "original legacy note")
+	if err != nil || legacy.ID == saved.ID {
+		t.Fatalf("legacy registration fixture: %v", err)
+	}
+	independentRevision, err := store.Review(unrelated.ID, finding, "CONFIRMED", "separate scan")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w := call(http.MethodPost, "/api/reports/"+independentRevision.ID+"/local-disclosure", payload); w.Code != http.StatusOK {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	type worklistRow struct {
+		ID       string   `json:"id"`
+		Previous []string `json:"previous_ids"`
+	}
+	list := func(reportID string) []worklistRow {
+		t.Helper()
+		var rows []worklistRow
+		w := call(http.MethodPost, "/api/disclosures/local-worklist", map[string]string{
+			"role_token": roleTokens[disclosure.LocalReporter], "report_id": reportID,
+		})
+		if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &rows) != nil {
+			t.Fatal(w.Code, w.Body.String())
+		}
+		return rows
+	}
+	if rows := list(superseding.ID); len(rows) != 1 || rows[0].ID != saved.ID ||
+		len(rows[0].Previous) != 1 || rows[0].Previous[0] != legacy.ID {
+		t.Fatalf("same report revisions did not share a worklist row: %+v", rows)
+	}
+	if rows := list(unrelated.ID); len(rows) != 1 || rows[0].ID != registry.DisclosureID(unrelated.ID, saved.FindingDigest) {
+		t.Fatalf("independent scan was not kept separate: %+v", rows)
+	}
+	if rows := list(""); len(rows) != 2 {
+		t.Fatalf("incorrect grouped count across reports: %+v", rows)
+	}
+	w := call(http.MethodGet, "/api/disclosures/"+legacy.ID, nil)
+	var previous disclosure.LocalTimeline
+	if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &previous) != nil ||
+		!bytes.Equal(audit.JSON(previous), audit.JSON(legacy)) {
+		t.Fatal("legacy ID no longer resolves to its own record", w.Code, w.Body)
+	}
+	if w := call(http.MethodGet, "/api/disclosures/"+legacy.ID+"/local-review", nil); w.Code != http.StatusOK ||
+		!strings.Contains(w.Body.String(), "new linked review") {
+		t.Fatal("legacy ID no longer resolves to the latest review in the lineage", w.Code, w.Body)
+	}
 	server = New(store, t.TempDir())
 	server.LocalDisclosures = &disclosure.LocalLedger{Root: root}
-	w := call(http.MethodGet, path, nil)
+	w = call(http.MethodGet, path, nil)
 	var reopened disclosure.LocalTimeline
 	if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &reopened) != nil ||
 		reopened.State != registry.Disclosed || len(reopened.Events) != 4 || reopened.Report != saved.Report {
