@@ -33,6 +33,10 @@
 .saved-candidate-basis{margin:12px 0;padding:10px 12px;background:#f3f7f4;border-radius:7px}
 .saved-candidate-basis p{margin:6px 0 0;white-space:pre-wrap}
 #sourcepanel[hidden],#computerpanel[hidden],#pastepanel[hidden]{display:none}
+.ledger-controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.ledger-controls label{margin:0;font-weight:600}
+.ledger-controls select{width:auto;min-width:10rem;margin:0}
+.ledger-controls p{margin:0}
 #scanfilelist{margin:4px 0 0;padding-left:21px;max-height:12rem;overflow:auto}
 #scanfilelist li{margin:3px 0}
 #gguf-panel{margin-top:10px;padding:12px;border:1px solid #dbe5df;border-radius:8px;background:#f3f7f4}
@@ -94,11 +98,19 @@
 }
 </style></head><body>
 <header><small>BYNS / CHAINMAKER GO · {{.RuntimeVariant}}</small><h1>合约审计工作台</h1><p>源码证据 · 风险预警 · 报告完整性核验</p></header>
-<main><div class="ribbon">{{if .DeepSeekEnabled}}<b>规则 + AI 审计开发版</b>　DeepSeek 官方 API 已配置；选择该项后发送本次源码并计费。{{if .LocalEnabled}} 本地模型 {{.LocalModel}} 也可选。{{end}}{{else}}{{if .LocalEnabled}}<b>本地 AI 开发版</b>　模型 {{.LocalModel}} 在本机运行。{{else}}<b>离线开发版</b>　可选本地 AI、静态规则或 mock 演示。{{end}}{{end}}{{if .ChainEnabled}}真实链存证：{{.ChainContract}}。{{else}}存证为本地模拟，真实链未配置。{{end}}</div>
+<main><div class="ribbon">{{if .DeepSeekEnabled}}<b>规则 + AI 审计开发版</b>　DeepSeek 官方 API 已配置；选择该项后发送本次源码并计费。{{if .LocalEnabled}} 本地模型 {{.LocalModel}} 也可选。{{end}}{{else}}{{if .LocalEnabled}}<b>本地 AI 开发版</b>　模型 {{.LocalModel}} 在本机运行。{{else}}<b>规则与本地模型</b>　可选本地 AI、静态规则或 mock 演示。{{end}}{{end}}</div>
+<div class="ribbon ledger-controls">
+ <label for="ledger-mode">存证与披露</label>
+ <select id="ledger-mode" data-chain-contract="{{.ChainContract}}" aria-describedby="ledger-mode-status">
+  <option value="offline">离线演练</option>
+  <option value="online" {{if not .ChainEnabled}}disabled{{end}}>在线链上</option>
+ </select>
+ <p id="ledger-mode-status" role="status"></p>
+</div>
 <div id="session-expired" class="ribbon" role="alert" hidden>工作台会话已失效。刷新浏览器页面后可以继续。
  <button type="button" class="secondary" id="reload-session">刷新工作台</button>
 </div>
-{{if .ChainEnabled}}<div class="ribbon" role="status">{{.ReadinessNotice}}</div>{{end}}
+{{if .ChainEnabled}}<div class="ribbon" role="status" data-ledger-mode="online">{{.ReadinessNotice}}</div>{{end}}
 <div class="grid"><aside><section class="card"><h2>新建审计</h2><form id="scanform"><label for="project">项目名称</label><input id="project" value="BYNS 合约示例" required maxlength="128"><label for="version">业务版本</label>
 <select id="version"><option value="v1">v1 · 初始版</option><option value="v2">v2 · 修订版</option><option value="v3">v3 · 后续迭代</option></select>
 <div id="repair-scan-notice" class="report-notice" hidden>
@@ -159,7 +171,7 @@ func example() int64 {
 </section>
 <section class="card" id="disclosure-panel"><h2>披露时间线</h2>{{if .DisclosureEnabled}}
 {{if .LocalDisclosureEnabled}}
-<section class="disclosure-identity" aria-labelledby="disclosure-identity-title">
+<section class="disclosure-identity" aria-labelledby="disclosure-identity-title" data-ledger-mode="offline">
  <h3 id="disclosure-identity-title">本地披露演练</h3>
  <p class="muted">在本机扮演不同角色，逐步登记、确认、记录修复及演练公开披露。</p>
  <form id="disclosure-identity-form">
@@ -185,14 +197,22 @@ func example() int64 {
  </div>
 </section>
 {{else}}<p class="muted">披露事件编号用于查询一次披露登记，可从风险卡片取得。</p>{{end}}
-{{if .DemoDisclosureID}}<p class="muted">「查看离线演示」会打开一条已完成的四阶段示例。</p>{{end}}
+{{if .DemoDisclosureID}}<p class="muted" data-ledger-mode="offline">「查看离线演示」会打开一条已完成的四阶段示例。</p>{{end}}
 <form id="disclosure-form"><label for="disclosure-id">披露事件编号（64 位）</label><input id="disclosure-id" value="{{.DemoDisclosureID}}" required minlength="64" maxlength="64" pattern="[a-f0-9]{64}" spellcheck="false">
-<div class="actions"><button type="submit" class="secondary">查询时间线</button><button id="disclosure-copy" type="button" class="secondary">复制编号</button>{{if .DemoDisclosureID}}<button id="disclosure-demo" type="button" class="secondary" value="{{.DemoDisclosureID}}">查看离线演示</button>{{end}}</div></form>
+<div class="actions"><button type="submit" class="secondary">查询时间线</button><button id="disclosure-copy" type="button" class="secondary">复制编号</button>{{if .DemoDisclosureID}}<button id="disclosure-demo" type="button" class="secondary" value="{{.DemoDisclosureID}}" data-ledger-mode="offline">查看离线演示</button>{{end}}</div></form>
 <p id="disclosure-context" class="muted"></p><p id="disclosure-status" role="status" aria-live="polite">等待查询。</p><div id="disclosure-timeline"></div>
 {{else}}<p class="muted">披露账本尚未配置。</p>{{end}}</section></article></div></main>
 <script nonce="{{.Token}}">
 'use strict';
 const token='{{.Token}}';let current=null;let showGeneration238=0;const $=id=>document.getElementById(id);
+const ledgerSelect=$('ledger-mode');
+const onlineLedgerAvailable=!ledgerSelect.options[1].disabled;
+const initialLedger=new URLSearchParams(location.search).get('ledger');
+let ledgerMode=onlineLedgerAvailable&&initialLedger!=='offline'?'online':'offline';
+function ledgerScoped(element,mode){
+ element.dataset.ledgerMode=mode;
+ element.hidden=mode!==ledgerMode;
+}
 function renderRecoveryNotice(box,report){
  let recovery=report.quality?.recovery;
  let mismatch=(report.diagnostics||[]).some(d=>d.stage==='workflow'&&d.code==='WORKFLOW_INTERRUPTED'&&String(d.message||'').includes('RECOVERY_BINDING_MISMATCH'));
@@ -361,13 +381,15 @@ function renderContentReview(box,id,state,raw,reference){
   button(archived,'打开原复核报告 · '+report.report_id.slice(0,8),()=>show(report.report_id));
   renderSavedReview(archived,prior,report);
  }
- {{if and .DisclosureEnabled (not .DemoDisclosureID)}}
+ {{if .ChainDisclosureEnabled}}
  if(state.status==='LIMITED_ACCEPT'){
-   const label=add(section,'label','问题证据摘要（SHA-256）');label.htmlFor='selected-finding-digest';
-   const finding=add(section,'input');finding.id='selected-finding-digest';finding.maxLength=64;
+   const onChain=add(section,'div');
+   ledgerScoped(onChain,'online');
+   const label=add(onChain,'label','问题证据摘要（SHA-256）');label.htmlFor='selected-finding-digest';
+   const finding=add(onChain,'input');finding.id='selected-finding-digest';finding.maxLength=64;
    finding.spellcheck=false;finding.placeholder='可在风险卡片点击「披露编号」自动填入';
-   const output=add(section,'p','','muted');output.setAttribute('role','status');
-   button(section,'准备披露登记',async()=>{
+   const output=add(onChain,'p','','muted');output.setAttribute('role','status');
+   button(onChain,'准备披露登记',async()=>{
      output.textContent='';
      const value=finding.value.trim();
      if(!/^[a-f0-9]{64}$/.test(value)){output.textContent='请输入 64 位小写十六进制摘要。';return}
@@ -375,12 +397,12 @@ function renderContentReview(box,id,state,raw,reference){
        const plan=await api('/api/reports/'+id+'/disclosure-plan','POST',{finding_digest:value});
        $('disclosure-id').value=plan.disclosure_id;
        output.textContent='披露编号已生成。未登记时，请用报告提交者账户签名提交下面的载荷。';
-       const existing=section.querySelector('pre');
-       const payload=existing||add(section,'pre','');
+       const existing=onChain.querySelector('pre');
+       const payload=existing||add(onChain,'pre','');
        payload.textContent=JSON.stringify(plan.payload,null,2);
      }catch(error){output.textContent='准备失败 · '+error.message}
    });
-   button(section,'查看披露时间线',async()=>{
+   button(onChain,'查看披露时间线',async()=>{
      $('disclosure-panel').scrollIntoView();
      $('disclosure-form').requestSubmit();
    });
@@ -523,7 +545,7 @@ function renderReportTools(box,id,reviewId,announcement) {
 
  const controls = [];
  function action(title,pending,run) {
-  controls.push(button(actions,title,async()=>{
+  const control=button(actions,title,async()=>{
    for (const control of controls) control.disabled = true;
    message(pending);
    try {
@@ -533,7 +555,9 @@ function renderReportTools(box,id,reviewId,announcement) {
    } finally {
     for (const control of controls) control.disabled = false;
    }
-  }));
+  });
+  controls.push(control);
+  return control;
  }
 
  action('下载 JSON','正在下载原始报告…',async()=>{
@@ -570,30 +594,32 @@ function renderReportTools(box,id,reviewId,announcement) {
  });
 
  async function ledgerResult(route,label,outcomes) {
+  const mode=ledgerMode;
   records.hidden = true;
   records.open = false;
   raw.textContent = '';
   const result = await api('/api/reports/'+id+'/'+route,'POST',{});
+  if(mode!==ledgerMode) return;
   raw.textContent = JSON.stringify(result,null,2);
   records.hidden = false;
   const outcome = outcomes[result.status];
   message(outcome || label+'返回 '+(result.status || '未知状态')+'，请查看操作回执。',!outcome || !['MOCK_CONFIRMED','MOCK_MATCH','CONFIRMED','MATCH'].includes(result.status));
  }
  const related=Boolean(current?.parent_report_id||current?.supersedes_report_id);
- action('模拟存证','正在写入本地模拟账本…',()=>ledgerResult(related?'mock-anchor-related':'mock-anchor','模拟存证',{
+ ledgerScoped(action('模拟存证','正在写入本地模拟账本…',()=>ledgerResult(related?'mock-anchor-related':'mock-anchor','模拟存证',{
   MOCK_CONFIRMED:'已确认模拟存证。报告摘要已记录在本地模拟账本。',
   CONFLICT:'当前报告与本地账本中的摘要冲突，请核对报告版本。',
   UNKNOWN:'暂时无法确认模拟存证，请查看操作回执。'
- }));
- action('核验当前报告','正在核对当前报告与本地账本…',()=>ledgerResult('mock-verify','核验',{
+ })),'offline');
+ ledgerScoped(action('核验当前报告','正在核对当前报告与本地账本…',()=>ledgerResult('mock-verify','核验',{
   MOCK_MATCH:'核验通过，当前报告与本地模拟账本中的摘要一致。',
   NOT_FOUND:'本地账本没有当前报告的记录。请先点击「模拟存证」。',
   MISMATCH:'核验未通过，当前报告或关联摘要与存证记录不一致。',
   UNAVAILABLE:'本地账本暂不可用，请查看操作回执。'
- }));
+ })),'offline');
  {{if .ChainEnabled}}
- action('真实链存证','正在确认链上交易与区块…',()=>ledgerResult('chain-anchor','真实链存证',{CONFIRMED:'链上存证已确认。',UNKNOWN:'链上存证结果待确认，请查看操作回执。'}));
- action('真实链核验','正在使用真实链存证核验…',()=>ledgerResult('chain-verify','真实链核验',{MATCH:'链上存证核验通过。'}));
+ ledgerScoped(action('真实链存证','正在确认链上交易与区块…',()=>ledgerResult('chain-anchor','真实链存证',{CONFIRMED:'链上存证已确认。',UNKNOWN:'链上存证结果待确认，请查看操作回执。'})),'online');
+ ledgerScoped(action('真实链核验','正在使用真实链存证核验…',()=>ledgerResult('chain-verify','真实链核验',{MATCH:'链上存证核验通过。'})),'online');
  {{end}}
  if (announcement) status.scrollIntoView({block:'nearest'});
 }
@@ -999,6 +1025,8 @@ for(const f of ordered){
  response.setAttribute('role','status');
  if($('disclosure-form')){
   const run=async(control,register)=>{
+   const mode=ledgerMode;
+   if(register&&mode!=='offline') return;
    if(register&&disclosureIdentity?.role!=='reporter'){
     $('disclosure-role').value='reporter';
     $('disclosure-role-status').textContent='请先进入报告提交者角色，再回到风险卡片登记。';
@@ -1009,9 +1037,9 @@ for(const f of ordered){
    control.disabled=true;
    response.textContent='';
    try{
-    const path='/api/reports/'+id+(register?'/local-disclosure':'/disclosure-candidate?finding_id='+encodeURIComponent(f.finding_id));
+    const path='/api/reports/'+id+(register?'/local-disclosure':'/disclosure-candidate?finding_id='+encodeURIComponent(f.finding_id)+'&ledger='+mode);
     const result=await (register?api(path,'POST',{finding_id:f.finding_id,role_token:disclosureIdentity.role_token}):api(path));
-    if(!item.isConnected) return;
+    if(!item.isConnected||mode!==ledgerMode) return;
     $('disclosure-id').value=result.disclosure_id||result.id;
     $('disclosure-context').textContent='关联风险 '+f.category+' · '+f.title+' · 候选 '+f.finding_id;
     if($('selected-finding-digest')) $('selected-finding-digest').value=result.finding_digest;
@@ -1027,7 +1055,7 @@ for(const f of ordered){
   {{if .LocalDisclosureEnabled}}
   const register=button(a,'本地登记',()=>run(register,true));
   register.dataset.localRegister='';
-  register.hidden=Boolean(disclosureIdentity&&disclosureIdentity.role!=='reporter');
+  register.hidden=ledgerMode!=='offline'||Boolean(disclosureIdentity&&disclosureIdentity.role!=='reporter');
   {{end}}
  }
  for(const [name,decision] of [['确认候选','CONFIRMED'],['忽略并说明理由','DISMISSED']]){
@@ -1534,6 +1562,10 @@ function presentFileVerification(result,backend,id){
 }
 for(const key of ['verifybackend','verifyfile','verifysource','verifyrules']){
  $(key).addEventListener('change',()=>{
+  if(key==='verifybackend'){
+   selectLedger($('verifybackend').value==='chainmaker-sdk'?'online':'offline');
+   return;
+  }
   if(localPick&&!localPick.forScan&&(key==='verifyfile'||key==='verifysource')) stopLocalPick();
   if(key==='verifyfile'){
    reportFileSelection++;
@@ -1659,7 +1691,7 @@ function updateDisclosureStageRole(){
  const role=disclosureIdentity?.role;
  if(riskButton) riskButton.hidden=role!=='reporter';
  for(const button of document.querySelectorAll('[data-local-register]')){
-  button.hidden=Boolean(role&&role!=='reporter');
+  button.hidden=ledgerMode!=='offline'||Boolean(role&&role!=='reporter');
  }
  const stage=$('disclosure-timeline')?.querySelector('[data-stage-role]');
  if(!stage) return;
@@ -1976,9 +2008,46 @@ function renderLocalTimeline(timeline,result,refresh){
  }else add(timeline,'p','本次本地披露演练已完成。','badge');
 }
 const disclosureForm = document.getElementById('disclosure-form');
+const disclosureByLedger={offline:'',online:''};
+function syncLedgerMode(){
+ ledgerSelect.value=ledgerMode;
+ $('verifybackend').value=ledgerMode==='online'?'chainmaker-sdk':'mock';
+ $('ledger-mode-status').textContent=ledgerMode==='online'
+  ?'使用长安链 SDK · '+ledgerSelect.dataset.chainContract
+  :onlineLedgerAvailable?'使用本地账本。':'使用本地账本。在线链上需按 README 配置 SDK 后启动。';
+ for(const element of document.querySelectorAll('[data-ledger-mode]')){
+  element.hidden=element.dataset.ledgerMode!==ledgerMode;
+ }
+ updateDisclosureStageRole();
+}
+function selectLedger(mode){
+ if(mode===ledgerMode||mode==='online'&&!onlineLedgerAvailable) return;
+ const field=$('disclosure-id');
+ if(field) disclosureByLedger[ledgerMode]=field.value.trim();
+ ledgerMode=mode;
+ syncLedgerMode();
+ invalidateFileVerification('账本已切换，请重新核验。');
+ const oldReceipt=$('savedverifydetails');
+ if(oldReceipt){oldReceipt.hidden=true;oldReceipt.open=false;}
+ if($('report-action-status')) $('report-action-status').hidden=true;
+ const url=new URL(location.href);
+ url.searchParams.set('ledger',mode);
+ if(field){
+  const demo=$('disclosure-demo')?.value;
+  field.value=disclosureByLedger[mode]||(mode==='offline'?demo||'':'');
+  if(/^[a-f0-9]{64}$/.test(field.value)&&field.value!==demo) url.searchParams.set('disclosure',field.value);
+  else url.searchParams.delete('disclosure');
+  field.dispatchEvent(new Event('input'));
+  $('disclosure-status').textContent='账本已切换，请查询时间线。';
+ }
+ history.replaceState(null,'',url);
+}
+ledgerSelect.onchange=()=>selectLedger(ledgerSelect.value);
+syncLedgerMode();
 if (disclosureForm) {
   const disclosureIDField=$('disclosure-id');
   let timelineEpoch=0;
+  if(ledgerMode==='online'&&disclosureIDField.value===$('disclosure-demo')?.value) disclosureIDField.value='';
   disclosureIDField.addEventListener('input',()=>{
    timelineEpoch++;
    $('disclosure-context').textContent='';
@@ -2012,12 +2081,13 @@ if (disclosureForm) {
     const timeline = document.getElementById('disclosure-timeline');
     const submit = disclosureForm.querySelector('button[type=submit]');
     const epoch=++timelineEpoch;
+    const mode=ledgerMode;
     submit.disabled = true;
     status.textContent = '正在读取披露事件记录。';
     timeline.replaceChildren();
     try {
       const id = disclosureIDField.value.trim();
-      const result = await api('/api/disclosures/' + encodeURIComponent(id));
+      const result = await api('/api/disclosures/' + encodeURIComponent(id) + '?ledger=' + mode);
       if(epoch!==timelineEpoch) return;
       if(result.backend==='local-disclosure'){
        status.textContent='本地时间线已加载。';
@@ -2054,7 +2124,9 @@ if (disclosureForm) {
       }
     } catch (error) {
       if(epoch===timelineEpoch) status.textContent = error.message==='DISCLOSURE_NOT_FOUND'
-       ? '所查账本尚无此编号的登记记录。{{if .LocalDisclosureEnabled}}可返回对应风险卡片点击「本地登记」。{{else}}可查看预载演示记录。{{end}}'
+       ? (mode==='online'?'链上尚无此编号的登记记录。请核对链、合约和披露编号。'
+        :'所查账本尚无此编号的登记记录。{{if .LocalDisclosureEnabled}}可返回对应风险卡片点击「本地登记」。{{else}}可查看预载演示记录。{{end}}')
+       : error.message==='CHAIN_DISCLOSURE_NOT_CONFIGURED'?'当前未配置链上披露查询，请按 README 以链上模式启动。'
        : error.message==='SESSION_REQUIRED'?'工作台会话已失效，请刷新浏览器页面。':'查询失败 · ' + error.message;
     } finally {
       if(epoch===timelineEpoch) submit.disabled = false;

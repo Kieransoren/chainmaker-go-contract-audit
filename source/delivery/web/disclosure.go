@@ -278,7 +278,7 @@ func (s *Server) disclosureCandidate(w http.ResponseWriter, r *http.Request, rep
 		return
 	}
 	disclosureID := registry.DisclosureID(report.ID, digest)
-	if s.LocalDisclosures != nil {
+	if s.LocalDisclosures != nil && r.URL.Query().Get("ledger") != "online" {
 		key, existing, err := s.findLocalDisclosure(report, selected.ID, digest)
 		if err != nil {
 			disclosureError(w, err)
@@ -535,29 +535,50 @@ func (s *Server) disclosureTimeline(w http.ResponseWriter, r *http.Request, id s
 		failure(w, http.StatusBadRequest, "INVALID_DISCLOSURE_ID")
 		return
 	}
-	if s.LocalDisclosures != nil {
+	mode := r.URL.Query().Get("ledger")
+	reader, chainID, contract := s.Disclosures, s.DisclosureChainID, s.DisclosureContract
+	switch mode {
+	case "":
+		// Existing clients keep their original lookup order.
+	case "offline":
+		if chainID != "" || s.DemoDisclosures != nil {
+			reader = s.DemoDisclosures
+		}
+		chainID, contract = "", ""
+	case "online":
+		if chainID == "" || reader == nil {
+			failure(w, http.StatusServiceUnavailable, "CHAIN_DISCLOSURE_NOT_CONFIGURED")
+			return
+		}
+	default:
+		failure(w, http.StatusBadRequest, "INVALID_DISCLOSURE_LEDGER")
+		return
+	}
+	if mode != "online" && s.LocalDisclosures != nil {
 		local, err := s.LocalDisclosures.Read(id)
 		if err == nil {
 			send(w, http.StatusOK, local)
 			return
 		}
-		if !errors.Is(err, os.ErrNotExist) || s.Disclosures == nil {
+		if !errors.Is(err, os.ErrNotExist) || reader == nil {
 			disclosureError(w, err)
 			return
 		}
 	}
-	if s.Disclosures == nil {
+	if reader == nil {
 		failure(w, http.StatusServiceUnavailable, "DISCLOSURE_LEDGER_NOT_CONFIGURED")
 		return
 	}
-	select {
-	case s.chainSlot <- struct{}{}:
-		defer func() { <-s.chainSlot }()
-	default:
-		failure(w, http.StatusServiceUnavailable, "CHAIN_BUSY")
-		return
+	if chainID != "" {
+		select {
+		case s.chainSlot <- struct{}{}:
+			defer func() { <-s.chainSlot }()
+		default:
+			failure(w, http.StatusServiceUnavailable, "CHAIN_BUSY")
+			return
+		}
 	}
-	timeline, err := disclosure.ReadTimeline(r.Context(), s.Disclosures, id, s.DisclosureChainID, s.DisclosureContract)
+	timeline, err := disclosure.ReadTimeline(r.Context(), reader, id, chainID, contract)
 	if err != nil {
 		if err.Error() == "NOT_FOUND" {
 			failure(w, http.StatusNotFound, "DISCLOSURE_NOT_FOUND")

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -59,6 +60,32 @@ func TestDisclosureTimelineInWorkbench(t *testing.T) {
 			t.Fatal("offline timestamp displayed as verified block time")
 		}
 	}
+	if online := request(path+"?ledger=online", true); online.Code != http.StatusServiceUnavailable {
+		t.Fatalf("online lookup without a chain: %d %s", online.Code, online.Body)
+	}
+	server.DemoDisclosures = reader
+	chain := &missingDisclosureReader{}
+	server.Disclosures = chain
+	server.DisclosureChainID, server.DisclosureContract = "chain1", "audit_test"
+	if offline := request(path+"?ledger=offline", true); offline.Code != http.StatusOK || chain.calls != 0 {
+		t.Fatalf("offline lookup should only read the demo: %d %s", offline.Code, offline.Body)
+	}
+	if online := request(path+"?ledger=online", true); online.Code != http.StatusNotFound || chain.calls != 1 {
+		t.Fatalf("online lookup should only read the chain: %d %s", online.Code, online.Body)
+	}
+	if invalid := request(path+"?ledger=other", true); invalid.Code != http.StatusBadRequest || chain.calls != 1 {
+		t.Fatalf("unknown ledger should be rejected: %d %s", invalid.Code, invalid.Body)
+	}
+}
+
+type missingDisclosureReader struct {
+	disclosure.Reader
+	calls int
+}
+
+func (m *missingDisclosureReader) LookupDisclosure(context.Context, string) (registry.Disclosure, error) {
+	m.calls++
+	return registry.Disclosure{}, errors.New("NOT_FOUND")
 }
 
 func TestLocalDisclosureBindsFindingAndSurvivesReopen(t *testing.T) {

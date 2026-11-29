@@ -381,7 +381,7 @@ func run() int {
 				s.Disclosures, s.DisclosureChainID, s.DisclosureContract = ledger, expected, *chainContract
 			}
 		}
-		if *disclosureDemo && *disclosureChain || *disclosureChain && s.Disclosures == nil {
+		if *disclosureChain && s.Disclosures == nil {
 			return fail(fmt.Errorf("DISCLOSURE_BACKEND_CONFIGURATION_INVALID"))
 		}
 		if *disclosureLocal {
@@ -392,7 +392,10 @@ func run() int {
 			if err != nil {
 				return fail(err)
 			}
-			s.Disclosures, s.DemoDisclosureID = reader, id
+			s.DemoDisclosures, s.DemoDisclosureID = reader, id
+			if s.Disclosures == nil {
+				s.Disclosures = reader
+			}
 		}
 		if *localModel != "" {
 			if err := s.EnableLocalModel(*localModel); err != nil {

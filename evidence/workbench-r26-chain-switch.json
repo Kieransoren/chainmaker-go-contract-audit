@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "package_revision": "r26-chain",
+  "audit_binary_sha256": "e46cd6ae9990de091297ec9efbce8d9212e9fc07dc8de933bc3a78045725334b",
+  "delivery_go_tests": "PASS",
+  "real_chain": "chain1",
+  "real_contract": "audit_byns_disclose_r01",
+  "api": {
+    "status": "PASS",
+    "heights": [
+      72,
+      76,
+      80,
+      82
+    ],
+    "backend": "chainmaker-sdk",
+    "cross_ledger_lookups_return_not_found": true,
+    "offline_demo_backend": "offline-demo",
+    "both_report_hashes": "MATCH",
+    "chain_writes": 0
+  },
+  "browser": {
+    "status": "PASS",
+    "online_to_offline_to_online": true,
+    "same_browser_tab": true,
+    "online_report_verification": "MATCH",
+    "offline_demo_used_local_reader": true,
+    "kept_last_online_disclosure_id": true,
+    "local_role_form_available_offline": true,
+    "online_timeline_source": "chainmaker-sdk",
+    "chain_writes": 0
+  }
+}
