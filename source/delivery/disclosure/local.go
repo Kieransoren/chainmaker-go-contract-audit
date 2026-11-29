@@ -209,18 +209,11 @@ func (m LocalLedger) write(id string, update func(LocalTimeline, error) (LocalTi
 		return LocalTimeline{}, err
 	}
 	path := filepath.Join(m.Root, id+".json")
-	lock := path + ".lock"
-	f, err := os.OpenFile(lock, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
-	if errors.Is(err, os.ErrExist) {
-		return LocalTimeline{}, ErrLocalBusy
-	}
+	release, err := acquireLocalWriteLock(path + ".lock")
 	if err != nil {
 		return LocalTimeline{}, err
 	}
-	defer os.Remove(lock)
-	if err := f.Close(); err != nil {
-		return LocalTimeline{}, err
-	}
+	defer release()
 	timeline, changed, err := update(m.Read(id))
 	if err != nil || !changed {
 		return timeline, err

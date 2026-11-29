@@ -18,15 +18,14 @@ func TestLocalTimelineRejectsBusyAndUnreadableLedger(t *testing.T) {
 	digest := strings.Repeat("c", 64)
 	id := registry.DisclosureID(anchor.ReportID, digest)
 	path := filepath.Join(ledger.Root, id+".json")
-	lock := path + ".lock"
-	if err := os.WriteFile(lock, nil, 0600); err != nil {
+	release, err := acquireLocalWriteLock(path + ".lock")
+	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := ledger.Register(anchor, finding, digest, "first note"); !errors.Is(err, ErrLocalBusy) {
+	_, err = ledger.Register(anchor, finding, digest, "first note")
+	release()
+	if !errors.Is(err, ErrLocalBusy) {
 		t.Fatalf("expected a busy record: %v", err)
-	}
-	if err := os.Remove(lock); err != nil {
-		t.Fatal(err)
 	}
 	saved, err := ledger.Register(anchor, finding, digest, "first note")
 	if err != nil || saved.ID != id || saved.State != registry.Registered {

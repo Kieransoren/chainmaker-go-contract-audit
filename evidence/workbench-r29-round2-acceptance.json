@@ -1,0 +1,61 @@
+{
+  "result": "PASS_WITH_DISCLOSURES",
+  "scope": "R91 engineering prototype, synthetic fixtures, separate four-node ChainMaker test deployments",
+  "candidate_sha256": "8979215bdc07c68b86c68496c896057a74c3aaa2b38f873d1e72f8b2018d50e5",
+  "candidate_binary_sha256": "dc9ed5fc77d480f0b28b638d3e8b017f96cde5a37f703b78c172987c3108a76d",
+  "review_date_asia_shanghai": "2026-11-29",
+  "reviews": {
+    "codex": {
+      "result": "PASS_WITH_DISCLOSURES",
+      "report_sha256": "ae001c98aa8622979356b0318a4f38c92f6187bfa0a8e554705329efd1f53d12",
+      "offline_workflow": true,
+      "online_workflow": true,
+      "no_blockers": true,
+      "chain_restart_readback": true,
+      "online_stage_block_heights": [
+        14,
+        15,
+        17,
+        18
+      ],
+      "online_publication_utc": "2026-11-29T15:22:10Z"
+    },
+    "gemini": {
+      "result": "PASS",
+      "report_sha256": "3eac1d291eba3c12f8e1e2b7485f7d8fc3fe981da34cfdeb6a1a76d30467b012",
+      "offline_workflow": true,
+      "online_workflow": true,
+      "no_blockers": true,
+      "chain_restart_readback": true,
+      "online_stage_block_heights": [
+        14,
+        15,
+        17,
+        18
+      ],
+      "online_publication_utc": "2026-11-29T15:31:06Z"
+    }
+  },
+  "verified": [
+    "38 contract fixtures and CLI scans",
+    "offline and online four-stage browser workflows with independent ledgers",
+    "linked repair report generation, opening, anchoring and verification",
+    "four stage records and both reports readable after node and workbench restart",
+    "missing related report anchor blocks writes with a link to the required report",
+    "online repair choice does not use the offline repair report endpoint",
+    "report URL reload, Markdown preview reuse, JSON export, and report verification",
+    "Linux stale lock recovery and exclusion of concurrent writers",
+    "offline Go 1.18.10 reproducible rebuild plus Go and Python test suites"
+  ],
+  "non_blocking_observations": [
+    "Review controls reuse short visual labels inside each scope group. The inspected controls have distinct aria-labels that include their scope dimension."
+  ],
+  "not_retested": [
+    "paid DeepSeek live calls",
+    "real GGUF model generations",
+    "production accounts or VM isolation"
+  ],
+  "readme_review_paragraph": "Codex 和 Gemini 各完成两轮独立验收。第二轮在各自部署的四节点测试链上复跑在线四阶段，同时复跑离线演练。两种模式均通过生成和打开复扫报告、存证核验及时间线回查。链与工作台停启后，四阶段回执和关联报告仍可打开。CLI 扫描 38 份样例，Go 和 Python 测试通过。模型部分核对了模拟入口及配置错误提示，真实 GGUF 推理和付费 DeepSeek 调用未在本轮重测。",
+  "word_review_paragraph": "Codex 和 Gemini 分别进行了两轮验收。第二轮在各自的四节点测试链上复跑在线与离线四阶段，核对了配对复扫、报告存证与核验。链和工作台停启后，四阶段回执以及原报告、复扫报告均可回查。模型验收覆盖模拟入口和配置错误处理。",
+  "release_review_paragraph": "Codex 与 Gemini 两轮独立验收通过。第二轮复跑了离线和在线四阶段流程、配对复扫、报告完整性核验、链与工作台停启及公开时间回查。终版沿用验收时的二进制。功能范围与实测记录见随包 README。"
+}

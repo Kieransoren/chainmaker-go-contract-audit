@@ -85,6 +85,7 @@
 .disclosure-worklist details{flex-basis:100%}
 #disclosure-worklist-scope{max-width:22rem}
 #session-expired{position:sticky;top:0;z-index:10}
+#verifyrules{width:auto}
 .report-section{border:1px solid #dbe5df;border-radius:8px;padding:11px 14px;margin:10px 0}
 .report-section>summary{font-weight:650}
 .report-empty{border:1px solid #dbe5df;border-radius:8px;padding:12px 14px;margin:0;color:#466054}
@@ -164,7 +165,7 @@ func example() int64 {
 <label for="verifysource">可选 · 用于重算的源码目录</label><input type="file" id="verifysource" webkitdirectory multiple>
 {{if .NativeProjectPicker}}</details>{{end}}
 <p id="fileverifypickerstatus" class="muted" role="status"></p>
-<div class="actions"><label><input type="checkbox" id="verifyrules" style="width:auto"> 核对当前程序的规则与引擎（旧版本可能不匹配）</label><button id="verifybtn" class="secondary">核验所选文件</button></div><p id="fileverifystatus" role="status" aria-live="polite">等待核验所选文件</p>
+<div class="actions"><label><input type="checkbox" id="verifyrules"> 核对当前程序的规则与引擎（旧版本可能不匹配）</label><button id="verifybtn" class="secondary">核验所选文件</button></div><p id="fileverifystatus" role="status" aria-live="polite">等待核验所选文件</p>
 <dl id="fileverifysummary"></dl>
 <button type="button" id="fileverifyanchor" class="secondary" hidden>模拟存证并核验</button>
 <details id="fileverifydetails" hidden><summary>查看原始核验结果</summary><pre id="fileverifyout"></pre></details>
@@ -240,7 +241,7 @@ function recoveryNotice(report){
 function displayTime(value){let d=new Date(value);return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d).replaceAll('/','-')+' 北京时间'}
 {{if .LocalEnabled}}const localOption=document.createElement('option');localOption.value='local';localOption.textContent='已配置的本地模型服务 · {{.LocalModel}}';$('ai').prepend(localOption);$('ai').value='off';{{end}}
 {{if .DeepSeekEnabled}}const deepseekOption=document.createElement('option');deepseekOption.value='deepseek';deepseekOption.textContent='AI 辅助完整审计 · DeepSeek 官方 API（按量计费）';$('ai').prepend(deepseekOption);$('ai').value='deepseek';let cloudNote=node('p','选择 DeepSeek 将向官方服务发送本次源码和策略，按 token 计费；AI 建议仍需复核。','muted');$('ai').after(cloudNote);{{end}}
-async function api(path,method='GET',data,signal){let r=await fetch(path,{method,signal,headers:{'X-Audit-Token':token,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});let b=await r.json();if(!r.ok){if(b.error==='SESSION_REQUIRED') $('session-expired').hidden=false;const error=new Error(b.error||'请求失败');error.job=b.job;throw error}return b}
+async function api(path,method='GET',data,signal){let r=await fetch(path,{method,signal,headers:{'X-Audit-Token':token,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});let b=await r.json();if(!r.ok){if(b.error==='SESSION_REQUIRED') $('session-expired').hidden=false;const error=new Error(b.error||'请求失败');error.job=b.job;error.relatedReport=b.related_report_id;throw error}return b}
 $('reload-session').onclick=()=>{
  const url=new URL(location.href);
  if(current?.report_id) url.searchParams.set('report',current.report_id);
@@ -255,6 +256,14 @@ $('reload-session').onclick=()=>{
 function node(tag,text,cls){let n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
 function add(parent,tag,text,cls){let n=node(tag,text,cls);parent.append(n);return n}
 function button(parent,text,action){let b=add(parent,'button',text,'secondary');b.type='button';b.onclick=()=>action().catch(e=>$('status').textContent=e.message);return b;}
+function showMissingChainAnchor(status,error){
+ if(error.message!=='CHAIN_RELATED_ANCHOR_REQUIRED'||!/^[a-f0-9]{32}$/.test(error.relatedReport||'')) return false;
+ const id=error.relatedReport;
+ status.textContent='请先为关联报告 '+id.slice(0,8)+' 执行「真实链存证」，再回到当前报告重试。';
+ status.hidden=false;
+ button(status,'打开待存证的关联报告',async()=>show(id));
+ return true;
+}
 const reviewStatusText={LIMITED_ACCEPT:'源码限定接受',REVISE:'需要修订',UNRESOLVED:'仍有未决项',NO_REVIEWABLE_CONTENT:'无可复核文字'};
 const decisionText={SUPPORTED_WITH_LIMITS:'源码限定接受',UNRESOLVED:'尚未确认',REVISE:'需要修订'};
 let historyByID=new Map(),historyRequest;
@@ -448,7 +457,8 @@ function renderContentReview(box,id,state,raw,reference){
   const isFinding=group.findingIndex!==undefined;
   const label=isFinding?findingReviewTitle(raw,group.findingIndex):field.label;
   const item=add(details,'details',undefined,isFinding?'review-field finding-content-review':'review-field');
-  add(item,'summary',label+(group.dimensions.length?' · '+group.dimensions.join('、'):''));
+  const reviewLabel=label+(group.dimensions.length?' · '+group.dimensions.join('、'):'');
+  add(item,'summary',reviewLabel);
   if(isFinding){
    item.dataset.findingId=raw.findings[group.findingIndex].finding_id;
    const text=add(item,'dl',undefined,'finding-review-text');
@@ -469,7 +479,7 @@ function renderContentReview(box,id,state,raw,reference){
   }
   const selectLabel=add(item,'label','复核结论');
   const select=add(selectLabel,'select');
-  select.setAttribute('aria-label',label+' · 复核结论');
+  select.setAttribute('aria-label',reviewLabel+' · 复核结论');
   if(mixed) select.add(new Option('沿用已有逐项意见',keepPrior));
   for (const [value,label] of [['UNRESOLVED','尚未确认'],['SUPPORTED_WITH_LIMITS','源码限定接受'],['REVISE','需要修订']])
    select.add(new Option(label,value));
@@ -479,7 +489,7 @@ function renderContentReview(box,id,state,raw,reference){
   notes.maxLength=500;
   notes.rows=3;
   notes.placeholder='说明依据、必要条件或需要修订之处（500字以内）';
-  notes.setAttribute('aria-label',label+' · 复核依据');
+  notes.setAttribute('aria-label',reviewLabel+' · 复核依据');
   notes.value = mixed?'':(prior?.notes||'');
   controls.push({fields:group.fields,priors,item,select,notes});
  }
@@ -566,7 +576,7 @@ function renderReportTools(box,id,reviewId,announcement) {
    try {
     await run();
    } catch (error) {
-    message(title+'失败，请重试。'+(error.message ? '（'+error.message+'）' : ''),true);
+    if (!showMissingChainAnchor(status,error)) message(title+'失败，请重试。'+(error.message ? '（'+error.message+'）' : ''),true);
    } finally {
     for (const control of controls) control.disabled = false;
    }
@@ -838,6 +848,11 @@ const directReview=(localStatus||loaded.review_snapshot?.length)?{match:'DIRECT'
 const reference=directReview?null:await referenceReview(id);
 if(generation!==showGeneration238)return;
 current=loaded;
+const reportUrl=new URL(location.href);
+if(reportUrl.searchParams.get('report')!==loaded.report_id){
+ reportUrl.searchParams.set('report',loaded.report_id);
+ history.replaceState(null,'',reportUrl);
+}
 refreshReporterWorklist();
 $('verify-current-file').disabled=false;
 const r=reading.report, box=$('report');
@@ -1787,7 +1802,7 @@ if($('disclosure-identity-form')){
  };
 }
 async function updateFixReportChoices(){
- const select=$('disclosure-timeline')?.querySelector('[data-fix-report]');
+ const select=$('disclosure-timeline')?.querySelector('[data-fix-report="offline"]');
  if(!select) return;
  if(!select.options.length) select.add(new Option('正在读取可用的复扫报告…',''));
  const request=api('/api/disclosures/'+select.dataset.disclosure+'/repair-reports');
@@ -1904,7 +1919,7 @@ async function loadRepairExample(button,timeline,status){
  }
 }
 function addRepairScanActions(actions,timeline,status){
- button(actions,'扫描修复后源码',()=>prepareRepairScan(timeline,status));
+ button(actions,'扫描修复后源码',async()=>prepareRepairScan(timeline,status));
  const example=button(actions,'用合成修复示例生成报告',()=>{});
  example.hidden=true;
  loadRepairExample(example,timeline,status);
@@ -2021,7 +2036,7 @@ function renderLocalTimeline(timeline,result,refresh){
    add(editor,'p','选择已有复扫报告，或扫描修改后的源码生成报告。生成后会自动选中，可打开核对。','muted');
    const label=add(editor,'label','修复后的复扫报告');
    fixSelect=add(label,'select');
-   fixSelect.dataset.fixReport='';
+   fixSelect.dataset.fixReport='offline';
    fixSelect.dataset.disclosure=result.id;
    const actions=add(editor,'div',undefined,'actions');
    const preview=linkedReportButton(actions,'查看所选复扫报告',()=>({report_id:fixSelect.value}),status);
@@ -2135,7 +2150,7 @@ function onlineSignButton(parent,label,role,status,submit){
     $('disclosure-form').requestSubmit();
    }
   }catch(error){
-   status.textContent=onlineErrors[error.message]||'签名提交失败，请查询时间线。';
+   if(!showMissingChainAnchor(status,error)) status.textContent=onlineErrors[error.message]||'签名提交失败，请查询时间线。';
    if(error.message==='ACCEPTED_CONTENT_REVIEW_REQUIRED'){
     const review=$('report-content-review');
     if(review){review.open=true;review.scrollIntoView({block:'start'});}
@@ -2185,7 +2200,7 @@ function renderOnlineStage(timeline,result){
   if(!result.repair_example) add(stage,'p','当前报告没有匹配的合成修复示例。请用「扫描修复后源码」选择实际修改后的合约。','muted');
   const fixLabel=add(stage,'label','复扫报告');
   fix=add(fixLabel,'select');
-  fix.dataset.fixReport='';
+  fix.dataset.fixReport='online';
   fix.dataset.disclosure=result.id;
   status.dataset.repairStatus='';
   fix.add(new Option('选择一份修复后的复扫报告',''));

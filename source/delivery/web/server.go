@@ -460,6 +460,9 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 			expected := audit.AnchorFrom(report, raw)
 			ledger.expected, ledger.engineDigest = &expected, report.EngineDigest
 			receipt, e := audit.Submit(ctx, s.Store, id, ledger)
+			if ledger.relatedAnchorError(w) {
+				return
+			}
 			if e != nil {
 				failure(w, 400, "CHAIN_ANCHOR_FAILED")
 				return

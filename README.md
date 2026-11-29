@@ -10,7 +10,7 @@ R91 是一个面向长安链 Docker-Go 合约的源码审计原型。它面向�
 
 页面顶部的「存证与披露」可切换「离线演练」和「在线链上」。离线使用本地账本，在线通过长安链 SDK 查询链上时间线和核验报告摘要。「分析方式」仍可独立选择静态规则、本地模型或已配置的 DeepSeek。
 
-要在自己的电脑上演示链上时间线，从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/tag/r91-r29-disclosure-verified) 下载工程包 ZIP，解压后按下文启动四节点测试链。工程包已包含编译产物，无需安装 Go。详见 [本地部署步骤](#在自己电脑上部署四节点测试链)。
+要在自己的电脑上演示链上时间线，从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/tag/r91-r29-final) 下载工程包 ZIP，解压后按下文启动四节点测试链。工程包已包含编译产物，无需安装 Go。详见 [本地部署步骤](#在自己电脑上部署四节点测试链)。
 
 以登记合约为例，开发者可用 `audit-policy.json` 声明写入前需要管理员检查。规则扫描会把可能缺少鉴权的写入定位到源码行，并将结果保留为待复核候选。这样审阅者能同时看到业务规则、命中的语句和当前复核状态。
 
@@ -121,7 +121,7 @@ bash ./start-local-chain.sh
 
 ### 启动工作台与检查时间线
 
-1. 从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/tag/r91-r29-disclosure-verified) 下载工程包并完整解压。在有 `start-local-chain.sh` 的目录打开终端。Windows 先启动 Docker Desktop 和 Ubuntu-22.04 的 WSL 集成，再在 PowerShell 执行 `.\start-local-chain.ps1`。Linux 或 WSL 执行 `bash ./start-local-chain.sh`。
+1. 从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/tag/r91-r29-final) 下载工程包并完整解压。在有 `start-local-chain.sh` 的目录打开终端。Windows 先启动 Docker Desktop 和 Ubuntu-22.04 的 WSL 集成，再在 PowerShell 执行 `.\start-local-chain.ps1`。Linux 或 WSL 执行 `bash ./start-local-chain.sh`。
 2. 打开终端打印的地址，默认端口为 `8793`，并确认页面顶部是「在线链上」。首次部署会预置一条四阶段演示记录。打开启动链接即可先看到这条记录，也可在「披露时间线」中查询 `1930918b0b0c45663e45656f7411193651a6c5c3af205bdba1df6b68191750f1`。
 
 ### 1 报告提交者签名登记
@@ -150,6 +150,7 @@ bash ./start-local-chain.sh
 
 - 风险卡片的「披露编号」可提前取得查询编号。若显示「链上尚无此编号的登记记录」，请核对是否完成登记并取得回执、当前链以及使用的是披露编号。报告 ID 用于打开审计报告，披露编号用于查询事件。
 - 报告顶部的「真实链核验」用于核对已存证的报告摘要。表单底部的「保存本次复核」保存内容复核，登记落块后才会产生时间线。
+- 给修订版或复扫报告存证时，链上需要已有其关联报告的存证。看到「打开待存证的关联报告」时，点击打开并完成存证，再回到当前报告重试。
 - 本机四节点启动脚本会启用这三个预置签名账户。用普通 SDK 配置连接已有链时，可查询时间线并生成待签名载荷。独立演示链上的四阶段实测证据见 [链上签名验收记录](evidence/workbench-r29-online-signing.json)。在线一键复扫及四阶段复验见 [配对复扫验收记录](evidence/workbench-r29-online-repair.json)。
 
 
@@ -165,6 +166,8 @@ bash ./start-local-chain.sh
 | 公开披露 | 25 | 2026-11-29 22:31:58 |
 
 这条合成案例的披露编号为 `4f949b5a10505941c8c8d1fe106f393462d1a05ea52b47d08bb4c8ceba37d60d`。在同一部署上输入该编号，第四条回执显示 `2026-11-29T14:31:58.000Z`，即北京时间 22:31:58。新部署会生成自己的披露记录及区块时间。逐阶段交易号和时间见[本机链上回读记录](evidence/workbench-r29-disclosure-readback.json)。
+
+Codex 和 Gemini 各完成两轮独立验收。第二轮在各自部署的四节点测试链上复跑在线四阶段，同时复跑离线演练。两种模式均通过生成和打开复扫报告、存证核验及时间线回查。链与工作台停启后，四阶段回执和关联报告仍可打开。CLI 扫描 38 份样例，Go 和 Python 测试通过。模型部分核对了模拟入口及配置错误提示，真实 GGUF 推理和付费 DeepSeek 调用未在本轮重测。 [两轮验收记录](evidence/workbench-r29-round2-acceptance.json)。
 
 本地链同时登记当前工作台规则和历史规则 `0.4.2`。新扫描报告可选「真实链存证」写入当前链，再用「真实链核验」回查。预载时间线关联的两份历史报告仍使用 `0.4.2`，核验当前程序的规则时会提示规则版本不匹配。
 

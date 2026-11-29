@@ -117,6 +117,9 @@ func (s *Server) registerOnlineDisclosure(w http.ResponseWriter, r *http.Request
 	ledger := &chainOperation{ledger: signer, chainID: s.DisclosureChainID, contract: s.DisclosureContract,
 		expected: &expected, engineDigest: report.EngineDigest}
 	receipt, err := audit.Submit(ctx, s.Store, report.ID, ledger)
+	if ledger.relatedAnchorError(w) {
+		return
+	}
 	if err != nil || receipt.Status != "CONFIRMED" {
 		failure(w, http.StatusConflict, "CHAIN_REPORT_ANCHOR_REQUIRED")
 		return

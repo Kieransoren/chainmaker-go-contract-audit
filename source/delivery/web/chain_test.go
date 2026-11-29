@@ -96,6 +96,26 @@ func postChainFixture(s *Server, ctx context.Context, route string, body []byte)
 	return w
 }
 
+func TestChainSubmissionReportsMissingRelatedAnchor(t *testing.T) {
+	_, fixture, report, raw := configuredChainFixture(t)
+	anchor := audit.AnchorFrom(report, raw)
+	anchor.Supersedes = strings.Repeat("a", 32)
+	fixture.lookupErr = errors.New("NOT_FOUND")
+	operation := &chainOperation{ledger: fixture, expected: &anchor}
+	_, err := operation.Submit(context.Background(), anchor)
+	if err == nil || err.Error() != "CHAIN_RELATED_ANCHOR_REQUIRED" || fixture.writes != 0 {
+		t.Fatalf("missing dependency did not stop the write: err=%v writes=%d", err, fixture.writes)
+	}
+	reply := httptest.NewRecorder()
+	if !operation.relatedAnchorError(reply) || reply.Code != 409 {
+		t.Fatalf("unexpected response: %d %s", reply.Code, reply.Body.String())
+	}
+	var output map[string]string
+	if err := json.Unmarshal(reply.Body.Bytes(), &output); err != nil || output["related_report_id"] != anchor.Supersedes {
+		t.Fatalf("unexpected related report: %s", reply.Body.String())
+	}
+}
+
 func TestChainSDKSlotSharedByWritesAndBothVerificationRoutes(t *testing.T) {
 	s, f, r, raw := configuredChainFixture(t)
 	f.blocking = make(chan struct{})

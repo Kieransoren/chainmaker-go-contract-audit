@@ -23,12 +23,13 @@ var errChainDomain = errors.New("chain or registry contract differs from the con
 // Each HTTP operation holds the shared SDK slot and owns its looked-up record.
 // Evidence binds that exact record to the original transaction and block.
 type chainOperation struct {
-	ledger       registryLedger
-	chainID      string
-	contract     string
-	expected     *registry.Anchor
-	engineDigest string
-	record       registry.Anchor
+	ledger         registryLedger
+	chainID        string
+	contract       string
+	expected       *registry.Anchor
+	engineDigest   string
+	record         registry.Anchor
+	missingRelated string
 }
 
 func (c *chainOperation) Name() string { return c.ledger.Name() }
@@ -57,6 +58,22 @@ func (c *chainOperation) Submit(ctx context.Context, a registry.Anchor) (registr
 	if c.expected == nil || a != *c.expected {
 		return registry.Anchor{}, fmt.Errorf("CHAIN_REPORT_CHANGED")
 	}
+	for index, related := range []string{a.Parent, a.Supersedes} {
+		if related == "" || (index == 1 && related == a.Parent) {
+			continue
+		}
+		linked, err := c.ledger.Query(ctx, related)
+		if err != nil {
+			if err.Error() == "NOT_FOUND" {
+				c.missingRelated = related
+				return registry.Anchor{}, errors.New("CHAIN_RELATED_ANCHOR_REQUIRED")
+			}
+			return registry.Anchor{}, err
+		}
+		if linked.ReportID != related {
+			return registry.Anchor{}, errors.New("CHAIN_REPORT_ID_MISMATCH")
+		}
+	}
 	identity, err := c.ledger.Identity(ctx, a.RulesetVersion)
 	if err != nil {
 		return registry.Anchor{}, err
@@ -78,6 +95,16 @@ func (c *chainOperation) Submit(ctx context.Context, a registry.Anchor) (registr
 	}
 	c.record = record
 	return record, nil
+}
+
+func (c *chainOperation) relatedAnchorError(w http.ResponseWriter) bool {
+	if !audit.ValidID(c.missingRelated) {
+		return false
+	}
+	send(w, http.StatusConflict, map[string]string{
+		"error": "CHAIN_RELATED_ANCHOR_REQUIRED", "related_report_id": c.missingRelated,
+	})
+	return true
 }
 
 func (c *chainOperation) Evidence(ctx context.Context, txID string) (audit.ChainEvidence, error) {
