@@ -2,6 +2,7 @@ package web
 
 import (
 	"byns/audit/audit"
+	"byns/audit/chainbridge"
 	"byns/delivery/disclosure"
 	"byns/delivery/presentation"
 	"byns/delivery/review"
@@ -42,6 +43,7 @@ type Server struct {
 	Disclosures         disclosure.Reader
 	DemoDisclosures     disclosure.Reader
 	LocalDisclosures    *disclosure.LocalLedger
+	OnlineSigners       map[string]*chainbridge.Bridge
 	localRoleTokens     map[string]string
 	DisclosureChainID   string
 	LocalChainCheckedAt time.Time
@@ -142,7 +144,7 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'nonce-"+s.Token+"'; style-src 'nonce-"+s.Token+"'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		t := template.Must(template.New("page").Parse(page))
-		t.Execute(w, map[string]interface{}{"Token": s.Token, "LocalEnabled": s.LocalModel.AllowLive, "LocalModel": s.LocalModel.Model, "DeepSeekEnabled": s.DeepSeekModel.AllowLive, "ChainEnabled": s.RealLedger != nil, "ChainDisclosureEnabled": s.DisclosureChainID != "", "ChainContract": s.ChainContract, "ReadinessNotice": readinessNotice, "RuntimeVariant": presentation.RuntimeVariant, "ExamplesEnabled": s.ExamplesDir != "", "NativeProjectPicker": s.projectPicker != nil, "DisclosureEnabled": s.Disclosures != nil || s.LocalDisclosures != nil, "LocalDisclosureEnabled": s.LocalDisclosures != nil, "DemoDisclosureID": s.DemoDisclosureID, "MaxFiles": audit.MaxFiles, "MaxSourceKiB": audit.MaxBytes / 1024, "MaxChecksumKiB": audit.MaxChecksumBytes / 1024, "MaxGoLines": audit.MaxGoLines})
+		t.Execute(w, map[string]interface{}{"Token": s.Token, "LocalEnabled": s.LocalModel.AllowLive, "LocalModel": s.LocalModel.Model, "DeepSeekEnabled": s.DeepSeekModel.AllowLive, "ChainEnabled": s.RealLedger != nil, "ChainDisclosureEnabled": s.DisclosureChainID != "", "ChainSigningEnabled": len(s.OnlineSigners) == 3, "ChainContract": s.ChainContract, "ReadinessNotice": readinessNotice, "RuntimeVariant": presentation.RuntimeVariant, "ExamplesEnabled": s.ExamplesDir != "", "NativeProjectPicker": s.projectPicker != nil, "DisclosureEnabled": s.Disclosures != nil || s.LocalDisclosures != nil, "LocalDisclosureEnabled": s.LocalDisclosures != nil, "DemoDisclosureID": s.DemoDisclosureID, "MaxFiles": audit.MaxFiles, "MaxSourceKiB": audit.MaxBytes / 1024, "MaxChecksumKiB": audit.MaxChecksumBytes / 1024, "MaxGoLines": audit.MaxGoLines})
 		return
 	}
 	if r.URL.Path == "/health" && r.Method == http.MethodGet {
@@ -198,6 +200,14 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 	}
 	if len(p) == 4 && p[1] == "disclosures" && p[3] == "repair-reports" && r.Method == http.MethodGet && s.LocalDisclosures != nil {
 		s.localDisclosureRepairReports(w, p[2])
+		return
+	}
+	if r.URL.Path == "/api/disclosures/chain-identity" && r.Method == http.MethodPost {
+		s.onlineDisclosureIdentity(w, r)
+		return
+	}
+	if len(p) == 4 && p[1] == "disclosures" && p[3] == "chain-stage" && r.Method == http.MethodPost {
+		s.advanceOnlineDisclosure(w, r, p[2])
 		return
 	}
 	if len(p) == 3 && p[1] == "disclosures" && r.Method == http.MethodGet {
@@ -331,6 +341,10 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			send(w, 200, record)
+			return
+		}
+		if len(p) == 4 && p[3] == "chain-disclosure" && r.Method == http.MethodPost {
+			s.registerOnlineDisclosure(w, r, report, raw)
 			return
 		}
 		if len(p) == 4 && p[3] == "download" && r.Method == http.MethodGet {

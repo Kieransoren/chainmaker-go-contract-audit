@@ -191,7 +191,7 @@ def main():
               f"&disclosure={seed.DISCLOSURE}#disclosure-panel", flush=True)
         os.execvp("bash", ["bash", str(PROJECT / "run-web.sh"), "--disclosure-chain", "--chain-config",
                           str(state / "sdk-reporter.yml"), "--listen", host,
-                          "--local-chain-startup-checked-at", checked_at])
+                          "--local-chain-startup-checked-at", checked_at, "--local-disclosure-signing"])
 
 
 if __name__ == "__main__":

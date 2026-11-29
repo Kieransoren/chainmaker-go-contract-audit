@@ -48,8 +48,9 @@ func (b *Bridge) call(ctx context.Context, command, id string, input, output int
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
-		if strings.TrimSpace(stderr.String()) == "NOT_FOUND" {
-			return fmt.Errorf("NOT_FOUND")
+		switch message := strings.TrimSpace(stderr.String()); message {
+		case "NOT_FOUND", "FORBIDDEN", "CONFLICT", "INVALID_STAGE_ORDER", "DISCLOSURE_SUBMISSION_UNKNOWN":
+			return fmt.Errorf("%s", message)
 		}
 		return fmt.Errorf("CHAIN_BRIDGE_UNAVAILABLE_OR_REJECTED")
 	}
@@ -106,4 +107,24 @@ func (b *Bridge) DisclosureEvidence(ctx context.Context, id string, event regist
 	}{ID: id, Event: event}
 	err := b.call(ctx, "disclosure-evidence", event.TxID, input, &evidence)
 	return evidence, err
+}
+
+func (b *Bridge) Subject(ctx context.Context) (string, error) {
+	var result struct {
+		Subject string `json:"subject"`
+	}
+	err := b.call(ctx, "whoami", "", nil, &result)
+	return result.Subject, err
+}
+
+func (b *Bridge) RegisterDisclosure(ctx context.Context, id string, request registry.DisclosureRegistration) (registry.Disclosure, error) {
+	var record registry.Disclosure
+	err := b.call(ctx, "disclosure-register", id, request, &record)
+	return record, err
+}
+
+func (b *Bridge) AdvanceDisclosure(ctx context.Context, request registry.DisclosureAdvance) (registry.Disclosure, error) {
+	var record registry.Disclosure
+	err := b.call(ctx, "disclosure-advance", request.ID, request, &record)
+	return record, err
 }

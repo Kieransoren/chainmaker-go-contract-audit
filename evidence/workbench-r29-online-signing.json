@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "scope": "isolated four-node ChainMaker demonstration chain with synthetic contracts",
+  "original_fixture": "registry-open",
+  "repair_fixture": "registry-guarded",
+  "method": "browser role selection and signed transaction submission; chain timeline and block evidence readback",
+  "proof": {
+    "id": "f06652e6c5943ea2b9801fecc04d2a237821d2a7491d2f508a2cc924e77ecc5c",
+    "original": "784c47e2bd4549d9fc375ca375a7fb8b",
+    "repair": "b9bab93eb18a48d8f27c2056b3ddb84d",
+    "roles": {
+      "reporter": "c2be4547c3dc68de16ba579772fd6af28e39250f1e5b09e61d8241a3aa3650fc",
+      "maintainer": "bb7f1c08e462a3a08a7f7c6613c22e007fd817560b83b662d93a7bbc7a61b953",
+      "disclosure_admin": "c0a774bcd32e932b175c1d54ded53126ed7c6ae29b143e20b68537890ce659fe"
+    },
+    "stages": [
+      {
+        "state": "REGISTERED",
+        "tx_id": "18ec87217944cf5fcafedfc87b8d7bb5df35b056447e4b378ba4395a4fb1ad53",
+        "block_height": 13
+      },
+      {
+        "state": "ACKNOWLEDGED",
+        "tx_id": "18ec8722e107ad35ca81d7ca90b5956dee9943c17bda410d953517d58a4f52f5",
+        "block_height": 14
+      },
+      {
+        "state": "FIXED",
+        "tx_id": "18ec8726aef0993fca3e49f40753336a3125e264689246108f1a39fca1bbfebc",
+        "block_height": 16
+      },
+      {
+        "state": "DISCLOSED",
+        "tx_id": "18ec8728764b8ff3ca2338e667644c6db2cea84eaaa64ad9b16925b8fa948aab",
+        "block_height": 17
+      }
+    ],
+    "blocked_without_review": true,
+    "blocked_wrong_role": true,
+    "blocked_unanchored_fix": true
+  }
+}

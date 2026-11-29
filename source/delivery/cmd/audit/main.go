@@ -353,6 +353,7 @@ func run() int {
 		disclosureLocal := fs.Bool("disclosure-local", false, "save candidate disclosure events in the local workbench")
 		disclosureDemo := fs.Bool("disclosure-demo", false, "show the synthetic offline disclosure timeline")
 		disclosureChain := fs.Bool("disclosure-chain", false, "show a disclosure timeline from the configured SDK bridge")
+		signLocally := fs.Bool("local-disclosure-signing", false, "enable signing with this generated local demo chain’s SDK accounts")
 		chainCheckedAt := fs.String("local-chain-startup-checked-at", "", "startup timestamp from successful local deployment readback")
 		if fs.Parse(args) != nil {
 			return 4
@@ -384,6 +385,29 @@ func run() int {
 		}
 		if *disclosureChain && s.Disclosures == nil {
 			return fail(fmt.Errorf("DISCLOSURE_BACKEND_CONFIGURATION_INVALID"))
+		}
+		if *signLocally {
+			if !*disclosureChain || filepath.Base(*chainConfig) != "sdk-reporter.yml" {
+				return fail(fmt.Errorf("LOCAL_DISCLOSURE_SIGNER_CONFIGURATION_INVALID"))
+			}
+			dir := filepath.Dir(*chainConfig)
+			info, err := os.Stat(dir)
+			if err != nil || !info.IsDir() || info.Mode().Perm()&0077 != 0 {
+				return fail(fmt.Errorf("LOCAL_DISCLOSURE_SIGNERS_REQUIRE_PRIVATE_STATE"))
+			}
+			if _, err := os.Stat(filepath.Join(dir, "demo.json")); err != nil {
+				return fail(fmt.Errorf("LOCAL_DISCLOSURE_DEMO_REQUIRED"))
+			}
+			s.OnlineSigners = make(map[string]*chainbridge.Bridge)
+			for role, file := range map[string]string{
+				disclosure.LocalReporter: "sdk-reporter.yml", disclosure.LocalMaintainer: "sdk-maintainer.yml", disclosure.LocalAdmin: "sdk-admin.yml",
+			} {
+				signer, err := chainbridge.New(*bridgeBinary, filepath.Join(dir, file), *chainContract)
+				if err != nil {
+					return fail(err)
+				}
+				s.OnlineSigners[role] = signer
+			}
 		}
 		if *chainCheckedAt != "" {
 			checked, err := time.Parse(time.RFC3339Nano, *chainCheckedAt)

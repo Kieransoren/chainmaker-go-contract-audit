@@ -2,16 +2,16 @@
   "build": "R91",
   "scope": "ENGINEERING_PROTOTYPE",
   "platform": "linux-amd64",
-  "binary_sha256": "8082ffc58a2ef358487f234e754a0fc31804eafdb3e76ce1888544032c251875",
+  "binary_sha256": "9ad100fa4eabaed55112c69a51e2ec624c2edb52526ba43c8c968802dbff091a",
   "synthetic_case_count": 4,
   "real_case_required": false,
   "ruleset_version": "0.5.0-detection-r80",
   "rule_digest": "f345d8ce2e6b20cc7fb077e8544b4413abc2c5f0e8c190c75d5920cab40a66b9",
   "engine_source_digest": "7d397c3640417147c13158c65cfce5264475cae169f81c0595cf4c03570a6524",
-  "package_revision": "r28-local-chain",
+  "package_revision": "r29-online-disclosure",
   "baseline_acceptance_binary_sha256": "80ca7528bacfdfb61323a59bf82cd3e8a1b70abced077b14dbb081c6596b1956",
   "workbench_acceptance": "evidence/workbench-r28-recovery.json",
-  "previous_package_binary_sha256": "5b9516f15df7130cd041d1ab3c96de72cf253f4dea19351ac5926423b58f1e67",
+  "previous_package_binary_sha256": "8082ffc58a2ef358487f234e754a0fc31804eafdb3e76ce1888544032c251875",
   "local_model_runtime": "llama.cpp b12719",
   "local_model_acceptance": "evidence/workbench-r08.json",
   "previous_workbench_acceptance": "evidence/workbench-r27-local-chain.json",
@@ -23,14 +23,14 @@
     "risk_regression_contracts": 8,
     "repair_regression_contracts": 1
   },
-  "base_package_revision": "r27-local-chain",
+  "base_package_revision": "r28-local-chain",
   "fixture_acceptance": "examples/risk-fixture-manifest.json",
   "online_disclosure": {
     "backend": "chainmaker-sdk",
     "tested_chain_id": "chain1",
     "tested_contract": "audit_byns_disclose_r01",
     "sdk_bridge": "build/chain-sdk-linux",
-    "sdk_bridge_sha256": "e31789378df3624db65e512ff0aedd28f250e04ffcdf7a4fb7243dd764d61289",
+    "sdk_bridge_sha256": "b65972226ec456aebbd2fb5559d932ea1ae6274b197add03b1ec714fd1f0b001",
     "offline_demo_enabled_by_default": true,
     "external_sdk_config_required": false,
     "contract_label": "chain/audit-disclosure-registry.7z",
@@ -49,7 +49,9 @@
       "build/disclosure-acceptance-linux": "4c407305d2dc2e63a6398c45e17b93b6dd320d35078870e13327d0b8e5a340d3",
       "build/chainmaker-cryptogen-linux": "cc5577478d2d43d688e8570c2b03b918c4fb23e8d80201e188690111c84122e7"
     },
-    "recovery_verification": "evidence/workbench-r28-recovery.json"
+    "recovery_verification": "evidence/workbench-r28-recovery.json",
+    "web_local_role_signing": true,
+    "signing_acceptance": "evidence/workbench-r29-online-signing.json"
   },
   "source_base_commit": "d18bf9b8b9012fe57bfd90789e8880a3f02ef324",
   "audit_engine_base_tag": "r91-r23"

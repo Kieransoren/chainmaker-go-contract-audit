@@ -71,7 +71,7 @@ func result(resp *common.TxResponse) ([]byte, error) {
 	if resp.ContractResult.Code != 0 {
 		msg := resp.ContractResult.Message
 		// DockerGo v2.3.4 places sdk.Error text in result bytes with outer CONTRACT_FAIL.
-		if code := string(resp.ContractResult.Result); map[string]bool{"NOT_FOUND": true, "FORBIDDEN": true, "CONFLICT": true, "RULE_DIGEST_MISMATCH": true, "RULESET_INACTIVE": true, "PARENT_NOT_FOUND": true, "PARENT_OWNER_MISMATCH": true}[code] {
+		if code := string(resp.ContractResult.Result); map[string]bool{"NOT_FOUND": true, "FORBIDDEN": true, "CONFLICT": true, "RULE_DIGEST_MISMATCH": true, "RULESET_INACTIVE": true, "PARENT_NOT_FOUND": true, "PARENT_OWNER_MISMATCH": true, "INVALID_STAGE_ORDER": true}[code] {
 			return nil, fmt.Errorf("%s", code)
 		}
 		if msg == "NOT_FOUND" {
@@ -173,6 +173,18 @@ func run() int {
 	b := bridge{client, *contract}
 	var out interface{}
 	switch *command {
+	case "disclosure-register":
+		var request registry.DisclosureRegistration
+		if readDisclosureInput(&request) != nil || registry.DisclosureID(request.ReportID, request.FindingDigest) != *id {
+			return fail(fmt.Errorf("INVALID_DISCLOSURE_PAYLOAD"))
+		}
+		out, e = b.signDisclosure("registerDisclosure", request)
+	case "disclosure-advance":
+		var request registry.DisclosureAdvance
+		if readDisclosureInput(&request) != nil || request.ID != *id || *id == "" {
+			return fail(fmt.Errorf("INVALID_DISCLOSURE_PAYLOAD"))
+		}
+		out, e = b.signDisclosure("advanceDisclosure", request)
 	case "disclosure-query":
 		var raw []byte
 		raw, e = b.lookupDisclosure(*id)
