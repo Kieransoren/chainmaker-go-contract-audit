@@ -108,6 +108,63 @@ func (s *Server) disclosureFinding(report audit.Report, id string) (*audit.Findi
 	return selected, digest, nil
 }
 
+type localRiskReview struct {
+	ReportID string `json:"report_id"`
+	audit.Review
+}
+
+func (s *Server) localDisclosureReview(w http.ResponseWriter, id string) {
+	timeline, err := s.LocalDisclosures.Read(id)
+	if err != nil {
+		disclosureError(w, err)
+		return
+	}
+	original, raw, err := s.Store.Load(timeline.Report.ReportID)
+	if err != nil || audit.Hash(raw) != timeline.Report.ReportHash {
+		disclosureError(w, errFindingBinding)
+		return
+	}
+	reports, err := s.Store.List()
+	if err != nil {
+		failure(w, http.StatusInternalServerError, "STORE_UNAVAILABLE")
+		return
+	}
+	children := make(map[string][]audit.Report)
+	for _, report := range reports {
+		if report.Supersedes != "" && report.SourceDigest == original.SourceDigest {
+			children[report.Supersedes] = append(children[report.Supersedes], report)
+		}
+	}
+	var latest *localRiskReview
+	queue := []audit.Report{original}
+	seen := make(map[string]bool)
+	for i := 0; i < len(queue); i++ {
+		report := queue[i]
+		if seen[report.ID] {
+			continue
+		}
+		seen[report.ID] = true
+		_, digest, err := s.disclosureFinding(report, timeline.FindingID)
+		if err != nil || digest != timeline.FindingDigest {
+			if report.ID == original.ID {
+				disclosureError(w, errFindingBinding)
+				return
+			}
+			continue
+		}
+		for _, review := range report.Reviews {
+			if review.FindingID == timeline.FindingID && (review.Decision == "CONFIRMED" || review.Decision == "DISMISSED") &&
+				(latest == nil || historyReviewTime(review.At).After(historyReviewTime(latest.At))) {
+				latest = &localRiskReview{ReportID: report.ID, Review: review}
+			}
+		}
+		queue = append(queue, children[report.ID]...)
+	}
+	send(w, http.StatusOK, struct {
+		Review *localRiskReview `json:"review"`
+	}{Review: latest})
+}
+
 func (s *Server) disclosureCandidate(w http.ResponseWriter, r *http.Request, report audit.Report) {
 	selected, digest, err := s.disclosureFinding(report, r.URL.Query().Get("finding_id"))
 	if err != nil {

@@ -186,6 +186,10 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		s.advanceLocalDisclosure(w, r, p[2])
 		return
 	}
+	if len(p) == 4 && p[1] == "disclosures" && p[3] == "local-review" && r.Method == http.MethodGet && s.LocalDisclosures != nil {
+		s.localDisclosureReview(w, p[2])
+		return
+	}
 	if len(p) == 3 && p[1] == "disclosures" && r.Method == http.MethodGet {
 		s.disclosureTimeline(w, r, p[2])
 		return

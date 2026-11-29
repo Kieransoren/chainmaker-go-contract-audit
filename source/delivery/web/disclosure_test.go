@@ -125,6 +125,44 @@ func TestLocalDisclosureBindsFindingAndSurvivesReopen(t *testing.T) {
 		!bytes.Equal(repeated.Body.Bytes(), register.Body.Bytes()) {
 		t.Fatal("retry added a second registration")
 	}
+	readLinkedReview := func() *localRiskReview {
+		t.Helper()
+		w := call(http.MethodGet, path+"/local-review", nil)
+		var view struct{ Review *localRiskReview }
+		if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &view) != nil {
+			t.Fatalf("linked review: %d %s", w.Code, w.Body)
+		}
+		return view.Review
+	}
+	if readLinkedReview() != nil {
+		t.Fatal("unreviewed finding has a linked review")
+	}
+	reviewed, err := store.Review(report.ID, finding, "CONFIRMED", "linked review")
+	if err != nil {
+		t.Fatal(err)
+	}
+	unrelated, err := audit.Run(context.Background(), store, audit.Request{
+		Path: input, Project: "local disclosure", Mode: "audit", Model: audit.ModelConfig{Kind: "off"},
+	})
+	if err != nil || len(unrelated.Findings) != 1 || unrelated.SourceDigest != report.SourceDigest || unrelated.Findings[0].ID != finding {
+		t.Fatal("unrelated scan did not reproduce the same finding", err)
+	}
+	if _, err := store.Review(unrelated.ID, finding, "DISMISSED", "unrelated review"); err != nil {
+		t.Fatal(err)
+	}
+	if review := readLinkedReview(); review == nil || review.ReportID != reviewed.ID || review.Reason != "linked review" {
+		t.Fatalf("wrong linked review: %+v", review)
+	}
+	superseding, err := store.Review(reviewed.ID, finding, "DISMISSED", "new linked review")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if review := readLinkedReview(); review == nil || review.ReportID != superseding.ID || review.Decision != "DISMISSED" {
+		t.Fatalf("latest linked review was not returned: %+v", review)
+	}
+	if queried := call(http.MethodGet, path, nil); queried.Code != http.StatusOK || !bytes.Equal(queried.Body.Bytes(), register.Body.Bytes()) {
+		t.Fatal("reading a review changed the disclosure timeline")
+	}
 	worklist := func(role string, expected string) {
 		t.Helper()
 		w := call(http.MethodPost, "/api/disclosures/local-worklist", map[string]string{"role_token": roleTokens[role]})

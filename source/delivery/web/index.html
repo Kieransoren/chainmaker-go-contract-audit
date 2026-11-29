@@ -72,6 +72,8 @@
 .disclosure-identity p{margin-bottom:0}
 .disclosure-next textarea{min-height:84px}
 .disclosure-next button:disabled{cursor:default}
+.disclosure-risk-review{margin:16px 0;padding:12px 14px;background:#f3f7f4;border-radius:8px}
+.disclosure-risk-review h3{margin:0 0 6px}
 .disclosure-worklist{margin:14px 0 0}
 .disclosure-worklist ul{list-style:none;margin:8px 0 0;padding:0}
 .disclosure-worklist li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 0;border-top:1px solid #dbe5df}
@@ -1000,7 +1002,16 @@ for(const f of ordered){
   register.hidden=Boolean(disclosureIdentity&&disclosureIdentity.role!=='reporter');
   {{end}}
  }
- for(let [name,decision]of [['确认候选','CONFIRMED'],['忽略并说明理由','DISMISSED']])button(a,name,async()=>{let reason=prompt('请填写人工复核理由（生成新报告，不改旧版）');if(!reason)return;let next=await api('/api/reports/'+id+'/reviews','POST',{finding_id:f.finding_id,decision,reason});await history();await show(next.report_id)})
+ for(const [name,decision] of [['确认候选','CONFIRMED'],['忽略并说明理由','DISMISSED']]){
+  button(a,name,async()=>{
+   const reason=prompt('请填写人工复核理由（生成新报告，不改旧版）');
+   if(!reason) return;
+   const next=await api('/api/reports/'+id+'/reviews','POST',{finding_id:f.finding_id,decision,reason});
+   refreshLocalDisclosureReview();
+   await history();
+   await show(next.report_id);
+  });
+ }
  const original=loaded.findings.find(x=>x.finding_id===f.finding_id)||f;
  addCorrectionEditor(item,a,'修订解释/建议',id,r.source_digest,{finding_id:f.finding_id},[
   ['reason','风险解释',original.reason],
@@ -1661,6 +1672,49 @@ function repairReportButton(parent,label,selection,status){
   }
  });
 }
+async function openDisclosureFinding(id,findingId,control,status){
+ control.disabled=true;
+ status.textContent='正在打开报告…';
+ try{
+  if(current?.report_id!==id) await show(id);
+  if(!control.isConnected) return;
+  const report=$('report');
+  if(current?.report_id!==id) throw new Error('无法打开报告，请确认报告仍在本地。');
+  const finding=Array.from(report.querySelectorAll('.risk-card')).find(card=>card.dataset.findingId===findingId);
+  const target=finding||report.querySelector('.report-overview h3');
+  if(!target) throw new Error('报告暂不可用，请重试。');
+  target.tabIndex=-1;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start'});
+  status.textContent=finding?'已定位到关联风险。':'已打开报告。当前报告阅读版未列出这条风险。';
+ }catch(error){
+  status.textContent=error.message;
+ }finally{control.disabled=false}
+}
+let localDisclosureReviewEpoch=0;
+async function refreshLocalDisclosureReview(){
+ const section=$('disclosure-timeline')?.querySelector('[data-disclosure-review]');
+ if(!section) return;
+ const epoch=++localDisclosureReviewEpoch;
+ const body=section.querySelector('[data-disclosure-review-body]');
+ const status=section.querySelector('[data-disclosure-review-status]');
+ status.textContent='正在读取关联的人工意见…';
+ try{
+  const {review}=await api('/api/disclosures/'+section.dataset.disclosureReview+'/local-review');
+  if(!section.isConnected||epoch!==localDisclosureReviewEpoch) return;
+  body.replaceChildren();
+  if(!review){status.textContent='这条候选尚无已保存的风险处置意见。';return}
+  status.textContent='';
+  add(body,'strong',review.decision==='CONFIRMED'?'已人工复核 · 已确认':'已人工复核 · 已忽略');
+  add(body,'p',review.reason,'review-note');
+  add(body,'p',displayTime(review.at),'muted');
+  const control=button(body,'打开复核报告',()=>openDisclosureFinding(review.report_id,review.finding_id,control,status));
+ }catch(error){
+  if(!section.isConnected||epoch!==localDisclosureReviewEpoch) return;
+  body.replaceChildren();
+  status.textContent='关联的人工意见暂不可读。请重新查询时间线。';
+ }
+}
 function renderLocalTimeline(timeline,result,refresh){
  const next={
   REGISTERED:{title:'维护方确认',role:'maintainer',prompt:'记录维护方的核对结果和依据'},
@@ -1669,28 +1723,17 @@ function renderLocalTimeline(timeline,result,refresh){
  };
  add(timeline,'p','本地演练记录 · '+result.category+' · '+result.title);
  add(timeline,'p','原报告摘要 '+result.report.report_hash,'muted');
- const open=button(timeline,'打开关联报告',async()=>{
-  const id=result.report.report_id;
-  open.disabled=true;
-  linkedStatus.textContent='正在打开关联报告…';
-  try{
-   if(current?.report_id!==id) await show(id);
-   if(!open.isConnected) return;
-   const report=$('report');
-   if(current?.report_id!==id) throw new Error('无法打开关联报告，请确认原报告仍在本地。');
-   const finding=Array.from(report.querySelectorAll('.risk-card')).find(card=>card.dataset.findingId===result.finding_id);
-   const target=finding||report.querySelector('.report-overview h3');
-   if(!target) throw new Error('关联报告暂不可用，请重试。');
-   target.tabIndex=-1;
-   target.focus({preventScroll:true});
-   target.scrollIntoView({block:'start'});
-   linkedStatus.textContent=finding?'已定位到关联风险。':'已打开关联报告。当前报告阅读版未列出这条风险。';
-  }catch(error){
-   linkedStatus.textContent=error.message;
-  }finally{open.disabled=false}
- });
+ const open=button(timeline,'打开关联报告',()=>openDisclosureFinding(result.report.report_id,result.finding_id,open,linkedStatus));
  const linkedStatus=add(timeline,'p','','muted linked-report-status');
  linkedStatus.setAttribute('role','status');
+ const review=add(timeline,'section',undefined,'disclosure-risk-review');
+ review.dataset.disclosureReview=result.id;
+ add(review,'h3','关联风险的人工复核');
+ add(review,'div').setAttribute('data-disclosure-review-body','');
+ const reviewStatus=add(review,'p','','muted');
+ reviewStatus.setAttribute('data-disclosure-review-status','');
+ reviewStatus.setAttribute('role','status');
+ refreshLocalDisclosureReview();
  const list=add(timeline,'ol');
  for(const event of result.events){
   const row=add(list,'li');
