@@ -70,7 +70,9 @@ R91 的验证范围
 --------------
 
 当前交付版为 R91 r28-local-chain，规则版本为 0.5.0-detection-r80。构建标识与二进制摘要记录在 [VERSION.json](VERSION.json)。登记对照在 CLI 与 Web 都得到同样的规则结果，registry-open 有一条 CM-G06，registry-guarded 为零条发现。
-四份合成案例的历史本地模型验收保留 2 份 COMPLETE 和 6 份 PARTIAL，随包预载于 `reports/` 与初始 `demo-project/outputs/runs/`（索引见 [reports/index.json](reports/index.json)，基线记录见 [evidence/acceptance.json](evidence/acceptance.json)）。需要注意：这 8 份预载历史报告生成于早期规则版本 `0.5.0-detection-r79`（引擎摘要 `53a29128...`），该版本下 `notification-before` 规则发现数为 0；从 r23 起，交付二进制使用 `0.5.0-detection-r80`（引擎摘要 `7d397c36...`），对 `notification-before` 在 CLI 与 Web 规则扫描均检出 1 条条件性 `CM-G07`（详见下方 r08 复验），对预载历史报告勾选「核对当前程序的规则与引擎」时按预期返回不匹配。真实 VM 行为以对应链路的部署及执行证据为准。
+四份合成案例的历史本地模型验收共有 2 份 COMPLETE 和 6 份 PARTIAL。可查阅 [预载报告索引](docs/baseline-acceptance.md#预载报告索引) 和 [基线验收记录](docs/baseline-acceptance.md#基线验收记录)。工程包在 `reports/` 中随附 8 份原始报告，在 `demo-project/outputs/runs/` 中预载了工作台可打开的副本。
+
+这些历史报告使用规则版本 `0.5.0-detection-r79`。当时 `notification-before` 在规则模式下为零条发现。当前 `0.5.0-detection-r80` 在 CLI 和工作台均报告一条有运行时前提的 `CM-G07`，详见下方的 r08 复验。对照历史报告与当前规则的操作见[核验报告文件](#核验报告文件)。
 
 准备环境
 --------
@@ -116,9 +118,19 @@ bash ./start-local-chain.sh
 
 各安装实例使用独立的 Docker 网络、数据卷和本地证书。启动脚本为 RPC 自动分配本机回环端口，网页也只监听回环地址。教学合约通过固定版本的官方 Docker-Go VM 执行，VM 使用独立 IPC 命名空间及启动合约子进程所需的容器权限。链上存证只记录报告摘要等元数据。各机器的交易号、区块哈希和时间由各自的链产生。 [镜像版本来源](https://docs.chainmaker.org.cn/instructions/%E7%89%88%E6%9C%AC%E8%BF%AD%E4%BB%A3%E8%AF%B4%E6%98%8E.html) · [全新部署验收记录](evidence/workbench-r27-local-chain.json)
 
-如果 `8793` 已占用，可用 `bash ./start-local-chain.sh --port 8794` 或 `.\start-local-chain.ps1 --port 8794`。PowerShell 默认进入 `Ubuntu-22.04`。发行版名称不同时，可先用 `wsl --list --quiet` 确认名称，再设置 `$env:R91_WSL_DISTRO = "Ubuntu"`。如 PowerShell 限制本地脚本执行，可直接用 `wsl -d Ubuntu-22.04 --exec bash ./start-local-chain.sh`。
+如果 `8793` 已被占用，可用 `bash ./start-local-chain.sh --port 8794` 或 `.\start-local-chain.ps1 --port 8794`。`start-local-chain.ps1` 默认使用 `Ubuntu-22.04`。使用其他发行版时，先用 `wsl --list --quiet` 确认名称，再设置 `$env:R91_WSL_DISTRO = "Ubuntu"`，将 `Ubuntu` 换成实际名称。若 PowerShell 限制本地脚本执行，可运行 `wsl -d Ubuntu-22.04 --exec bash ./start-local-chain.sh`。
 
 用完先在启动终端按 `Ctrl+C` 停止工作台，再用 `bash ./start-local-chain.sh stop`（PowerShell 为 `.\start-local-chain.ps1 stop`）停止测试链。重新运行启动命令会保留原证书和交易。将 `stop` 换成 `status` 或 `logs` 可查看节点状态和日志。运行 `bash ./start-local-chain.sh --instance demo2 --port 8794` 可在另一套证书、网络和数据卷上部署第二条链。同一工程目录的工作台共享本地报告库和离线账本。如果也要隔离报告和离线数据，请解压到不同目录。
+
+只部署测试链和演示数据时，使用 `up`。它会打印部署记录的路径。此后可运行默认启动命令打开工作台，或使用部署记录同目录下的 `sdk-reporter.yml` 按下一节手动连接。
+
+```bash
+bash ./start-local-chain.sh up --state-home "$HOME/r91-chain-state"
+bash ./start-local-chain.sh status --state-home "$HOME/r91-chain-state"
+bash ./start-local-chain.sh stop --state-home "$HOME/r91-chain-state"
+```
+
+`--state-home` 指定证书和部署记录的本机上级目录，默认是 `~/.local/share/chainmaker-audit`。使用自定义目录或 `--instance` 后，管理该实例时传入相同参数。链数据卷由 Docker 管理。
 
 首次部署中断后，可以用同一启动命令继续。脚本保留初始化记录和每笔交易的编号，先查询链上回执。已经落块的交易直接复用回执。节点明确返回该交易尚未落块时，脚本才用原编号和原载荷继续提交。若有已落块的执行错误、原证书缺失或环境故障，终端会显示原因。已有证书和数据卷可继续保留，也可用 `--instance` 另建一套演示。 [恢复流程验收](evidence/workbench-r28-recovery.json)
 
@@ -139,9 +151,20 @@ bash ./run-web.sh --disclosure-chain --chain-config /absolute/path/to/sdk.yml --
 
 ```bash
 bash ./run-cli.sh
+bash ./run-cli.sh --path examples/registry-guarded --project registry-guarded --version v2
 ```
 
-脚本会扫描随附的登记示例。正常试跑会生成一份报告，检出一条 `CM-G06` 权限候选，退出码为 `2`。标准输出中的 `report` 和 `reading_view` 分别给出 JSON 原始报告和阅读版的路径。退出码 `3` 表示报告含待复核事项。
+第一条扫描默认登记示例，生成一份含一条 `CM-G06` 权限候选的报告，退出码为 `2`。第二条扫描加入鉴权的对照目录，会生成零发现的报告。规则覆盖仍需人工核对，报告保留 `REVIEW_REQUIRED`，这次退出码为 `3`。两个命令都可从标准输出的 `report` 和 `reading_view` 取得 JSON 原件和阅读版路径。CLI 报告失败用退出码 `4`，核验失败用 `5`。
+
+直接运行二进制的子命令前，先从工程根目录指定随包项目。这样能读到上面扫描生成的报告。
+
+```bash
+export AUDIT_PROJECT_ROOT="$PWD/demo-project"
+./build/audit-linux
+./build/audit-linux list
+```
+
+不带子命令时会显示用法。`version` 查看版本摘要，`rules` 查看规则，`report` 按 ID 读取报告，`review` 和 `content-review` 用于记录复核，`anchor --mock` 和 `verify --mock` 用于本地模拟存证及核验。`./build/audit-linux report -h` 可查看参数。此版本的子命令帮助会在打印后返回 `4`。
 
 在网页上上传、查看和导出报告
 ----------------------------
@@ -150,16 +173,22 @@ bash ./run-cli.sh
 bash ./run-web.sh
 ```
 
-打开 [本机工作台](http://127.0.0.1:8787)。Windows 用户也可以在项目目录的 PowerShell 运行 `.\start-web.ps1` 启动离线工作台；脚本支持向 `run-web.sh` 透传参数（例如切换回环端口 `.\start-web.ps1 --listen 127.0.0.1:8788`），仅允许显式回环地址，并在检测到端口已被占用时安全退出并提示换端口，不会自动终止现有进程。
+打开 [本机工作台](http://127.0.0.1:8787)。Windows 用户也可以在工程根目录的 PowerShell 运行 `.\start-web.ps1`。此入口固定使用 `Ubuntu-22.04`，支持透传参数，例如 `.\start-web.ps1 --listen 127.0.0.1:8788`。脚本只接受显式回环地址。端口已被占用时，按提示换用空闲端口即可。
+
+使用其他 WSL 发行版时，从工程根目录运行 `wsl -d Ubuntu --exec bash ./run-web.sh`，将 `Ubuntu` 换成实际名称。`R91_WSL_DISTRO` 适用于四节点链的 PowerShell 入口。
 
 1. 在「新建审计」中从下拉框选择「业务版本」，例如 `v1 · 初始版`。默认的「源码来源」为「项目本地目录」，「合约目录」列出本项目 `examples/` 下的目录。选择 `registry-open`，确认列表显示 `main.go`、`go.mod`、`go.sum` 和 `audit-policy.json`，将项目名称填为 `registry-open`。
 2. 在「分析方式」选「仅静态规则」，点「开始扫描」。完成后右侧会显示一条 `CM-G06` 候选。
-3. 报告顶部的「下载 JSON」可保存原始报告。「查看 Markdown」在按钮下方打开阅读版；重复点击时提示已生成。点击「模拟存证」后再点「核验当前报告」，结果会显示在按钮下方。要修改解释、成立前提或建议，可点击候选下的「修订解释/建议」，在候选内选择项目、填写修订文字及依据，再保存新版本。历史报告可在「审计历史」重新打开。
+3. 报告顶部的「下载 JSON」可保存原始报告。「查看 Markdown」在按钮下方打开阅读版。同一份报告重复点击会打开已有阅读版，仍显示「Markdown 已生成，可在下方查看。」页面只保留一份预览。点击「模拟存证」后再点「核验当前报告」，结果会显示在按钮下方。要修改解释、成立前提或建议，可点击候选下的「修订解释/建议」，在候选内选择项目、填写修订文字及依据，再保存新版本。历史报告可在「审计历史」重新打开。
 4. 若只做独立的规则对照，将合约目录和项目名改为 `registry-guarded`，业务版本选 `v2 · 修订版` 后扫描，预期为零条规则发现。为披露登记关联报告时，请从修复确认阶段发起复扫。
 
 在「分析依据与覆盖范围」展开候选，点「修订复核依据」。填写上方新的复核依据与下方的源码位置或修订理由，再保存。软件会显示新的报告修订版并定位到刚保存的内容。
 
-自己的合约可以放在 `examples/` 下的独立目录中，刷新网页后选择该目录。也可以将「源码来源」切换为「从电脑选择」，多选文件或选择合约目录，随后在页面核对即将扫描的文件。
+自己的合约可以放在 `examples/` 下的独立目录中，刷新网页后选择该目录。也可以将「源码来源」切换为「从电脑选择」，多选文件或选择合约目录，随后在页面核对即将扫描的文件。只试单个 Go 文件时，选「粘贴源码」，在文本框填入合约源码后扫描。涉及多文件、依赖或独立策略的项目请用目录方式导入。
+
+想体验模型阶段和诊断界面，可以将「分析方式」设为「离线流程演示（mock，非真实 AI）」。该模式使用模拟响应，无需 API Key 或模型权重。
+
+长任务可以在「中断恢复（选填）」选「建立恢复记录」，保持恢复编号为空，点「开始扫描」后复制自动生成的 32 位编号。若需要续跑，选择「继续已有记录」，填写编号，并使用原任务的源码、策略和分析配置。请求结果不明时，界面会停止续跑并提示核对。
 
 这两份是同一登记业务的合成案例，用于检查权限规则和两种入口的报告流程。零条发现只描述此次扫描结果。
 
@@ -196,11 +225,12 @@ r23 交付包的 `evidence/workbench-r23.json` 记录了三个身份的本地披
 - 每条候选的人工复核状态显示在风险级别和规则编号旁。人工确认或忽略后可展开本条意见。只复核文字的卡片会同时说明风险待确认。
 - 展开「人工内容复核」中的「复核当前报告内容」。每条候选在同一处列出原始事实、成立前提、原因和建议，填写一份结论和依据即可。已有不同的逐项意见可展开查看、沿用或统一更新。
 - 在 Windows WSL 的系统文件窗口，从项目 examples/ 选择源码。报告完整性核验从当前报告的保存目录打开；没有打开报告时，从本项目报告目录打开。需要重算源码时可选择对应目录。页面也提供浏览器文件选择入口。
-- 报告的风险卡片提供「披露编号」。该编号由报告与风险证据绑定，用于查询该次披露登记。当前离线工作台可查看预载的四阶段事件。查询新发现的编号时，尚无登记会显示相应状态；也可以点「查看离线演示」。
+- 报告的风险卡片提供「披露编号」。该编号由报告与风险证据绑定，用于查询该次披露登记。当前离线工作台可查看预载的四阶段事件。查询新发现的编号时，尚无登记会显示相应状态，也可以点「查看离线演示」。
+- 在线工作台的报告完成「源码限定接受」（`LIMITED_ACCEPT`）后，在「人工内容复核」中会出现「准备披露登记」。先在风险卡片点「披露编号」填入该条证据摘要，再点「准备披露登记」取得披露编号和待签名载荷。「查看披露时间线」查询当前链的登记状态。新登记需要报告提交者账户签名并提交，落块后才能查到该事件。
 
 核验报告文件
 ------------
-- 打开或扫描一份报告后，在「报告完整性核验」点「使用当前报告 JSON」即可核验原始报告。本地模拟账本缺少存证时，结果旁会提示存证。人工修订版可点「存证关联版本并核验」，先补齐缺少存证的关联旧报告。如需核验下载的 JSON，可选入文件再点「核验所选文件」。如需核验源码，请选择包含 Go 文件的合约目录。核验随包预载的 8 份历史报告（规则版本 `0.5.0-detection-r79`）时，若勾选「核对当前程序的规则与引擎」，会因当前程序为 `0.5.0-detection-r80` 而按预期显示不匹配。
+- 打开或扫描一份报告后，在「报告完整性核验」点「使用当前报告 JSON」即可核验原始报告。本地模拟账本缺少存证时，结果旁会提示存证。人工修订版可点「存证关联版本并核验」，先补齐缺少存证的关联旧报告。如需核验下载的 JSON，可选入文件再点「核验所选文件」。如需核验源码，请选择包含 Go 文件的合约目录。核验随包预载的 8 份 `r79` 历史报告时，请选择「本地模拟账本」并勾选「核对当前程序的规则与引擎」。账本里还没有这份报告时，先点结果旁的「模拟存证并核验」。完成后报告完整性应匹配，规则与引擎会因当前程序使用 `r80` 而显示「不匹配」。只看到「未核验」时，请先查看本地账本是否已有存证。
 - 系统文件窗口等待期间可点击「取消文件选择」。也可展开「使用浏览器选择」上传文件。正在核验的文件和已显示的结果会在取消时保留，选入新文件后可重新核验。
 
 静态风险样例
@@ -255,8 +285,12 @@ R91 r08 复验
 
 ```bash
 (cd source/delivery && go test -count=1 ./...)
-(cd source/engine/app-unified && go test -count=1 ./audit ./registry)
+(cd source/engine/app-unified && go test -count=1 ./audit ./registry ./chainbridge)
+(cd bridge-source/chain-sdk && go test -count=1 ./...)
+python3 -B -m unittest discover -s chain/local -p 'test_*.py'
 ```
+
+前两条命令覆盖交付入口、审计内核、披露注册和链桥。第三条覆盖长安链 SDK 工具，最后一条覆盖交易准备、回执读取和中断恢复。运行这些测试无需启动工作台或测试链。
 
 归档回放按原实验数据运行。缺少路径时，测试会明确标为跳过；设置了路径但数据不符会报告失败。
 
