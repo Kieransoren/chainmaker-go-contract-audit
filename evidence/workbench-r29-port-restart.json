@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "platform": "Ubuntu-22.04 in WSL2",
+  "workbench_launches_same_port": 2,
+  "signal": "SIGINT",
+  "probe_accepts_time_wait": true,
+  "probe_rejects_running_listener": true,
+  "local_chain_tests_passed": 11
+}

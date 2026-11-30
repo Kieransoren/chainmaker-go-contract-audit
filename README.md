@@ -175,9 +175,20 @@ Codex 和 Gemini 各完成两轮独立验收。第二轮在各自部署的四节
 
 各安装实例使用独立的 Docker 网络、数据卷和本地证书。启动脚本为 RPC 自动分配本机回环端口，网页也只监听回环地址。教学合约通过固定版本的官方 Docker-Go VM 执行，VM 使用独立 IPC 命名空间及启动合约子进程所需的容器权限。链上存证只记录报告摘要等元数据。各机器的交易号、区块哈希和时间由各自的链产生。 [镜像版本来源](https://docs.chainmaker.org.cn/instructions/%E7%89%88%E6%9C%AC%E8%BF%AD%E4%BB%A3%E8%AF%B4%E6%98%8E.html) · [全新部署验收记录](evidence/workbench-r27-local-chain.json)
 
-如果 `8793` 已被占用，可用 `bash ./start-local-chain.sh --port 8794` 或 `.\start-local-chain.ps1 --port 8794`。`start-local-chain.ps1` 默认使用 `Ubuntu-22.04`。使用其他发行版时，先用 `wsl --list --quiet` 确认名称，再设置 `$env:R91_WSL_DISTRO = "Ubuntu"`，将 `Ubuntu` 换成实际名称。若 PowerShell 限制本地脚本执行，可运行 `wsl -d Ubuntu-22.04 --exec bash ./start-local-chain.sh`。
+`start-local-chain.ps1` 默认使用 `Ubuntu-22.04`。使用其他发行版时，先用 `wsl --list --quiet` 确认名称，再设置 `$env:R91_WSL_DISTRO = "Ubuntu"`，将 `Ubuntu` 换成实际名称。若 PowerShell 限制本地脚本执行，可运行 `wsl -d Ubuntu-22.04 --exec bash ./start-local-chain.sh`。
 
-用完先在启动终端按 `Ctrl+C` 停止工作台，再用 `bash ./start-local-chain.sh stop`（PowerShell 为 `.\start-local-chain.ps1 stop`）停止测试链。重新运行启动命令会保留原证书和交易。将 `stop` 换成 `status` 或 `logs` 可查看节点状态和日志。运行 `bash ./start-local-chain.sh --instance demo2 --port 8794` 可在另一套证书、网络和数据卷上部署第二条链。同一工程目录的工作台共享本地报告库和离线账本。如果也要隔离报告和离线数据，请解压到不同目录。
+### 结束演示和再次启动
+
+1. 在启动工作台的原终端按 `Ctrl+C`，等命令提示符重新出现。工作台退出后会释放网页端口。下次测试可在同一工程目录重跑启动命令。
+2. 如需同时停止四个测试链节点，在同一工程目录运行 `.\start-local-chain.ps1 stop`，Linux 或 WSL 使用 `bash ./start-local-chain.sh stop`。用过 `--instance` 或 `--state-home` 时，停启都传入相同的值。重新启动会沿用原证书和链上的交易。用 `status` 或 `logs` 可查看节点状态和日志。
+3. 再次启动时若仍提示 `8793` 被占用，在 PowerShell 用下列命令查看 WSL 和 Windows 的监听进程。直接在 Linux 或 WSL 操作时，执行第一行中的 `ss` 命令即可。若是前一次启动的工作台还在监听，回到它的启动终端按 `Ctrl+C`。若端口由其他程序使用，运行 `.\start-local-chain.ps1 --port 8794` 或 `bash ./start-local-chain.sh --port 8794`，并打开新打印的地址。
+
+```powershell
+wsl -d Ubuntu-22.04 -- ss -H -ltnp 'sport = :8793'
+Get-NetTCPConnection -State Listen -LocalPort 8793 -ErrorAction SilentlyContinue
+```
+
+运行 `bash ./start-local-chain.sh --instance demo2 --port 8794` 可在另一套证书、网络和数据卷上部署第二条链。同一工程目录的工作台共享本地报告库和离线账本。如果也要隔离报告和离线数据，请解压到不同目录。
 
 只部署测试链和演示数据时，使用 `up`。它会打印部署记录的路径。此后可运行默认启动命令打开工作台，或使用部署记录同目录下的 `sdk-reporter.yml` 按下一节手动连接。
 

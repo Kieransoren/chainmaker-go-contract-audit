@@ -2,11 +2,13 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+import socket
 import subprocess
 import unittest
 from unittest.mock import Mock, patch
 
 from network import json_bytes, put
+from deploy import check_port
 import seed
 
 
@@ -121,6 +123,30 @@ class DeploymentReadback(unittest.TestCase):
                 self.execute(alternate)
         self.assertEqual(["probe"], [call.args[2] for call in rpc.call_args_list])
         self.assertEqual(self.record, json.loads(self.entry.read_bytes()))
+
+
+class PortPreflight(unittest.TestCase):
+    @patch("deploy.shutil.which", return_value=None)
+    def test_port_is_available_after_listener_closes_with_a_recent_connection(self, _):
+        with socket.socket() as server:
+            server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            server.bind(("127.0.0.1", 0))
+            server.listen()
+            address = server.getsockname()
+            with socket.create_connection(address, timeout=2) as client:
+                connection, _ = server.accept()
+                with connection:
+                    connection.shutdown(socket.SHUT_WR)
+                    self.assertEqual(client.recv(1), b"")
+        check_port(address[1])
+
+    def test_port_is_rejected_while_listener_is_running(self):
+        with socket.socket() as server:
+            server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            server.bind(("127.0.0.1", 0))
+            server.listen()
+            with self.assertRaisesRegex(RuntimeError, "已被当前 Linux 环境占用"):
+                check_port(server.getsockname()[1])
 
 
 if __name__ == "__main__":

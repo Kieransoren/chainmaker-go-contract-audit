@@ -53,8 +53,11 @@ def preflight():
 
 def check_port(port):
     with socket.socket() as probe:
+        # Match Go's listener so recently closed HTTP connections can age out.
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             probe.bind(("127.0.0.1", port))
+            probe.listen(1)
         except OSError:
             raise RuntimeError(f"工作台端口 {port} 已被当前 Linux 环境占用。可用 --port 指定其他端口。") from None
 

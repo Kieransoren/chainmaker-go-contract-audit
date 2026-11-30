@@ -8,7 +8,7 @@
   "ruleset_version": "0.5.0-detection-r80",
   "rule_digest": "f345d8ce2e6b20cc7fb077e8544b4413abc2c5f0e8c190c75d5920cab40a66b9",
   "engine_source_digest": "7d397c3640417147c13158c65cfce5264475cae169f81c0595cf4c03570a6524",
-  "package_revision": "r29-deepseek-session",
+  "package_revision": "r29-port-restart",
   "baseline_acceptance_binary_sha256": "80ca7528bacfdfb61323a59bf82cd3e8a1b70abced077b14dbb081c6596b1956",
   "workbench_acceptance": "evidence/workbench-r28-recovery.json",
   "previous_package_binary_sha256": "7a448092095e26a69a33fe93749be6c2d8853841619e8efa295b056370df648d",
@@ -23,7 +23,7 @@
     "risk_regression_contracts": 8,
     "repair_regression_contracts": 2
   },
-  "base_package_revision": "r29-deepseek-page",
+  "base_package_revision": "r29-deepseek-session",
   "fixture_acceptance": "examples/risk-fixture-manifest.json",
   "online_disclosure": {
     "backend": "chainmaker-sdk",
@@ -61,5 +61,6 @@
   "audit_engine_base_tag": "r91-r23",
   "new_scan_version_selection_acceptance": "evidence/workbench-r29-version-select.json",
   "deepseek_page_acceptance": "evidence/workbench-r29-deepseek-page.json",
-  "deepseek_window_reuse_acceptance": "evidence/workbench-r29-deepseek-session.json"
+  "deepseek_window_reuse_acceptance": "evidence/workbench-r29-deepseek-session.json",
+  "port_restart_acceptance": "evidence/workbench-r29-port-restart.json"
 }
