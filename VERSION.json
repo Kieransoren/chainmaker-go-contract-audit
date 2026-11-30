@@ -2,16 +2,16 @@
   "build": "R91",
   "scope": "ENGINEERING_PROTOTYPE",
   "platform": "linux-amd64",
-  "binary_sha256": "dc9ed5fc77d480f0b28b638d3e8b017f96cde5a37f703b78c172987c3108a76d",
+  "binary_sha256": "6e82bc38a4d61292f83c33e24a1370212d9a0c851b5350cc82a821271f83402f",
   "synthetic_case_count": 4,
   "real_case_required": false,
   "ruleset_version": "0.5.0-detection-r80",
   "rule_digest": "f345d8ce2e6b20cc7fb077e8544b4413abc2c5f0e8c190c75d5920cab40a66b9",
   "engine_source_digest": "7d397c3640417147c13158c65cfce5264475cae169f81c0595cf4c03570a6524",
-  "package_revision": "r29-final-startup",
+  "package_revision": "r29-final-version-select",
   "baseline_acceptance_binary_sha256": "80ca7528bacfdfb61323a59bf82cd3e8a1b70abced077b14dbb081c6596b1956",
   "workbench_acceptance": "evidence/workbench-r28-recovery.json",
-  "previous_package_binary_sha256": "7c10acb329546dffed34e65499d77a3cf306be3a0deb85bf8cf8a8714a34c183",
+  "previous_package_binary_sha256": "dc9ed5fc77d480f0b28b638d3e8b017f96cde5a37f703b78c172987c3108a76d",
   "local_model_runtime": "llama.cpp b12719",
   "local_model_acceptance": "evidence/workbench-r08.json",
   "previous_workbench_acceptance": "evidence/workbench-r27-local-chain.json",
@@ -23,7 +23,7 @@
     "risk_regression_contracts": 8,
     "repair_regression_contracts": 2
   },
-  "base_package_revision": "r29-final",
+  "base_package_revision": "r29-final-startup",
   "fixture_acceptance": "examples/risk-fixture-manifest.json",
   "online_disclosure": {
     "backend": "chainmaker-sdk",
@@ -58,5 +58,6 @@
     "deployment_receipt_recovery_acceptance": "evidence/workbench-r29-startup-readback.json"
   },
   "source_base_commit": "d18bf9b8b9012fe57bfd90789e8880a3f02ef324",
-  "audit_engine_base_tag": "r91-r23"
+  "audit_engine_base_tag": "r91-r23",
+  "new_scan_version_selection_acceptance": "evidence/workbench-r29-version-select.json"
 }

@@ -113,7 +113,7 @@
 </div>
 {{if .ChainEnabled}}<div class="ribbon" role="status" data-ledger-mode="online">{{.ReadinessNotice}}</div>{{end}}
 <div class="grid"><aside><section class="card"><h2>新建审计</h2><form id="scanform"><label for="project">项目名称</label><input id="project" value="BYNS 合约示例" required maxlength="128"><label for="version">业务版本</label>
-<select id="version"><option value="v1">v1 · 初始版</option><option value="v2">v2 · 修订版</option><option value="v3">v3 · 后续迭代</option></select>
+<select id="version"><option value="v1" selected>v1 · 初始版</option><option value="v2">v2 · 修订版</option><option value="v3">v3 · 后续迭代</option></select>
 <div id="repair-scan-notice" class="report-notice" hidden>
  <p>修复复扫已关联原报告。请选择修改后的源码，再点击「开始扫描」。</p>
  <button type="button" class="secondary" id="cancel-repair-scan">退出修复复扫</button>
@@ -286,7 +286,6 @@ async function refreshHistory(){
  historyByID=new Map(reports.map(row=>[row.report_id,row]));
  await updateFixReportChoices();
  if(historyRequest!==request) return;
- addHistoryVersions(reports);
  const list=$('history');
  list.replaceChildren();
  if(!reports.length){list.textContent='尚无报告';return}
@@ -1138,24 +1137,6 @@ try{
  add(section,'p','此记录绑定当前报告与源码摘要。仅验证本项目实验样例，未在真实链执行这些业务测试。','muted');
  let details=add(section,'details');add(details,'summary','测试记录与绑定摘要');add(details,'pre',JSON.stringify(validation,null,2));
 }catch(e){if(e.message!=='NO_LOCAL_VALIDATION')add(technical,'p','本地实验记录不可用：'+e.message,'danger')}
-}
-function addHistoryVersions(reports) {
- const select = $('version');
- const known = new Set(Array.from(select.options, option => option.value));
- const versions = [...new Set(reports.map(report => report.business_version))]
-  .filter(version => version && !known.has(version)).sort();
- if (!versions.length) return;
-
- let group = $('historical-versions');
- if (!group) {
-  group = add(select,'optgroup');
-  group.id = 'historical-versions';
-  group.label = '历史版本';
- }
- const labels = new Map([['before','修复前（历史）'], ['r04-repaired','修复后（历史）']]);
- for (const version of versions) {
-  group.append(new Option(labels.get(version) || version, version));
- }
 }
 
 let localSourceFiles = [], pickedScanFiles=[];

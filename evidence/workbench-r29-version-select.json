@@ -1,0 +1,22 @@
+{
+  "result": "PASS",
+  "scope": "clean extracted r29 workbench in Chromium with local ledger readback",
+  "options": [
+    "v1",
+    "v2",
+    "v3"
+  ],
+  "default": "v1",
+  "history_refresh_preserves_options": true,
+  "legacy_reports_open_from_online_disclosure": true,
+  "legacy_ids_preserved": [
+    "before",
+    "r04-repaired"
+  ],
+  "online_disclosure_stage_count": 4,
+  "default_v1_scan_categories": [
+    "CM-G06"
+  ],
+  "linked_v2_rescan_findings": 0,
+  "go_delivery_tests_passed": 6
+}

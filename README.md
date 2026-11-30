@@ -10,7 +10,7 @@ R91 是一个面向长安链 Docker-Go 合约的源码审计原型。它面向�
 
 页面顶部的「存证与披露」可切换「离线演练」和「在线链上」。离线使用本地账本，在线通过长安链 SDK 查询链上时间线和核验报告摘要。「分析方式」仍可独立选择静态规则、本地模型或已配置的 DeepSeek。
 
-要在自己的电脑上演示链上时间线，从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/tag/r91-r29-final-startup) 下载工程包 ZIP，解压后按下文启动四节点测试链。工程包已包含编译产物，无需安装 Go。详见 [本地部署步骤](#在自己电脑上部署四节点测试链)。
+要在自己的电脑上演示链上时间线，从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/latest) 下载工程包 ZIP，解压后按下文启动四节点测试链。工程包已包含编译产物，无需安装 Go。详见 [本地部署步骤](#在自己电脑上部署四节点测试链)。
 
 Windows 用户右键点击 ZIP，选择「全部解压」，把目标目录改为较短的路径，例如 `D:\R91` 或 `%USERPROFILE%\Downloads\R91`。解压完成后，从含 `start-web.ps1` 和 `start-local-chain.ps1` 的那一级目录启动。
 
@@ -123,7 +123,7 @@ bash ./start-local-chain.sh
 
 ### 启动工作台与检查时间线
 
-1. 从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/tag/r91-r29-final-startup) 下载工程包并完整解压。在有 `start-local-chain.sh` 的目录打开终端。Windows 先启动 Docker Desktop 和 Ubuntu-22.04 的 WSL 集成，再在 PowerShell 执行 `.\start-local-chain.ps1`。Linux 或 WSL 执行 `bash ./start-local-chain.sh`。
+1. 从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/latest) 下载工程包并完整解压。在有 `start-local-chain.sh` 的目录打开终端。Windows 先启动 Docker Desktop 和 Ubuntu-22.04 的 WSL 集成，再在 PowerShell 执行 `.\start-local-chain.ps1`。Linux 或 WSL 执行 `bash ./start-local-chain.sh`。
 2. 打开终端打印的地址，默认端口为 `8793`，并确认页面顶部是「在线链上」。首次部署会预置一条四阶段演示记录。打开启动链接即可先看到这条记录，也可在「披露时间线」中查询 `1930918b0b0c45663e45656f7411193651a6c5c3af205bdba1df6b68191750f1`。
 
 ### 1 报告提交者签名登记
@@ -234,7 +234,7 @@ bash ./run-web.sh
 
 使用其他 WSL 发行版时，从工程根目录运行 `wsl -d Ubuntu --exec bash ./run-web.sh`，将 `Ubuntu` 换成实际名称。`R91_WSL_DISTRO` 适用于四节点链的 PowerShell 入口。
 
-1. 在「新建审计」中从下拉框选择「业务版本」。新项目可选 `v1 · 初始版`、`v2 · 修订版`、`v3 · 后续迭代`。从报告库带入的旧版本归在「历史版本」组。预载报告的修复前后分别显示为「修复前（历史）」和「修复后（历史）」，选中时仍使用报告原来的版本 ID。默认的「源码来源」为「项目本地目录」，「合约目录」列出本项目 `examples/` 下的目录。选择 `registry-open`，确认列表显示 `main.go`、`go.mod`、`go.sum` 和 `audit-policy.json`，将项目名称填为 `registry-open`。
+1. 在「新建审计」中选择「业务版本」。默认是 `v1 · 初始版`，也可选择 `v2 · 修订版` 或 `v3 · 后续迭代`。预载的修复前后报告可从「审计历史」或披露时间线打开。默认的「源码来源」为「项目本地目录」，「合约目录」列出本项目 `examples/` 下的目录。选择 `registry-open`，确认列表显示 `main.go`、`go.mod`、`go.sum` 和 `audit-policy.json`，将项目名称填为 `registry-open`。
 2. 在「分析方式」选「仅静态规则」，点「开始扫描」。完成后右侧会显示一条 `CM-G06` 候选。
 3. 报告顶部的「下载 JSON」可保存原始报告。「查看 Markdown」在按钮下方打开阅读版。折叠后再次点击会重新展开同一份阅读版，显示「Markdown 已生成，已打开已有阅读版。」页面只保留一份预览。点击「模拟存证」后再点「核验当前报告」，结果会显示在按钮下方。要修改解释、成立前提或建议，可点击候选下的「修订解释/建议」，在候选内选择项目、填写修订文字及依据，再保存新版本。历史报告可在「审计历史」重新打开。
 4. 若只做独立的规则对照，将合约目录和项目名改为 `registry-guarded`，业务版本选 `v2 · 修订版` 后扫描，预期为零条规则发现。为披露登记关联报告时，请从修复确认阶段发起复扫。
