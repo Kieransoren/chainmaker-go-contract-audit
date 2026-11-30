@@ -1,0 +1,17 @@
+{
+  "result": "PASS",
+  "scope": "fresh isolated four-node ChainMaker instance on WSL2 with Docker Desktop",
+  "startup_entry": "bash ./start-local-chain.sh",
+  "deployment_receipt_readback": "node-local read-only RPC after host-port timeout",
+  "initialisation_complete": true,
+  "demo_disclosure_id": "1930918b0b0c45663e45656f7411193651a6c5c3af205bdba1df6b68191750f1",
+  "demo_timeline_blocks": [
+    6,
+    7,
+    9,
+    10
+  ],
+  "demo_publication_block_timestamp": 1796010362,
+  "report_anchor_verification": "MATCH",
+  "python_tests_passed": 9
+}

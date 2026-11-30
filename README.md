@@ -10,7 +10,7 @@ R91 是一个面向长安链 Docker-Go 合约的源码审计原型。它面向�
 
 页面顶部的「存证与披露」可切换「离线演练」和「在线链上」。离线使用本地账本，在线通过长安链 SDK 查询链上时间线和核验报告摘要。「分析方式」仍可独立选择静态规则、本地模型或已配置的 DeepSeek。
 
-要在自己的电脑上演示链上时间线，从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/tag/r91-r29-final) 下载工程包 ZIP，解压后按下文启动四节点测试链。工程包已包含编译产物，无需安装 Go。详见 [本地部署步骤](#在自己电脑上部署四节点测试链)。
+要在自己的电脑上演示链上时间线，从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/tag/r91-r29-final-startup) 下载工程包 ZIP，解压后按下文启动四节点测试链。工程包已包含编译产物，无需安装 Go。详见 [本地部署步骤](#在自己电脑上部署四节点测试链)。
 
 Windows 用户右键点击 ZIP，选择「全部解压」，把目标目录改为较短的路径，例如 `D:\R91` 或 `%USERPROFILE%\Downloads\R91`。解压完成后，从含 `start-web.ps1` 和 `start-local-chain.ps1` 的那一级目录启动。
 
@@ -123,7 +123,7 @@ bash ./start-local-chain.sh
 
 ### 启动工作台与检查时间线
 
-1. 从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/tag/r91-r29-final) 下载工程包并完整解压。在有 `start-local-chain.sh` 的目录打开终端。Windows 先启动 Docker Desktop 和 Ubuntu-22.04 的 WSL 集成，再在 PowerShell 执行 `.\start-local-chain.ps1`。Linux 或 WSL 执行 `bash ./start-local-chain.sh`。
+1. 从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/tag/r91-r29-final-startup) 下载工程包并完整解压。在有 `start-local-chain.sh` 的目录打开终端。Windows 先启动 Docker Desktop 和 Ubuntu-22.04 的 WSL 集成，再在 PowerShell 执行 `.\start-local-chain.ps1`。Linux 或 WSL 执行 `bash ./start-local-chain.sh`。
 2. 打开终端打印的地址，默认端口为 `8793`，并确认页面顶部是「在线链上」。首次部署会预置一条四阶段演示记录。打开启动链接即可先看到这条记录，也可在「披露时间线」中查询 `1930918b0b0c45663e45656f7411193651a6c5c3af205bdba1df6b68191750f1`。
 
 ### 1 报告提交者签名登记
@@ -363,6 +363,7 @@ python3 -B -m unittest discover -s chain/local -p 'test_*.py'
 
 - `go: command not found`。先在 Linux 或 WSL 中安装 Go 1.18.10；若已解压至 `/usr/local/go`，可先执行 `export PATH="/usr/local/go/bin:$PATH"`（或写入 `~/.profile` / `~/.bashrc`），再确认 `go version` 可运行。
 - Windows 解压提示 `0x80010135` 或「路径太长」。点击「取消」，改用 `D:\R91` 等短目录重新完整解压。选「跳过」会漏掉随包的报告或复核记录。
+- 四个节点都已启动，但仍在检查披露合约。第一次部署需要等交易落块并核对回执。如果映射端口的回执查询超时，启动脚本会从节点内部只读查询同一笔交易。看到「正在从节点内部查询同一笔部署交易的回执」时，等终端打印工作台地址或下一条错误。如果仍需重试，从同一个工程目录重跑原命令，并保留同一个 `--instance` 值，这样脚本可以继续使用原交易记录。 [启动回执复验记录](evidence/workbench-r29-startup-readback.json)。
 - `build/audit-linux` 找不到。从源码下载的用户需要完成构建及复制命令，工程包用户需要完整解压。
 - 8787 端口在使用中。停掉之前启动的工作台，或运行 `bash ./run-web.sh --listen 127.0.0.1:8788`（Windows PowerShell 可运行 `.\start-web.ps1 --listen 127.0.0.1:8788`），然后打开对应地址；脚本不会自动结束占用端口的进程。DeepSeek 模式同样可在 Bash 启动命令末尾添加 `--listen` 参数。
 - 工作台重启后，旧页面会提示会话失效。点击「刷新工作台」后，可以重新查询当前已输入的披露编号并继续操作。

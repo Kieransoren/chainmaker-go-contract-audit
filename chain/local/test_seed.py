@@ -2,8 +2,9 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+import subprocess
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from network import json_bytes, put
 import seed
@@ -72,6 +73,54 @@ class TransactionRecovery(unittest.TestCase):
                 self.execute()
         self.assertEqual(["probe"], [call.args[2] for call in rpc.call_args_list])
         self.assertEqual(self.receipt, json.loads((self.folder / "step-last-response.json").read_bytes())["evidence"])
+
+
+class DeploymentReadback(unittest.TestCase):
+    def setUp(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.folder = Path(temporary.name)
+        self.entry = self.folder / "01-deploy.json"
+        self.contract = self.folder / "contract.7z"
+        self.contract.write_bytes(b"demo contract")
+        self.tx = "1" * 64
+        self.parameters = {"CONTRACT_BYTECODE": sha256(self.contract.read_bytes()).hexdigest(),
+                           "CONTRACT_NAME": sha256(seed.TARGET.encode()).hexdigest()}
+        self.record = {"method": "INIT_CONTRACT", "tx_id": self.tx, "parameter_sha256": self.parameters}
+        self.receipt = {"tx_id": self.tx, "execution_code": 0, "parameter_sha256": self.parameters,
+                        "contract_result": {}}
+        self.committed = (True, {"status": "COMMITTED_RESULT_OBSERVED", "evidence": self.receipt})
+
+    def execute(self, alternate):
+        return seed.transact(self.folder, Path("helper"), Path("config"), "01-deploy", "INIT_CONTRACT",
+                             contract=self.contract, deploy_probe=alternate)
+
+    def test_deploy_timeout_recovers_same_receipt_without_a_second_write(self):
+        alternate = Mock(return_value=self.committed)
+        timeout = subprocess.TimeoutExpired(["helper"], 80)
+        with patch("seed.secrets.token_hex", return_value=self.tx), patch("seed.acceptance", side_effect=timeout) as rpc:
+            self.assertEqual(self.receipt, self.execute(alternate))
+            self.assertEqual(self.receipt, self.execute(alternate))
+        alternate.assert_called_once_with(self.tx)
+        self.assertEqual(["deploy"], [call.args[2] for call in rpc.call_args_list])
+        self.assertEqual(self.receipt, json.loads(self.entry.read_bytes())["receipt"])
+
+    def test_resume_recovers_receipt_after_an_unknown_host_read(self):
+        put(self.entry, self.record)
+        alternate = Mock(return_value=self.committed)
+        with patch("seed.acceptance", return_value=(False, {"status": "COMMIT_UNKNOWN_NO_RETRY"})) as rpc:
+            self.assertEqual(self.receipt, self.execute(alternate))
+        alternate.assert_called_once_with(self.tx)
+        self.assertEqual(["probe"], [call.args[2] for call in rpc.call_args_list])
+
+    def test_absent_alternate_result_does_not_make_the_write_retryable(self):
+        put(self.entry, self.record)
+        alternate = Mock(return_value=(True, {"status": "TRANSACTION_NOT_FOUND"}))
+        with patch("seed.acceptance", return_value=(False, {"status": "COMMIT_UNKNOWN_NO_RETRY"})) as rpc:
+            with self.assertRaisesRegex(RuntimeError, self.tx):
+                self.execute(alternate)
+        self.assertEqual(["probe"], [call.args[2] for call in rpc.call_args_list])
+        self.assertEqual(self.record, json.loads(self.entry.read_bytes()))
 
 
 if __name__ == "__main__":

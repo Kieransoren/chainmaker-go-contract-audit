@@ -48,7 +48,8 @@ if [[ "$cached" == false || ! -x "$dest/chain-sdk-linux" ]]; then
     go_build "$root/bridge-source/chain-sdk" chain-sdk-linux 1 .
 fi
 if [[ "$cached" == false || ! -x "$dest/disclosure-acceptance-linux" ]]; then
-    go_build "$root/bridge-source/chain-sdk" disclosure-acceptance-linux 1 ./cmd/disclosure-acceptance
+    go_build "$root/bridge-source/chain-sdk" disclosure-acceptance-linux 1 \
+        -ldflags '-linkmode external -extldflags -static' ./cmd/disclosure-acceptance
 fi
 if [[ "$cached" == false || ! -x "$dest/chainmaker-cryptogen-linux" ]]; then
     tar -xzf "$root/chain/local/vendor/cryptogen-2.3.4-source.tar.gz" -C "$dir"

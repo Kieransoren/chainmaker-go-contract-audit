@@ -12,6 +12,7 @@ import shutil
 import socket
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import time
 
 import network
@@ -97,6 +98,38 @@ def ready(state):
         raise RuntimeError("四个节点尚未建立共识连接，或交易池未能随 Docker-Go VM 启动。请执行 logs 查看原因。")
 
 
+def node_deploy_receipt(state, helper, tx_id):
+    # Probe the same transaction from inside the first node's network namespace.
+    # Docker Desktop's published port can time out on the large deployment reply.
+    print("正在从节点内部查询同一笔部署交易的回执。", flush=True)
+    try:
+        node = capture(["docker", "compose", "-p", state.name, "-f", state / "compose.json", "ps", "-q", "node1"])
+        if not re.fullmatch(r"[a-f0-9]{12,64}", node):
+            raise RuntimeError("找不到当前实例的首节点。")
+        config = network.sdk_config(state, "client1", "127.0.0.1:12301")
+        credentials = Path(config["chain_client"]["user_sign_key_file_path"]).parent
+        with TemporaryDirectory(prefix="deployment-probe-", dir=state) as folder:
+            path = Path(folder) / "sdk.yml"
+            network.put(path, config)
+            mounts = [(state / "ca", state / "ca"), (credentials, credentials),
+                      (path, "/receipt-sdk.yml"), (helper, "/receipt-probe")]
+            # Create a separate read-only helper with a regular query account.
+            args = ["docker", "run", "--rm", "--pull=never", "--read-only", "--tmpfs", "/tmp:rw",
+                    "--workdir", "/tmp", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+                    "--user", f"{os.getuid()}:{os.getgid()}", "--network", f"container:{node}"]
+            for source, target in mounts:
+                args += ["--mount", f"type=bind,src={source},dst={target},readonly"]
+            args += ["--entrypoint", "/receipt-probe", network.NODE_IMAGE, "-allow-rpc",
+                     "-config", "/receipt-sdk.yml", "-mode", "probe", "-method", "INIT_CONTRACT",
+                     "-tx-id", tx_id]
+            observed, result = seed.call(args, timeout=30)
+            if observed and result.get("write_requests") == 0:
+                return observed, result
+    except (subprocess.SubprocessError, OSError, RuntimeError):
+        pass
+    return False, {"status": "NODE_RECEIPT_UNAVAILABLE"}
+
+
 def populate(state):
     bundled_contract = PROJECT / "chain/audit-disclosure-registry.7z"
     contract = bundled_contract if bundled_contract.is_file() else BUILD / bundled_contract.name
@@ -126,7 +159,9 @@ def populate(state):
                 network.put(state / f"sdk-{role}.yml", network.sdk_config(state, user, address))
 
     print("检查披露合约部署及演示交易。", flush=True)
-    return seed.populate(state, BUILD / "disclosure-acceptance-linux", BUILD / "chain-sdk-linux", PROJECT, contract)
+    helper = BUILD / "disclosure-acceptance-linux"
+    return seed.populate(state, helper, BUILD / "chain-sdk-linux", PROJECT, contract,
+                         deploy_probe=lambda tx_id: node_deploy_receipt(state, helper, tx_id))
 
 
 def deployment_state(base, instance):

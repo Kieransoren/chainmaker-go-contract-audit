@@ -4,6 +4,7 @@ import base64
 from hashlib import sha256
 import json
 import os
+from pathlib import Path
 import re
 import secrets
 import subprocess
@@ -28,7 +29,7 @@ def call(args, timeout=80, env=None):
     try:
         result = json.loads(proc.stdout)
     except ValueError:
-        raise RuntimeError(f"{args[0].name} 未返回 JSON（退出码 {proc.returncode}）。") from None
+        raise RuntimeError(f"{Path(args[0]).name} 未返回 JSON（退出码 {proc.returncode}）。") from None
     return proc.returncode == 0, result
 
 
@@ -59,7 +60,7 @@ def subject(helper, config):
     return value
 
 
-def transact(folder, helper, config, name, method, request=None, contract=None):
+def transact(folder, helper, config, name, method, request=None, contract=None, deploy_probe=None):
     entry = folder / f"{name}.json"
     previous = entry.is_file()
     saved = json.loads(entry.read_bytes()) if previous else {"method": method, "tx_id": secrets.token_hex(32)}
@@ -97,17 +98,41 @@ def transact(folder, helper, config, name, method, request=None, contract=None):
     put(entry, saved)
     tx_args = ["-tx-id", tx_id]
     probe_args = ["-method", method, *tx_args]
+
+    def read_receipt():
+        try:
+            observed, result = acceptance(helper, config, "probe", *probe_args)
+        except subprocess.TimeoutExpired:
+            if deploy_probe is None:
+                raise
+            observed, result = False, {"status": "DEPLOY_RECEIPT_TIMEOUT"}
+        if deploy_probe is None or (observed and (result.get("evidence") or
+                                                  result.get("status") == "TRANSACTION_NOT_FOUND")):
+            return observed, result
+        recovered, alternate = deploy_probe(tx_id)
+        if recovered and alternate.get("evidence"):
+            return recovered, alternate
+        # The alternate path only contributes confirmed receipts. An unknown or
+        # absent result from it cannot make a new submission eligible.
+        return False, alternate
+
     retryable = not previous
     if previous:
-        ok, result = acceptance(helper, config, "probe", *probe_args)
+        ok, result = read_receipt()
         retryable = ok and result.get("status") == "TRANSACTION_NOT_FOUND"
     if retryable:
-        ok, result = acceptance(helper, config, mode, *args, *tx_args)
-        if not result.get("evidence"):
-            # A response can be lost even after the transaction lands.
-            observed, probe = acceptance(helper, config, "probe", *probe_args)
-            if observed and probe.get("evidence"):
-                ok, result = observed, probe
+        try:
+            ok, result = acceptance(helper, config, mode, *args, *tx_args)
+        except subprocess.TimeoutExpired:
+            if deploy_probe is None:
+                raise
+            ok, result = deploy_probe(tx_id)
+        else:
+            if not result.get("evidence"):
+                # A response can be lost even after the transaction lands.
+                observed, probe = read_receipt()
+                if observed and probe.get("evidence"):
+                    ok, result = observed, probe
     receipt = result.get("evidence")
     if ok and receipt:
         put(folder / f"{name}-last-response.json", result)
@@ -170,7 +195,7 @@ def register_current_rules(journal, helper, admin, project, bridge, reporter):
     return current
 
 
-def populate(state, helper, bridge, project, contract):
+def populate(state, helper, bridge, project, contract, deploy_probe=None):
     journal = state / "transactions"
     journal.mkdir(exist_ok=True)
     # The checked-in package has a known digest. A source build is packed independently
@@ -182,7 +207,8 @@ def populate(state, helper, bridge, project, contract):
             ("ruleset_id", "ruleset_version", "rule_digest"))):
         raise RuntimeError("原报告、修复报告和规则绑定不符。")
     admin, reporter, maintainer = (state / f"sdk-{role}.yml" for role in ("admin", "reporter", "maintainer"))
-    deployment = transact(journal, helper, admin, "01-deploy", "INIT_CONTRACT", contract=contract)
+    deployment = transact(journal, helper, admin, "01-deploy", "INIT_CONTRACT",
+                          contract=contract, deploy_probe=deploy_probe)
     admin_id, reporter_id, maintainer_id = [subject(helper, config) for config in (admin, reporter, maintainer)]
     if len({admin_id, reporter_id, maintainer_id}) != 3:
         raise RuntimeError("演示需要三个独立签名账户。")
