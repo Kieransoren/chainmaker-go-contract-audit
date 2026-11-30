@@ -36,6 +36,7 @@ type Server struct {
 	LocalModel          audit.ModelConfig
 	managedModels       *managedModels
 	DeepSeekModel       audit.ModelConfig
+	savedDeepSeekModel  audit.ModelConfig // guarded by mu
 	RealLedger          audit.Ledger
 	ChainID             string
 	ChainContract       string
@@ -102,6 +103,60 @@ func (s *Server) EnableDeepSeek(key string) error {
 	s.DeepSeekModel = c
 	return nil
 }
+
+func (s *Server) currentDeepSeek() (audit.ModelConfig, string) {
+	s.mu.Lock()
+	saved := s.savedDeepSeekModel
+	s.mu.Unlock()
+	if saved.AllowLive {
+		return saved, "saved"
+	}
+	if s.DeepSeekModel.AllowLive {
+		return s.DeepSeekModel, "host"
+	}
+	return audit.ModelConfig{}, "none"
+}
+
+func webDeepSeekConfig(key string) (audit.ModelConfig, error) {
+	if len(key) > 512 || strings.IndexFunc(key, func(r rune) bool { return r <= ' ' || r > '~' }) >= 0 {
+		return audit.ModelConfig{}, errors.New("DEEPSEEK_KEY_INVALID")
+	}
+	return audit.DeepSeekConfig(key)
+}
+
+func (s *Server) deepSeekSettings(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodGet:
+	case http.MethodPost:
+		var request struct {
+			Key string `json:"key"`
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 4096)
+		if err := decode(r, &request); err != nil {
+			failure(w, http.StatusBadRequest, "DEEPSEEK_KEY_INVALID")
+			return
+		}
+		model, err := webDeepSeekConfig(strings.TrimSpace(request.Key))
+		if err != nil {
+			failure(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		s.mu.Lock()
+		s.savedDeepSeekModel = model
+		s.mu.Unlock()
+	case http.MethodDelete:
+		s.mu.Lock()
+		s.savedDeepSeekModel = audit.ModelConfig{}
+		s.mu.Unlock()
+	default:
+		w.Header().Set("Allow", "GET, POST, DELETE")
+		failure(w, http.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED")
+		return
+	}
+	_, source := s.currentDeepSeek()
+	send(w, http.StatusOK, map[string]string{"source": source})
+}
+
 func (s *Server) Handler() http.Handler { return http.HandlerFunc(s.handle) }
 func send(w http.ResponseWriter, status int, v interface{}) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -142,10 +197,11 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.URL.Path == "/" && r.Method == http.MethodGet {
 		_, readinessNotice := s.startupState()
+		_, deepseekSource := s.currentDeepSeek()
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'nonce-"+s.Token+"'; style-src 'nonce-"+s.Token+"'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		t := template.Must(template.New("page").Parse(page))
-		t.Execute(w, map[string]interface{}{"Token": s.Token, "LocalEnabled": s.LocalModel.AllowLive, "LocalModel": s.LocalModel.Model, "DeepSeekHostConfigured": s.DeepSeekModel.AllowLive, "ChainEnabled": s.RealLedger != nil, "ChainDisclosureEnabled": s.DisclosureChainID != "", "ChainSigningEnabled": len(s.OnlineSigners) == 3, "ChainContract": s.ChainContract, "ReadinessNotice": readinessNotice, "RuntimeVariant": presentation.RuntimeVariant, "ExamplesEnabled": s.ExamplesDir != "", "NativeProjectPicker": s.projectPicker != nil, "DisclosureEnabled": s.Disclosures != nil || s.LocalDisclosures != nil, "LocalDisclosureEnabled": s.LocalDisclosures != nil, "DemoDisclosureID": s.DemoDisclosureID, "MaxFiles": audit.MaxFiles, "MaxSourceKiB": audit.MaxBytes / 1024, "MaxChecksumKiB": audit.MaxChecksumBytes / 1024, "MaxGoLines": audit.MaxGoLines})
+		t.Execute(w, map[string]interface{}{"Token": s.Token, "LocalEnabled": s.LocalModel.AllowLive, "LocalModel": s.LocalModel.Model, "DeepSeekKeySource": deepseekSource, "ChainEnabled": s.RealLedger != nil, "ChainDisclosureEnabled": s.DisclosureChainID != "", "ChainSigningEnabled": len(s.OnlineSigners) == 3, "ChainContract": s.ChainContract, "ReadinessNotice": readinessNotice, "RuntimeVariant": presentation.RuntimeVariant, "ExamplesEnabled": s.ExamplesDir != "", "NativeProjectPicker": s.projectPicker != nil, "DisclosureEnabled": s.Disclosures != nil || s.LocalDisclosures != nil, "LocalDisclosureEnabled": s.LocalDisclosures != nil, "DemoDisclosureID": s.DemoDisclosureID, "MaxFiles": audit.MaxFiles, "MaxSourceKiB": audit.MaxBytes / 1024, "MaxChecksumKiB": audit.MaxChecksumBytes / 1024, "MaxGoLines": audit.MaxGoLines})
 		return
 	}
 	if r.URL.Path == "/health" && r.Method == http.MethodGet {
@@ -158,7 +214,7 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 			chain = "configured"
 		}
 		deepseek := "page-key-required"
-		if s.DeepSeekModel.AllowLive {
+		if model, _ := s.currentDeepSeek(); model.AllowLive {
 			deepseek = "configured"
 		}
 		connection, _ := s.startupState()
@@ -217,6 +273,10 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.URL.Path == "/api/local-model" && (r.Method == http.MethodGet || r.Method == http.MethodPost) {
 		s.localModelSelection(w, r)
+		return
+	}
+	if r.URL.Path == "/api/deepseek-key" {
+		s.deepSeekSettings(w, r)
 		return
 	}
 	if r.URL.Path == "/api/local-file-picker" && (r.Method == http.MethodGet || r.Method == http.MethodPost || r.Method == http.MethodDelete) {
@@ -591,15 +651,11 @@ func (s *Server) scan(w http.ResponseWriter, r *http.Request) {
 	case "local":
 		model = s.LocalModel
 	case "deepseek":
-		model = s.DeepSeekModel
+		model, _ = s.currentDeepSeek()
 		if deepseekKey != "" {
-			if len(deepseekKey) > 512 || strings.IndexFunc(deepseekKey, func(r rune) bool { return r <= ' ' || r > '~' }) >= 0 {
-				failure(w, http.StatusBadRequest, "DEEPSEEK_KEY_INVALID")
-				return
-			}
 			// Use an official-provider configuration local to this scan.
 			var err error
-			model, err = audit.DeepSeekConfig(deepseekKey)
+			model, err = webDeepSeekConfig(deepseekKey)
 			if err != nil {
 				failure(w, http.StatusBadRequest, "DEEPSEEK_KEY_INVALID")
 				return

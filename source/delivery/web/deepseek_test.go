@@ -60,7 +60,7 @@ func TestDeepSeekPageKeyIsScopedToTheScan(t *testing.T) {
 		return raw
 	}
 	home := request("GET", "/", "", 200)
-	if !strings.Contains(home, `id="deepseek-key" type="password"`) || !strings.Contains(home, `data-host-configured="false"`) {
+	if !strings.Contains(home, `id="deepseek-key" type="password"`) || !strings.Contains(home, `data-key-source="none"`) {
 		t.Fatal("normal launch must provide a masked page credential field")
 	}
 	input := func(key string) string {
@@ -113,6 +113,38 @@ func TestDeepSeekPageKeyIsScopedToTheScan(t *testing.T) {
 	if got := request("POST", "/api/scans", input(""), 400); !strings.Contains(got, "DEEPSEEK_KEY_REQUIRED") {
 		t.Fatal("the backend retained a page credential for future scans")
 	}
+	for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodDelete} {
+		r := httptest.NewRequest(method, "http://127.0.0.1:8080/api/deepseek-key", nil)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != http.StatusForbidden {
+			t.Fatal("DeepSeek settings were accessible without a workbench session")
+		}
+	}
+	if got := request("POST", "/api/deepseek-key", `{"key":"`+firstKey+`"}`, 200); !strings.Contains(got, `"source":"saved"`) {
+		t.Fatal("could not save the credential for workbench reuse")
+	}
+	if got := request("GET", "/", "", 200); !strings.Contains(got, `value="deepseek" selected`) || !strings.Contains(got, `data-key-source="saved"`) {
+		t.Fatal("new page did not select the saved DeepSeek configuration")
+	}
+	request("POST", "/api/deepseek-key", `{"key":"bad key with spaces"}`, 400)
+	for i := 0; i < 2; i++ {
+		if got := wait(submit("")); !strings.Contains(got, `"provider":"deepseek-official"`) || strings.Contains(got, "MODEL_HTTP_401") {
+			t.Fatal("scan without a key did not reuse the saved credential")
+		}
+	}
+	if len(authorizations) < 2 {
+		t.Fatal("scans did not reach the model provider")
+	}
+	for len(authorizations) > 0 {
+		if <-authorizations != "Bearer "+firstKey {
+			t.Fatal("unexpected credential used after saving")
+		}
+	}
+	if got := request("DELETE", "/api/deepseek-key", "", 200); !strings.Contains(got, `"source":"none"`) {
+		t.Fatal("clearing the saved credential did not restore the unconfigured state")
+	}
+	request("POST", "/api/scans", input(""), 400)
 	if err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() {
 			return err

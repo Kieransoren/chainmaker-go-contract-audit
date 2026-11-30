@@ -304,12 +304,12 @@ r23 交付包的 `evidence/workbench-r23.json` 记录了三个身份的本地披
 ---------------------------
 
 1. 在 [DeepSeek 开放平台](https://platform.deepseek.com/api_keys) 申请自己的 API Key。按常规方式启动工作台，在线链上和离线演练均可使用 DeepSeek。
-2. 在「新建审计 → 分析方式」选择「AI 辅助完整审计 · DeepSeek 官方 API」，在密码输入框粘贴 Key。可以用 `registry-open` 样例试用。
+2. 在「新建审计 → 分析方式」选择「AI 辅助完整审计 · DeepSeek 官方 API」，在密码框中粘贴 Key，再点「保存 Key」。可以用 `registry-open` 样例试用。
 3. 点击「开始扫描」。本次源码和策略会发往 DeepSeek 官方接口，费用记在该 Key 所属账户。扫描完成后可在报告里查看模型状态和用量。请选择有权发送的源码。 [DeepSeek 接口说明](https://api-docs.deepseek.com/)
 
-页面输入的 Key 仅用于当前页面发起的 DeepSeek 扫描，刷新或切换分析方式会清空输入。工作台不会把 Key 写入报告、检查点或浏览器存储。需要离线分析时，直接在页面选「仅静态规则」或「本地 AI 辅助审计」。
+Key 保存在当前工作台进程的内存中。刷新或打开这个工作台的新窗口时，会自动选择 DeepSeek，密码框保持空白。切换为其他分析方式后仍可切回 DeepSeek。要更换 Key，输入新值后重新保存。要停止复用，点「清除已保存的 Key」。退出工作台进程后，下次启动需要重新填写。需要离线分析时，在页面选择「仅静态规则」或「本地 AI 辅助审计」。
 
-仍可用 Bash 为本次工作台服务配置 Key。以该方式启动时，页面的密码框留空即使用启动时的 Key。
+仍可用 Bash 为工作台配置 Key。以该方式启动时，工作台使用启动时的 Key，除非在页面保存了另一个 Key。清除页面保存的 Key 后会恢复启动时的配置。
 
 ```bash
 read -rsp 'DeepSeek API Key: ' deepseek_key

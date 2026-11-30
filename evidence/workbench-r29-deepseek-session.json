@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "shared_server_state": true,
+  "second_tab_real_scan": true,
+  "reload": true,
+  "switch_and_return": true,
+  "clear_across_tabs": true,
+  "new_tab_off_after_clear": true,
+  "password_not_in_html_or_browser_storage": true,
+  "provider": "simulated"
+}

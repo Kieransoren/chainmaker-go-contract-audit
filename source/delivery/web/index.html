@@ -151,12 +151,17 @@ func example() int64 {
  <option value="mock">离线流程演示（mock，非真实 AI）</option>
  <option value="gguf">本地 AI 辅助审计</option>
  {{if .LocalEnabled}}<option value="local">已配置的本地模型服务 · {{.LocalModel}}</option>{{end}}
- <option value="deepseek" {{if .DeepSeekHostConfigured}}selected{{end}}>AI 辅助完整审计 · DeepSeek 官方 API（按量计费）</option>
+ <option value="deepseek" {{if ne .DeepSeekKeySource "none"}}selected{{end}}>AI 辅助完整审计 · DeepSeek 官方 API（按量计费）</option>
 </select>
-<div id="deepseek-panel" data-host-configured="{{.DeepSeekHostConfigured}}" hidden>
+<div id="deepseek-panel" data-key-source="{{.DeepSeekKeySource}}" hidden>
  <label for="deepseek-key">DeepSeek API Key</label>
  <input id="deepseek-key" type="password" autocomplete="off" maxlength="512" spellcheck="false" aria-describedby="deepseek-help">
- <p id="deepseek-help" class="muted">{{if .DeepSeekHostConfigured}}留空使用启动时配置的 Key。{{end}}页面输入的 Key 在刷新或切换分析方式后清空。开始扫描会将本次源码和策略发送给 DeepSeek 官方接口，按用量计费。</p>
+ <div class="actions">
+  <button id="deepseek-save" class="secondary" type="button">保存 Key</button>
+  <button id="deepseek-clear" class="secondary" type="button" hidden>清除已保存的 Key</button>
+ </div>
+ <p id="deepseek-settings-status" class="muted" role="status"></p>
+ <p id="deepseek-help" class="muted">Key 保存到本次工作台运行结束，刷新和新开窗口可继续使用。开始扫描会将本次源码和策略发送给 DeepSeek 官方接口，按用量计费。</p>
 </div>
 <div id="gguf-panel" hidden>
  <div class="actions"><button id="gguf-pick" class="secondary" type="button" disabled>选择本地模型文件…</button></div>
@@ -1157,13 +1162,14 @@ const scanErrorText={
  SCAN_PARENT_UNAVAILABLE:'找不到或无法读取修复前报告。请从披露时间线重新发起复扫，或清空该字段后发起独立扫描。',
  SCAN_POLICY_JSON_INVALID:'audit-policy.json 的 JSON 语法无效。请修正文件，在页面重新选择源码后重试。',
  INPUT_OR_ANALYSIS_FAILED:'请核对 Go 源码、策略字段和所选恢复记录，再重试扫描。',
- DEEPSEEK_KEY_REQUIRED:'请先输入 DeepSeek API Key。',
+ DEEPSEEK_KEY_REQUIRED:'请先输入并保存 DeepSeek API Key。',
  DEEPSEEK_KEY_INVALID:'API Key 格式无效，请重新复制完整的 Key。',
+ SAVE_DEEPSEEK_KEY_FIRST:'请先点击「保存 Key」，再开始扫描。',
  LIVE_MODEL_DISABLED:'本机未启用所选模型。请检查模型配置，或选择「仅静态规则」。',
  WORKER_BUSY:'当前扫描任务较多，请等待已有任务结束后重试。'
 };
 const deepseekScanErrorText={
- MODEL_HTTP_401:'DeepSeek 未接受当前 API Key，请检查后重新输入。',
+ MODEL_HTTP_401:'DeepSeek 未接受当前 API Key，请检查后重新保存。',
  MODEL_HTTP_402:'DeepSeek 账户余额不足，请检查账户后重试。',
  MODEL_HTTP_429:'DeepSeek 请求达到限额，请稍后重试。'
 };
@@ -1394,9 +1400,41 @@ async function refreshGGUF() {
  try { showGGUFState(await api('/api/local-model')); }
  catch (error) { $('gguf-status').textContent=ggufErrors[error.message] || error.message; }
 }
+const deepseekKeySourceText={
+ none:'尚未配置 Key。',
+ host:'正在使用启动时配置的 Key。',
+ saved:'已保存 Key。刷新的页面和新窗口会自动选择 DeepSeek。'
+};
+let deepseekSettingsBusy=false;
+function showDeepSeekSettings(source) {
+ $('deepseek-panel').dataset.keySource=source;
+ $('deepseek-clear').hidden=source!=='saved';
+ $('deepseek-settings-status').textContent=deepseekKeySourceText[source];
+}
+async function updateDeepSeekSettings(method='GET') {
+ if (deepseekSettingsBusy) return;
+ const input=$('deepseek-key');
+ const save=$('deepseek-save');
+ const clear=$('deepseek-clear');
+ const key=method==='POST'?input.value.trim():'';
+ deepseekSettingsBusy=true;
+ save.disabled=clear.disabled=true;
+ if (method!=='GET') input.disabled=true;
+ try {
+  const {source}=await api('/api/deepseek-key',method,method==='POST'?{key}:undefined);
+  if (method!=='GET') input.value='';
+  showDeepSeekSettings(source);
+ } catch (error) {
+  $('deepseek-settings-status').textContent=scanErrorText[error.message]||'无法读取或更新 DeepSeek 配置，请重试。';
+ } finally {
+  deepseekSettingsBusy=false;
+  save.disabled=clear.disabled=input.disabled=false;
+ }
+}
 function syncAnalysisPanels() {
  $('deepseek-panel').hidden=$('ai').value!=='deepseek';
  if ($('deepseek-panel').hidden) $('deepseek-key').value='';
+ else updateDeepSeekSettings();
  $('gguf-panel').hidden=$('ai').value!=='gguf';
  if (!$('gguf-panel').hidden) refreshGGUF();
  else clearTimeout(ggufTimer);
@@ -1412,6 +1450,10 @@ async function selectGGUF(file) {
 }
 $('ai').addEventListener('change',syncAnalysisPanels);
 window.addEventListener('pagehide',()=>$('deepseek-key').value='');
+window.addEventListener('focus',()=>{if ($('ai').value==='deepseek') updateDeepSeekSettings();});
+$('deepseek-save').onclick=()=>updateDeepSeekSettings('POST');
+$('deepseek-clear').onclick=()=>updateDeepSeekSettings('DELETE');
+showDeepSeekSettings($('deepseek-panel').dataset.keySource);
 $('gguf-pick').onclick=()=>selectGGUF('');
 $('gguf-load').onclick=()=>selectGGUF($('gguf-file').value);
 syncAnalysisPanels();
@@ -1459,16 +1501,15 @@ $('scanform').onsubmit=async e=>{
   if(recoveryMode==='create'&&!checkpointID){checkpointID=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');$('checkpointid').value=checkpointID}
   if(recoveryMode!=='off'&&!/^[a-f0-9]{32}$/.test(checkpointID))throw new Error('恢复编号应为32位小写十六进制字符');
   const ai=$('ai').value;
-  const deepseekKey=ai==='deepseek'?$('deepseek-key').value.trim():'';
-  if (ai==='deepseek' && !deepseekKey && $('deepseek-panel').dataset.hostConfigured!=='true') {
-   $('deepseek-key').focus();
-   throw new Error('DEEPSEEK_KEY_REQUIRED');
+  if (ai==='deepseek' && $('deepseek-key').value.trim()) {
+   $('deepseek-save').focus();
+   throw new Error('SAVE_DEEPSEEK_KEY_FIRST');
   }
   if (ai==='gguf' && (ggufState.state!=='READY' || ggufState.active_scan)) {
    await refreshGGUF();
    if (ggufState.state!=='READY' || ggufState.active_scan) throw new Error(ggufErrors.LOCAL_MODEL_NOT_READY_OR_BUSY);
   }
-  const q=await api('/api/scans','POST',{project:$('project').value,version:$('version').value,parent:$('parent').value,mode:'audit',ai,files,checkpoint_id:recoveryMode==='off'?'':checkpointID,resume_checkpoint:recoveryMode==='resume',...(deepseekKey?{deepseek_key:deepseekKey}:{})});
+  const q=await api('/api/scans','POST',{project:$('project').value,version:$('version').value,parent:$('parent').value,mode:'audit',ai,files,checkpoint_id:recoveryMode==='off'?'':checkpointID,resume_checkpoint:recoveryMode==='resume'});
   if (ai==='gguf') refreshGGUF();
   $('status').textContent='审计任务已创建，正在处理源码与报告…';
   for(let i=0;i<720;i++){
@@ -1494,7 +1535,13 @@ $('scanform').onsubmit=async e=>{
    }
   }
   throw new Error('查询超时，请刷新历史');
- }catch(e){$('status').textContent='未完成：'+(scanErrorText[e.message]||ggufErrors[e.message]||e.message)}
+ }catch(e){
+  if(e.message==='DEEPSEEK_KEY_REQUIRED'){
+   updateDeepSeekSettings();
+   $('deepseek-key').focus();
+  }
+  $('status').textContent='未完成：'+(scanErrorText[e.message]||ggufErrors[e.message]||e.message);
+ }
  finally{$('scanbtn').disabled=false;$('cancel-repair-scan').disabled=false}
 };
 $('refresh').onclick=()=>refreshHistory().catch(e=>$('status').textContent=e.message);
