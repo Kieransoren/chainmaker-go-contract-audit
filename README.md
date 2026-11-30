@@ -8,7 +8,7 @@ R91 是一个面向长安链 Docker-Go 合约的源码审计原型。它面向�
 
 工作台还提供本地披露演练。报告提交者登记风险，维护方关联复扫报告，披露管理员记录公开说明。原报告和修复后报告可从同一条时间线打开。
 
-页面顶部的「存证与披露」可切换「离线演练」和「在线链上」。离线使用本地账本，在线通过长安链 SDK 查询链上时间线和核验报告摘要。「分析方式」仍可独立选择静态规则、本地模型或已配置的 DeepSeek。
+页面顶部的「存证与披露」可切换「离线演练」和「在线链上」。离线使用本地账本，在线通过长安链 SDK 查询链上时间线和核验报告摘要。「分析方式」可独立选择静态规则、本地模型，或在页面填写自己的 API Key 调用 DeepSeek。
 
 要在自己的电脑上演示链上时间线，从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/latest) 下载工程包 ZIP，解压后按下文启动四节点测试链。工程包已包含编译产物，无需安装 Go。详见 [本地部署步骤](#在自己电脑上部署四节点测试链)。
 
@@ -303,7 +303,13 @@ r23 交付包的 `evidence/workbench-r23.json` 记录了三个身份的本地披
 使用自己的 DeepSeek API Key
 ---------------------------
 
-在 [DeepSeek 开放平台](https://platform.deepseek.com/api_keys) 申请自己的 API Key。若离线工作台正在运行，先到它的终端按 `Ctrl+C` 停止。然后在项目根目录的 Bash 中运行以下命令。Key 在终端隐藏输入，只传给本次启动的服务。
+1. 在 [DeepSeek 开放平台](https://platform.deepseek.com/api_keys) 申请自己的 API Key。按常规方式启动工作台，在线链上和离线演练均可使用 DeepSeek。
+2. 在「新建审计 → 分析方式」选择「AI 辅助完整审计 · DeepSeek 官方 API」，在密码输入框粘贴 Key。可以用 `registry-open` 样例试用。
+3. 点击「开始扫描」。本次源码和策略会发往 DeepSeek 官方接口，费用记在该 Key 所属账户。扫描完成后可在报告里查看模型状态和用量。请选择有权发送的源码。 [DeepSeek 接口说明](https://api-docs.deepseek.com/)
+
+页面输入的 Key 仅用于当前页面发起的 DeepSeek 扫描，刷新或切换分析方式会清空输入。工作台不会把 Key 写入报告、检查点或浏览器存储。需要离线分析时，直接在页面选「仅静态规则」或「本地 AI 辅助审计」。
+
+仍可用 Bash 为本次工作台服务配置 Key。以该方式启动时，页面的密码框留空即使用启动时的 Key。
 
 ```bash
 read -rsp 'DeepSeek API Key: ' deepseek_key
@@ -311,10 +317,6 @@ printf '\n'
 AUDIT_DEEPSEEK_KEY="$deepseek_key" bash ./run-web.sh --deepseek
 unset deepseek_key
 ```
-
-打开工作台后，「分析方式」会选中「AI 辅助完整审计 · DeepSeek 官方 API」。可用上面的 `registry-open` 四个文件试用。点「开始扫描」后，所选源码和策略会发往 DeepSeek 官方接口，费用记在该 Key 所属账户。只选有权发送的源码，Key 留在本机终端即可。
-
-只想做离线演示时可以选「仅静态规则」。想恢复离线启动，则停止当前服务后执行 `bash ./run-web.sh`。出现 `DEEPSEEK_KEY_REQUIRED` 时，重新输入 Key 并启动。 [DeepSeek 接口说明](https://api-docs.deepseek.com/)。
 
 在页面上选择本地模型
 ------------------

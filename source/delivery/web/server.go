@@ -70,6 +70,7 @@ type ScanInput struct {
 	Parent           string `json:"parent"`
 	Mode             string `json:"mode"`
 	AI               string `json:"ai"`
+	DeepSeekKey      string `json:"deepseek_key,omitempty"`
 	Files            []struct {
 		Path string `json:"path"`
 		Text string `json:"text"`
@@ -144,7 +145,7 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'nonce-"+s.Token+"'; style-src 'nonce-"+s.Token+"'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		t := template.Must(template.New("page").Parse(page))
-		t.Execute(w, map[string]interface{}{"Token": s.Token, "LocalEnabled": s.LocalModel.AllowLive, "LocalModel": s.LocalModel.Model, "DeepSeekEnabled": s.DeepSeekModel.AllowLive, "ChainEnabled": s.RealLedger != nil, "ChainDisclosureEnabled": s.DisclosureChainID != "", "ChainSigningEnabled": len(s.OnlineSigners) == 3, "ChainContract": s.ChainContract, "ReadinessNotice": readinessNotice, "RuntimeVariant": presentation.RuntimeVariant, "ExamplesEnabled": s.ExamplesDir != "", "NativeProjectPicker": s.projectPicker != nil, "DisclosureEnabled": s.Disclosures != nil || s.LocalDisclosures != nil, "LocalDisclosureEnabled": s.LocalDisclosures != nil, "DemoDisclosureID": s.DemoDisclosureID, "MaxFiles": audit.MaxFiles, "MaxSourceKiB": audit.MaxBytes / 1024, "MaxChecksumKiB": audit.MaxChecksumBytes / 1024, "MaxGoLines": audit.MaxGoLines})
+		t.Execute(w, map[string]interface{}{"Token": s.Token, "LocalEnabled": s.LocalModel.AllowLive, "LocalModel": s.LocalModel.Model, "DeepSeekHostConfigured": s.DeepSeekModel.AllowLive, "ChainEnabled": s.RealLedger != nil, "ChainDisclosureEnabled": s.DisclosureChainID != "", "ChainSigningEnabled": len(s.OnlineSigners) == 3, "ChainContract": s.ChainContract, "ReadinessNotice": readinessNotice, "RuntimeVariant": presentation.RuntimeVariant, "ExamplesEnabled": s.ExamplesDir != "", "NativeProjectPicker": s.projectPicker != nil, "DisclosureEnabled": s.Disclosures != nil || s.LocalDisclosures != nil, "LocalDisclosureEnabled": s.LocalDisclosures != nil, "DemoDisclosureID": s.DemoDisclosureID, "MaxFiles": audit.MaxFiles, "MaxSourceKiB": audit.MaxBytes / 1024, "MaxChecksumKiB": audit.MaxChecksumBytes / 1024, "MaxGoLines": audit.MaxGoLines})
 		return
 	}
 	if r.URL.Path == "/health" && r.Method == http.MethodGet {
@@ -156,7 +157,7 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		if s.RealLedger != nil {
 			chain = "configured"
 		}
-		deepseek := "disabled"
+		deepseek := "page-key-required"
 		if s.DeepSeekModel.AllowLive {
 			deepseek = "configured"
 		}
@@ -531,11 +532,13 @@ func (s *Server) scan(w http.ResponseWriter, r *http.Request) {
 		failure(w, 400, "INVALID_JSON_OR_BODY_LIMIT")
 		return
 	}
+	deepseekKey := strings.TrimSpace(q.DeepSeekKey)
+	q.DeepSeekKey = ""
 	if len(q.Files) == 0 || len(q.Files) > audit.MaxFiles+4 || q.Project == "" || len(q.Project) > 128 || len(q.Version) > 64 {
 		failure(w, 400, "INPUT_LIMIT")
 		return
 	}
-	if q.AI != "off" && q.AI != "mock" && !(q.AI == "local" && s.LocalModel.AllowLive) && !(q.AI == "deepseek" && s.DeepSeekModel.AllowLive) && !(q.AI == "gguf" && s.managedModels != nil) {
+	if q.AI != "off" && q.AI != "mock" && q.AI != "deepseek" && !(q.AI == "local" && s.LocalModel.AllowLive) && !(q.AI == "gguf" && s.managedModels != nil) {
 		failure(w, 403, "LIVE_MODEL_DISABLED")
 		return
 	}
@@ -589,6 +592,23 @@ func (s *Server) scan(w http.ResponseWriter, r *http.Request) {
 		model = s.LocalModel
 	case "deepseek":
 		model = s.DeepSeekModel
+		if deepseekKey != "" {
+			if len(deepseekKey) > 512 || strings.IndexFunc(deepseekKey, func(r rune) bool { return r <= ' ' || r > '~' }) >= 0 {
+				failure(w, http.StatusBadRequest, "DEEPSEEK_KEY_INVALID")
+				return
+			}
+			// Use an official-provider configuration local to this scan.
+			var err error
+			model, err = audit.DeepSeekConfig(deepseekKey)
+			if err != nil {
+				failure(w, http.StatusBadRequest, "DEEPSEEK_KEY_INVALID")
+				return
+			}
+		}
+		if !model.AllowLive {
+			failure(w, http.StatusBadRequest, "DEEPSEEK_KEY_REQUIRED")
+			return
+		}
 	case "gguf":
 		var release func()
 		model, release = s.managedModels.acquire()

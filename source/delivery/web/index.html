@@ -99,7 +99,7 @@
 }
 </style></head><body>
 <header><small>BYNS / CHAINMAKER GO · {{.RuntimeVariant}}</small><h1>合约审计工作台</h1><p>源码证据 · 风险预警 · 报告完整性核验</p></header>
-<main><div class="ribbon">{{if .DeepSeekEnabled}}<b>规则 + AI 审计开发版</b>　DeepSeek 官方 API 已配置；选择该项后发送本次源码并计费。{{if .LocalEnabled}} 本地模型 {{.LocalModel}} 也可选。{{end}}{{else}}{{if .LocalEnabled}}<b>本地 AI 开发版</b>　模型 {{.LocalModel}} 在本机运行。{{else}}<b>规则与本地模型</b>　可选本地 AI、静态规则或 mock 演示。{{end}}{{end}}</div>
+<main>{{if .LocalEnabled}}<div class="ribbon">已配置本地模型服务 {{.LocalModel}}</div>{{end}}
 <div class="ribbon ledger-controls">
  <label for="ledger-mode">存证与披露</label>
  <select id="ledger-mode" data-chain-contract="{{.ChainContract}}" aria-describedby="ledger-mode-status">
@@ -145,7 +145,19 @@ func example() int64 {
 }</textarea></div>
 <div class="muted"><p id="scanfilesummary" role="status" aria-live="polite">请先选择要扫描的源码。</p><ul id="scanfilelist" aria-label="即将扫描的文件" hidden></ul></div>
 <p class="muted">最多 {{.MaxFiles}} 个 Go 文件、{{.MaxGoLines}} 行。源码、go.mod、go.work 和策略合计限 {{.MaxSourceKiB}} KiB，go.sum 另计 {{.MaxChecksumKiB}} KiB。</p>
-<label for="ai">分析方式</label><select id="ai"><option value="off">仅静态规则</option><option value="mock">离线流程演示（mock，非真实 AI）</option><option value="gguf">本地 AI 辅助审计</option></select>
+<label for="ai">分析方式</label>
+<select id="ai">
+ <option value="off">仅静态规则</option>
+ <option value="mock">离线流程演示（mock，非真实 AI）</option>
+ <option value="gguf">本地 AI 辅助审计</option>
+ {{if .LocalEnabled}}<option value="local">已配置的本地模型服务 · {{.LocalModel}}</option>{{end}}
+ <option value="deepseek" {{if .DeepSeekHostConfigured}}selected{{end}}>AI 辅助完整审计 · DeepSeek 官方 API（按量计费）</option>
+</select>
+<div id="deepseek-panel" data-host-configured="{{.DeepSeekHostConfigured}}" hidden>
+ <label for="deepseek-key">DeepSeek API Key</label>
+ <input id="deepseek-key" type="password" autocomplete="off" maxlength="512" spellcheck="false" aria-describedby="deepseek-help">
+ <p id="deepseek-help" class="muted">{{if .DeepSeekHostConfigured}}留空使用启动时配置的 Key。{{end}}页面输入的 Key 在刷新或切换分析方式后清空。开始扫描会将本次源码和策略发送给 DeepSeek 官方接口，按用量计费。</p>
+</div>
 <div id="gguf-panel" hidden>
  <div class="actions"><button id="gguf-pick" class="secondary" type="button" disabled>选择本地模型文件…</button></div>
  <div id="gguf-project" hidden>
@@ -239,8 +251,6 @@ function recoveryNotice(report){
  return message;
 }
 function displayTime(value){let d=new Date(value);return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d).replaceAll('/','-')+' 北京时间'}
-{{if .LocalEnabled}}const localOption=document.createElement('option');localOption.value='local';localOption.textContent='已配置的本地模型服务 · {{.LocalModel}}';$('ai').prepend(localOption);$('ai').value='off';{{end}}
-{{if .DeepSeekEnabled}}const deepseekOption=document.createElement('option');deepseekOption.value='deepseek';deepseekOption.textContent='AI 辅助完整审计 · DeepSeek 官方 API（按量计费）';$('ai').prepend(deepseekOption);$('ai').value='deepseek';let cloudNote=node('p','选择 DeepSeek 将向官方服务发送本次源码和策略，按 token 计费；AI 建议仍需复核。','muted');$('ai').after(cloudNote);{{end}}
 async function api(path,method='GET',data,signal){let r=await fetch(path,{method,signal,headers:{'X-Audit-Token':token,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});let b=await r.json();if(!r.ok){if(b.error==='SESSION_REQUIRED') $('session-expired').hidden=false;const error=new Error(b.error||'请求失败');error.job=b.job;error.relatedReport=b.related_report_id;throw error}return b}
 $('reload-session').onclick=()=>{
  const url=new URL(location.href);
@@ -1147,8 +1157,15 @@ const scanErrorText={
  SCAN_PARENT_UNAVAILABLE:'找不到或无法读取修复前报告。请从披露时间线重新发起复扫，或清空该字段后发起独立扫描。',
  SCAN_POLICY_JSON_INVALID:'audit-policy.json 的 JSON 语法无效。请修正文件，在页面重新选择源码后重试。',
  INPUT_OR_ANALYSIS_FAILED:'请核对 Go 源码、策略字段和所选恢复记录，再重试扫描。',
+ DEEPSEEK_KEY_REQUIRED:'请先输入 DeepSeek API Key。',
+ DEEPSEEK_KEY_INVALID:'API Key 格式无效，请重新复制完整的 Key。',
  LIVE_MODEL_DISABLED:'本机未启用所选模型。请检查模型配置，或选择「仅静态规则」。',
  WORKER_BUSY:'当前扫描任务较多，请等待已有任务结束后重试。'
+};
+const deepseekScanErrorText={
+ MODEL_HTTP_401:'DeepSeek 未接受当前 API Key，请检查后重新输入。',
+ MODEL_HTTP_402:'DeepSeek 账户余额不足，请检查账户后重试。',
+ MODEL_HTTP_429:'DeepSeek 请求达到限额，请稍后重试。'
 };
 let folderSelection = 0;
 let pickedReportFile, pickedVerifySources=[];
@@ -1377,7 +1394,9 @@ async function refreshGGUF() {
  try { showGGUFState(await api('/api/local-model')); }
  catch (error) { $('gguf-status').textContent=ggufErrors[error.message] || error.message; }
 }
-function showGGUFPanel() {
+function syncAnalysisPanels() {
+ $('deepseek-panel').hidden=$('ai').value!=='deepseek';
+ if ($('deepseek-panel').hidden) $('deepseek-key').value='';
  $('gguf-panel').hidden=$('ai').value!=='gguf';
  if (!$('gguf-panel').hidden) refreshGGUF();
  else clearTimeout(ggufTimer);
@@ -1391,10 +1410,11 @@ async function selectGGUF(file) {
   $('gguf-status').textContent=ggufErrors[error.message]||error.message;
  }
 }
-$('ai').addEventListener('change',showGGUFPanel);
+$('ai').addEventListener('change',syncAnalysisPanels);
+window.addEventListener('pagehide',()=>$('deepseek-key').value='');
 $('gguf-pick').onclick=()=>selectGGUF('');
 $('gguf-load').onclick=()=>selectGGUF($('gguf-file').value);
-showGGUFPanel();
+syncAnalysisPanels();
 
 $('inputmode').onchange = () => {
  if(localPick?.forScan&&$('inputmode').value!=='computer') stopLocalPick();
@@ -1439,11 +1459,16 @@ $('scanform').onsubmit=async e=>{
   if(recoveryMode==='create'&&!checkpointID){checkpointID=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');$('checkpointid').value=checkpointID}
   if(recoveryMode!=='off'&&!/^[a-f0-9]{32}$/.test(checkpointID))throw new Error('恢复编号应为32位小写十六进制字符');
   const ai=$('ai').value;
+  const deepseekKey=ai==='deepseek'?$('deepseek-key').value.trim():'';
+  if (ai==='deepseek' && !deepseekKey && $('deepseek-panel').dataset.hostConfigured!=='true') {
+   $('deepseek-key').focus();
+   throw new Error('DEEPSEEK_KEY_REQUIRED');
+  }
   if (ai==='gguf' && (ggufState.state!=='READY' || ggufState.active_scan)) {
    await refreshGGUF();
    if (ggufState.state!=='READY' || ggufState.active_scan) throw new Error(ggufErrors.LOCAL_MODEL_NOT_READY_OR_BUSY);
   }
-  const q=await api('/api/scans','POST',{project:$('project').value,version:$('version').value,parent:$('parent').value,mode:'audit',ai,files,checkpoint_id:recoveryMode==='off'?'':checkpointID,resume_checkpoint:recoveryMode==='resume'});
+  const q=await api('/api/scans','POST',{project:$('project').value,version:$('version').value,parent:$('parent').value,mode:'audit',ai,files,checkpoint_id:recoveryMode==='off'?'':checkpointID,resume_checkpoint:recoveryMode==='resume',...(deepseekKey?{deepseek_key:deepseekKey}:{})});
   if (ai==='gguf') refreshGGUF();
   $('status').textContent='审计任务已创建，正在处理源码与报告…';
   for(let i=0;i<720;i++){
@@ -1456,8 +1481,11 @@ $('scanform').onsubmit=async e=>{
     const selected=current?.report_id===job.report_id?current:null;
     const partial=selected&&(selected.ai_status==='FAILED'||selected.analysis_status==='PARTIAL');
     const recoveryWarning=selected&&recoveryNotice(selected);
+    const providerError=ai==='deepseek'&&selected?.quality?.calls?.find(call=>deepseekScanErrorText[call.error]);
     if(recoveryWarning){
      $('status').textContent=recoveryWarning+(checkpointID?' 恢复编号 '+checkpointID+'。':'');
+    }else if(providerError){
+     $('status').textContent='已保存报告。'+deepseekScanErrorText[providerError.error];
     }else{
      $('status').textContent=job.warning?'原始报告已保存；阅读版暂不可用，请重试导出。':partial?'报告已生成；存在未完成分析或证据被拒绝，请查看诊断。':'报告已生成；请复核候选与覆盖边界。';
     }
@@ -1886,7 +1914,7 @@ async function loadRepairExample(button,timeline,status){
     if(!(await loadProjectFolder())) throw new Error('修复示例目录暂不可用。');
     $('version').value='v2';
     $('ai').value='off';
-    showGGUFPanel();
+    syncAnalysisPanels();
     $('recoverymode').value='off';
     $('status').textContent='正在使用工程样例复扫 · '+folder;
     $('scanform').requestSubmit();

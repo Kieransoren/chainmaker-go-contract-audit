@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "run": "fixture",
+  "default": "off",
+  "password_input": true,
+  "blank_key": true,
+  "key_cleared_on_mode_change_and_reload": true,
+  "static_scan": true,
+  "simulated_provider_200": true,
+  "simulated_provider_401": true,
+  "provider_calls_billed": 0,
+  "no_browser_storage_or_visible_text": true
+}
