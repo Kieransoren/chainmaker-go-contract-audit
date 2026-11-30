@@ -12,6 +12,8 @@ R91 是一个面向长安链 Docker-Go 合约的源码审计原型。它面向�
 
 要在自己的电脑上演示链上时间线，从 [GitHub Releases](https://github.com/Kieransoren/chainmaker-go-contract-audit/releases/tag/r91-r29-final) 下载工程包 ZIP，解压后按下文启动四节点测试链。工程包已包含编译产物，无需安装 Go。详见 [本地部署步骤](#在自己电脑上部署四节点测试链)。
 
+Windows 用户右键点击 ZIP，选择「全部解压」，把目标目录改为较短的路径，例如 `D:\R91` 或 `%USERPROFILE%\Downloads\R91`。解压完成后，从含 `start-web.ps1` 和 `start-local-chain.ps1` 的那一级目录启动。
+
 以登记合约为例，开发者可用 `audit-policy.json` 声明写入前需要管理员检查。规则扫描会把可能缺少鉴权的写入定位到源码行，并将结果保留为待复核候选。这样审阅者能同时看到业务规则、命中的语句和当前复核状态。
 
 工作台截图
@@ -360,6 +362,7 @@ python3 -B -m unittest discover -s chain/local -p 'test_*.py'
 --------
 
 - `go: command not found`。先在 Linux 或 WSL 中安装 Go 1.18.10；若已解压至 `/usr/local/go`，可先执行 `export PATH="/usr/local/go/bin:$PATH"`（或写入 `~/.profile` / `~/.bashrc`），再确认 `go version` 可运行。
+- Windows 解压提示 `0x80010135` 或「路径太长」。点击「取消」，改用 `D:\R91` 等短目录重新完整解压。选「跳过」会漏掉随包的报告或复核记录。
 - `build/audit-linux` 找不到。从源码下载的用户需要完成构建及复制命令，工程包用户需要完整解压。
 - 8787 端口在使用中。停掉之前启动的工作台，或运行 `bash ./run-web.sh --listen 127.0.0.1:8788`（Windows PowerShell 可运行 `.\start-web.ps1 --listen 127.0.0.1:8788`），然后打开对应地址；脚本不会自动结束占用端口的进程。DeepSeek 模式同样可在 Bash 启动命令末尾添加 `--listen` 参数。
 - 工作台重启后，旧页面会提示会话失效。点击「刷新工作台」后，可以重新查询当前已输入的披露编号并继续操作。
