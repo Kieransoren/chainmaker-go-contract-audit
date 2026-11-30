@@ -225,7 +225,7 @@ def main():
         check_port(args.port)
         checked_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
         host = f"127.0.0.1:{args.port}"
-        print(f"用浏览器打开 http://{host}/?ledger=online&report={seed.ORIGINAL}"
+        print(f"在线链上演示 http://{host}/?ledger=online&report={seed.ORIGINAL}"
               f"&disclosure={seed.DISCLOSURE}#disclosure-panel", flush=True)
         os.execvp("bash", ["bash", str(PROJECT / "run-web.sh"), "--disclosure-chain", "--chain-config",
                           str(state / "sdk-reporter.yml"), "--listen", host,

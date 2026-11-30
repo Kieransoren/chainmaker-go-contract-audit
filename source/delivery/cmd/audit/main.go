@@ -435,7 +435,10 @@ func run() int {
 			}
 		}
 		if e := web.Listen(*addr, s, func(bound string) {
-			fmt.Printf("BYNS local audit: http://%s (local model=%s; dedicated chain=%s)\n", bound, *localModel, *chainContract)
+			if s.RealLedger != nil && s.LocalChainCheckedAt.IsZero() {
+				fmt.Printf("在线链上 http://%s/?ledger=online\n", bound)
+			}
+			fmt.Printf("离线演练 http://%s/?ledger=offline\n", bound)
 		}); e != nil {
 			return fail(e)
 		}
